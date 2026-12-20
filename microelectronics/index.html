@@ -104,7 +104,7 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:16px;left:0;right:
 .person.lead h3{font-size:1.5rem}
 .person>div:last-child{min-width:0}
 .person p{margin-top:5px}
-.personal{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-top:12px}
+.personal{margin-top:10px}.resources{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:8px}
 .personal .textlink{font-size:.94rem}
 .grad{margin-top:46px}
 .students h2,.address h2{display:flex;gap:12px;align-items:center}
@@ -236,7 +236,7 @@ footer a:hover{color:var(--cyan)}
  .person.lead,.person:not(.lead){align-items:flex-start;gap:14px}
  .person.lead{padding:19px 15px}
  .person h3,.person.lead h3{font-size:1.165rem}
- .personal{gap:6px 14px}
+ .resources{gap:7px 15px}
  .tools{gap:14px 20px}
  .tools a{width:100%}
  .filters .btn{padding-inline:14px}
@@ -506,7 +506,7 @@ function renderChip(canvas){
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {phd,masters,papers,news}=JSON.parse($('#records').textContent);
 const people=[
- ['Prof. Dr. Ali Kırçay','kircay','Analog integrated circuits and filter design','Analog tümleşik devre ve süzgeç tasarımı','https://dergipark.org.tr/en/pub/%40emobd_akircay'],
+ ['Prof. Dr. Ali Kırçay','kircay','Analog integrated circuits, filter design and power electronics','Analog tümleşik devreler, süzgeç tasarımı ve güç elektroniği','https://dergipark.org.tr/en/pub/%40emobd_akircay'],
  ['Dr. Fadile Şen','fadilesen','Fractional-order filters and remote sensing','Kesir mertebeli süzgeçler ve uzaktan algılama'],
  ['Dr. Fatma Zuhal Adalar','fzadalar','Biomedical signal filtering and low-power circuits','Biyomedikal işaretlerin süzülmesi ve düşük güç tüketimli devreler'],
  ['Dr. Hasari Karci','hasarikarci','Current-mode circuits and audio filters','Akım modlu devreler ve ses süzgeçleri','https://www.harran.edu.tr/personel/hasarikarci%40harran.edu.tr/hrudaben'],
@@ -589,10 +589,13 @@ function research(){
  return `<div class="wrap inner">${topics.map(([icon,title,body,doi])=>`<article class="topic"><div class="badge">${ico(icon,30)}</div><div><h2>${title}</h2><p>${body}</p>${ex('https://doi.org/'+doi,ico('book',18)+t('Read the paper','Makaleyi okuyun'),'textlink')}</div></article>`).join('')}<div class="actions">${nav('publications',ico('book')+t('View publications','Yayınları inceleyin'),'btn primary')}</div></div>`
 }
 const email=addr=>`<a class="textlink" href="mailto:${esc(addr)}">${ico('mail',17)}${esc(addr)}</a>`;
+const scholarIDs={"kircay":"d8ZCAcsAAAAJ","fadilesen":"DFPK0r0AAAAJ","fzadalar":"x89dMQgAAAAJ","hasarikarci":"ecvtmeUAAAAJ","nbesli":"D1JLqv4AAAAJ","ekremaltinozen":"qvOr3aEAAAAJ"};
 function person([name,id,en,tr,profile,nameTR=name],leader=false){
+ const scholar='https://scholar.google.com/citations?user='+scholarIDs[id]+'&hl='+lang;
+ const havis='https://havis.harran.edu.tr/akademisyen/'+id;
  name=t(name,nameTR);
  const initials=name.split(' ').filter(n=>!n.endsWith('.')).map(n=>n[0]).join('');
- return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></article>`
+ return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}<div class="resources">${ex(scholar,ico('cap',18)+'Google Scholar','textlink')}${ex(havis,ico('book',16)+'HAVİS','textlink')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></div></article>`
 }
 function students(list,degree){
  const msg=degree==='phd'?t('For current PhD projects and supervision enquiries, contact the group leader.','Doktora çalışmaları ve danışmanlık hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.'):t('For information on master’s thesis topics, contact the group leader.','Yüksek lisans tez konuları hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.');
