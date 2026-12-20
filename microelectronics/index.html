@@ -510,7 +510,8 @@ const people=[
  ['Dr. Fadile Şen','fadilesen','Fractional-order filters and remote sensing','Kesir mertebeli süzgeçler ve uzaktan algılama'],
  ['Dr. Fatma Zuhal Adalar','fzadalar','Biomedical signal filtering and low-power circuits','Biyomedikal işaretlerin süzülmesi ve düşük güç tüketimli devreler'],
  ['Dr. Hasari Karci','hasarikarci','Current-mode circuits and audio filters','Akım modlu devreler ve ses süzgeçleri','https://www.harran.edu.tr/personel/hasarikarci%40harran.edu.tr/hrudaben'],
- ['Dr. Nurettin Beşli','nbesli','Image analysis and solar cell inspection','Görüntü analizi ve güneş hücrelerinde kusur tespiti']
+ ['Dr. Nurettin Beşli','nbesli','Image analysis and solar cell inspection','Görüntü analizi ve güneş hücrelerinde kusur tespiti'],
+ ['Dr. Ekrem Altinozen','ekremaltinozen','Microwave sensing, antennas and computational electromagnetics','Mikrodalga algılama, antenler ve hesaplamalı elektromanyetik',null,'Dr. Ekrem Altınözen']
 ];
 const icons={
  menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M5 19 19 5',
@@ -588,7 +589,8 @@ function research(){
  return `<div class="wrap inner">${topics.map(([icon,title,body,doi])=>`<article class="topic"><div class="badge">${ico(icon,30)}</div><div><h2>${title}</h2><p>${body}</p>${ex('https://doi.org/'+doi,ico('book',18)+t('Read the paper','Makaleyi okuyun'),'textlink')}</div></article>`).join('')}<div class="actions">${nav('publications',ico('book')+t('View publications','Yayınları inceleyin'),'btn primary')}</div></div>`
 }
 const email=addr=>`<a class="textlink" href="mailto:${esc(addr)}">${ico('mail',17)}${esc(addr)}</a>`;
-function person([name,id,en,tr,profile],leader=false){
+function person([name,id,en,tr,profile,nameTR=name],leader=false){
+ name=t(name,nameTR);
  const initials=name.split(' ').filter(n=>!n.endsWith('.')).map(n=>n[0]).join('');
  return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></article>`
 }
