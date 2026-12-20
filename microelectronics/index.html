@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microelectronics Research Group | Harran University</title>
+<meta name="description" content="Harran University’s Microelectronics Research Group. Meet our researchers and explore publications on analog circuits, fractional-order filters and sensing.">
+<link rel="canonical" href="https://harranemlab.github.io/microelectronics/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGFyaWEtaGlkZGVuPSJ0cnVlIiBjbGFzcz0ibG9nbyIgdmlld0JveD0iMCAwIDEwMCA3NiIgZmlsbD0ibm9uZSI+CjxkZWZzPgogPHJhZGlhbEdyYWRpZW50IGlkPSJzcGhlcmUiIGN4PSIuMjQiIGN5PSIuMTgiIHI9Ii44NCI+PHN0b3Agc3RvcC1jb2xvcj0iIzg5ZmNmZiIvPjxzdG9wIG9mZnNldD0iLjI3IiBzdG9wLWNvbG9yPSIjMDJiYWZhIi8+PHN0b3Agb2Zmc2V0PSIuNzIiIHN0b3AtY29sb3I9IiMwMjZkYmQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwOTMyNjMiLz48L3JhZGlhbEdyYWRpZW50PgogPGxpbmVhckdyYWRpZW50IGlkPSJvcmIiIHgxPSIwIiB4Mj0iMSIgeTE9IjEiIHkyPSIwIj48c3RvcCBzdG9wLWNvbG9yPSIjMDhjYWZmIi8+PHN0b3Agb2Zmc2V0PSIuMjIiIHN0b3AtY29sb3I9IiMwNTU5YTAiLz48c3RvcCBvZmZzZXQ9Ii43NSIgc3RvcC1jb2xvcj0iIzA1MjY1NSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA0OWNlOSIvPjwvbGluZWFyR3JhZGllbnQ+CiA8Y2xpcFBhdGggaWQ9InJvdW5kbWFyayI+PGNpcmNsZSBjeD0iNTAiIGN5PSIzOCIgcj0iMzEiLz48L2NsaXBQYXRoPgo8L2RlZnM+CjxnIHRyYW5zZm9ybT0icm90YXRlKC0yOSA1MCAzOCkiPjxlbGxpcHNlIGN4PSI1MCIgY3k9IjM4IiByeD0iNTMiIHJ5PSIxMy43IiBzdHJva2U9InVybCgjb3JiKSIgc3Ryb2tlLXdpZHRoPSI0LjMiLz48L2c+CjxjaXJjbGUgY3g9IjUwIiBjeT0iMzgiIHI9IjMxLjciIGZpbGw9InVybCgjc3BoZXJlKSIgc3Ryb2tlPSIjMDczMjY3IiBzdHJva2Utd2lkdGg9IjEuNiIvPgo8ZyBjbGlwLXBhdGg9InVybCgjcm91bmRtYXJrKSIgc3Ryb2tlPSIjMDUyOTU5IiBzdHJva2Utd2lkdGg9Ii44IiBvcGFjaXR5PSIuNTUiPjxwYXRoIGQ9Ik0yNiA1djY2TTMyIDV2NjZNMzggNXY2Nk00NCA1djY2TTUwIDV2NjZNNTYgNXY2Nk02MiA1djY2TTY4IDV2NjZNNzQgNXY2Nk0xOCAxNGg2NU0xOCAyMGg2NU0xOCAyNmg2NU0xOCAzMmg2NU0xOCAzOGg2NU0xOCA0NGg2NU0xOCA1MGg2NU0xOCA1Nmg2NU0xOCA2Mmg2NSIvPjwvZz4KPHBhdGggZD0iTTUgNjRjNi45IDEwIDQwLjQtNS41IDUyLjMtMTIuMVM5OCAyNSA5NSAxMyIgc3Ryb2tlPSJ3aGl0ZSIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTTQgNjNjNi45IDEwIDQwLjQtNS41IDUyLjMtMTIuMVM5OCAyNCA5NSAxMiIgc3Ryb2tlPSJ1cmwoI29yYikiIHN0cm9rZS13aWR0aD0iMy4zIi8+CjxnIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNMzkgMTd2NDJtNy40LTQydjQybTcuMy00MnY0Mk02MSAxN3Y0Mk0yOSAyN2g0Mk0yOSAzNGg0Mk0yOSA0Mmg0Mk0yOSA0OWg0MiIvPjwvZz4KPHBhdGggZD0iTTYgMzVoMTFsNSA2aDExTTggNDNoN2w1IDVoMTJNNjcgMjhoMTBsNS02aDlNNjYgMzVoMTNsNS02aDkiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iNC42Ii8+CjxnIHN0cm9rZT0iIzA3MzM2NiIgc3Ryb2tlLXdpZHRoPSIyLjMiIGZpbGw9IndoaXRlIj48cGF0aCBkPSJNNiAzNWgxMWw1IDZoMTFNOCA0M2g3bDUgNWgxMk02NyAyOGgxMGw1LTZoOU02NiAzNWgxM2w1LTZoOSIgZmlsbD0ibm9uZSIvPjxjaXJjbGUgY3g9IjYiIGN5PSIzNSIgcj0iMi4yIi8+PGNpcmNsZSBjeD0iOCIgY3k9IjQzIiByPSIyLjIiLz48Y2lyY2xlIGN4PSI5MSIgY3k9IjIyIiByPSIyLjIiLz48Y2lyY2xlIGN4PSI5MyIgY3k9IjI5IiByPSIyLjIiLz48L2c+CjxyZWN0IHg9IjMyIiB5PSIyMC41IiB3aWR0aD0iMzYiIGhlaWdodD0iMzUiIHJ4PSI1IiBmaWxsPSIjMDYyNjViIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiLz4KPGcgc3Ryb2tlPSIjY2RmOGZmIiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48cGF0aCBkPSJNNDAgNTN2LThsNy03di05TTQ4IDU0VjQzbDExLTExTTU2IDU0di04bDQtNE0zNCAzOGw2LTZ2LTUiLz48Y2lyY2xlIGN4PSI0NyIgY3k9IjI5IiByPSIxLjYiLz48Y2lyY2xlIGN4PSI1OSIgY3k9IjMyIiByPSIxLjYiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjQyIiByPSIxLjYiLz48L2c+PC9zdmc+Cg==">
+<meta name="theme-color" content="#051a37">
+<meta property="og:title" content="Microelectronics Research Group | Harran University">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harranemlab.github.io/microelectronics/">
+<meta property="og:description" content="Analog circuits, signal processing and sensing at Harran University. Research, papers, members and announcements in English and Turkish.">
+<style>:root{color-scheme:light;--navy:#092545;--ink:#0a2649;--text:#435b74;--blue:#0368bf;--bright:#078cf0;--line:#dbe5ef;--soft:#eff7ff;--hero:#051a37;--cyan:#58ceff;--heading:Inter,"Segoe UI",Arial,sans-serif;--body:Inter,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{font:1rem/1.57 var(--body);color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
+body{display:flex;flex-direction:column;min-height:100vh}
+main{flex:1;outline:none}
+a,button{color:inherit;cursor:pointer;text-decoration:none;transition:color .15s,background-color .15s,border-color .15s}
+button,input,select{font:inherit}
+button{appearance:none;background:none;border:0;padding:0;text-align:inherit}
+a:hover,button:hover{color:var(--blue)}
+:focus-visible{outline:3px solid #0694ed;outline-offset:4px;border-radius:4px}
+svg{flex:none;vertical-align:middle}
+p{color:var(--text)}
+h1,h2,h3{font-family:var(--heading);font-weight:700;line-height:1.2;letter-spacing:-.035em}
+h2{font-size:clamp(1.5rem,2vw,1.8rem)}
+h3{font-size:1.24rem;letter-spacing:-.017em;line-height:1.36}
+.wrap{width:min(86%,1240px);margin-inline:auto}
+.skip{position:fixed;top:-140px;left:5%;background:white;z-index:20;padding:10px}
+.skip:focus{top:8px}
+header{position:relative;z-index:10;background:white;border-bottom:1px solid #d9e3ef}
+.top,.brand,nav,.lang,.btn,.sectionhead,.sectionhead h2,.actions,.eyebrow,.footerlinks,.tools,.tools>*{display:flex;align-items:center}
+.top{min-height:84px;gap:clamp(24px,3vw,52px);justify-content:space-between}
+.brand{gap:9px;line-height:1.06;color:#072b57;flex:none}
+.logo{width:68px;display:block;margin-left:-4px}
+#signature{display:grid;gap:5px}
+#signature strong{font-size:1.24rem;letter-spacing:-.038em}
+#signature small{color:#1a669c;text-transform:uppercase;font-size:.76rem;font-weight:700;letter-spacing:.18em}
+nav{align-items:stretch;margin-left:auto;gap:clamp(19px,2.15vw,38px);align-self:stretch}
+nav a{display:flex;align-items:center;white-space:nowrap;color:#223956;font-weight:600;font-size:.96rem;position:relative}
+nav a[aria-current]{color:#006dca}
+nav a[aria-current]:after{content:"";position:absolute;bottom:16px;left:0;right:0;height:3px;background:#0b85ea;border-radius:2px}
+.lang{border-radius:7px;padding:3px;border:1px solid #d5e3f0;gap:1px;background:#f5f9fe}
+.lang button{color:#536a82;border-radius:4px;font-size:.875rem;padding:6px 10px;line-height:1.25;font-weight:600}
+.lang [aria-pressed=true]{background:#086dc4;color:white}
+.lang button:hover:not([aria-pressed=true]){background:#e1eefb}
+.menu{display:none}
+.hero,.banner{background:var(--hero);position:relative;isolation:isolate;overflow:hidden;color:white}
+.hero{background:linear-gradient(105deg,#051932 0,#042044 58%,#04193a 100%)}
+.hero:before{position:absolute;content:"";inset:0;background:radial-gradient(#4088d42e .8px,transparent 1px) center/17px 17px;mask-image:linear-gradient(90deg,#0003,#000 70%);z-index:-2}
+#die{position:absolute;z-index:-1;left:calc(50% + min(22vw,317px));top:50%;width:clamp(898px,74vw,1180px);transform:translate(-56%,-50%);mask-image:linear-gradient(90deg,transparent 0%,#0002 14%,#000 36%,#000 93%,#0000)}
+.hero .wrap{padding-block:clamp(57px,4.6vw,78px)}
+.eyebrow{gap:13px;font-weight:700;font-size:.872rem;letter-spacing:.16em;text-transform:uppercase;color:#62d8ff;line-height:1.35}
+.eyebrow:before{content:"";width:36px;height:2px;background:currentColor}
+.hero h1{font-size:clamp(3.34rem,5vw,4.65rem);letter-spacing:-.048em;line-height:1.045;margin:18px 0 20px}
+.hero h1 span{color:var(--cyan);background:linear-gradient(106deg,#67e6ff,#29afff);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:#e1edf9;font-size:clamp(1.075rem,1.31vw,1.19rem);line-height:1.58;max-width:min(49%,535px);text-wrap:pretty}
+.actions{gap:15px;flex-wrap:wrap;margin-top:29px}
+.btn{min-height:49px;justify-content:center;gap:11px;border-radius:7px;font-weight:600;padding:11px 22px;border:1px solid transparent;font-size:1rem;line-height:1.4}
+.primary{color:white;background:#056fce;border-color:#1881d8}
+.primary:hover{background:#086acb;color:white}
+.ghost{color:white;border-color:#89aace;background:#0a284ab8}
+.ghost:hover{background:#153c60;color:white;border-color:white}
+.digest{display:grid;grid-template-columns:1.58fr 1fr;gap:6.2%;padding-block:clamp(40px,3.65vw,60px) 66px}
+.digest section{min-width:0}
+.sectionhead{justify-content:space-between;border-bottom:1px solid var(--line);gap:8px;padding-bottom:17px;position:relative}
+.sectionhead:after{content:'';position:absolute;bottom:-1px;left:0;width:51px;background:#1289e5;height:3px}
+.sectionhead h2{gap:12px}
+.sectionhead svg{color:#0878d5}
+.more,.tools>*{color:var(--blue);font-size:.922rem;font-weight:600;white-space:nowrap}
+.more:hover,.tools>*:hover,.paper h3 a:hover,.textlink:hover{text-decoration:underline;text-underline-offset:3px}
+.paper,.newsrow,.notice{border-bottom:1px solid var(--line)}
+.paper{padding:24px 0}
+.paper:last-child,.newsrow:last-child{border-bottom:0}
+.meta{display:flex;gap:11px;align-items:center;font-size:.88rem;font-weight:500;color:#49617b;line-height:1.4}
+.meta span{flex:none;white-space:nowrap;font-weight:700;line-height:1.34;font-size:.81rem;color:var(--blue);background:#e6f3ff;padding:4px 9px;border-radius:5px;letter-spacing:.018em}
+.paper h3{margin:10px 0 6px;max-width:900px;text-wrap:pretty}
+.paper p{font-size:.968rem;color:#4b647d}
+.newsrow{display:flex;align-items:center;gap:19px;padding:24px 0;width:100%}
+.newsrow strong{font-size:1.07rem;line-height:1.36;display:block;letter-spacing:-.014em}
+.newsrow small{display:block;margin-top:5px;color:#536b83;font-size:.91rem}
+.date{flex:none;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:61px;height:64px;line-height:1.05;background:#edf6ff;border-radius:8px;color:#056bc4}
+.date b{font-size:1.56rem;letter-spacing:-.027em}
+.date span{font-size:.79rem;font-weight:bold;letter-spacing:.09em}
+.newsrow:hover .date{background:#daedff}
+.inner{padding-block:45px 75px}
+.banner{background:linear-gradient(108deg,#051832,#0a3a70)}
+.banner:before{content:"";position:absolute;inset:0;background:radial-gradient(#459eff66 1px,transparent 1.4px) 0 0/17px 17px;mask-image:linear-gradient(90deg,#0000 15%,#000)}
+.banner .wrap{position:relative;padding-block:44px}
+.banner h1{font-size:clamp(2.05rem,4vw,3.3rem);margin-top:12px;overflow-wrap:anywhere}
+.banner .eyebrow{font-size:.82rem}
+.textlink{display:inline-flex;align-items:center;gap:8px;color:#0067bc;font-weight:600;font-size:.975rem;overflow-wrap:anywhere}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 5%}
+.topic,.person{display:flex;align-items:flex-start;padding:28px 0;gap:22px;border-bottom:1px solid var(--line)}
+.topic:first-child{padding-top:0}
+.topic p{max-width:805px;font-size:1.055rem;line-height:1.7;margin:12px 0}
+.badge,.initials{flex:none;width:64px;height:64px;display:grid;place-items:center;color:#0675ca;background:#e9f5ff;border-radius:10px}
+.initials{border-radius:50%;font-size:1.14rem;font-weight:700}
+.person.lead{background:#f1f7ff;padding:26px;border-radius:11px;border:1px solid #dfeefd;margin-block:21px 40px;align-items:center}
+.person.lead .initials{width:80px;height:80px;color:white;background:var(--navy);font-size:1.46rem}
+.person.lead h3{font-size:1.5rem}
+.person>div:last-child{min-width:0}
+.person p{margin-top:5px}
+.personal{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-top:12px}
+.personal .textlink{font-size:.94rem}
+.grad{margin-top:46px}
+.students h2,.address h2{display:flex;gap:12px;align-items:center}
+.students svg,.address svg{color:var(--blue)}
+.students p{margin:14px 0}
+.students article{padding:20px 0;border-bottom:1px solid var(--line)}
+.students article p{margin:6px 0}
+.students article,.notice,.paper,.newsrow{overflow-wrap:anywhere}
+.filters{display:flex;gap:14px}
+.filters label{display:flex;align-items:center;gap:12px;border:1px solid #b9ccde;border-radius:7px;padding-inline:16px;color:#58758f;flex:1}
+.filters input,.year select{appearance:none;background:white;color:var(--navy);height:49px;outline:0;border:none;border-radius:7px}
+.filters input{width:100%;min-width:0}
+.filters label:focus-within,.year select:focus-visible{box-shadow:0 0 0 3px #1992dd59}
+.year{position:relative}
+.year select{border:1px solid #b9ccde;cursor:pointer;min-width:142px;padding:0 45px 0 17px}
+.year:after{content:"";position:absolute;right:17px;top:18px;width:8px;height:8px;border:solid #1d486e;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.summary{display:flex;justify-content:space-between;font-weight:600;margin-top:24px;padding-bottom:10px;color:#567089;border-bottom:1px solid var(--line)}
+.summary button{color:var(--blue)}
+.tools,.tools>*{gap:9px;white-space:normal;overflow-wrap:anywhere}
+.tools{flex-wrap:wrap;gap:10px 26px;margin-top:13px}
+.papers .paper h3{font-size:1.34rem}
+button:disabled{opacity:.5;cursor:default}
+.empty{padding:40px 0}
+.notices{padding-top:19px}
+.notice summary{display:flex;align-items:center;gap:22px;cursor:pointer;list-style:none;padding:26px 0}
+.notice summary::-webkit-details-marker{display:none}
+.notice summary svg{margin-left:auto;color:var(--blue)}
+.notice[open] summary svg{transform:rotate(45deg)}
+.notice[open] summary{padding-bottom:14px}
+.notice strong{display:block;font-size:1.23rem;line-height:1.36}
+.notice summary:hover strong{color:var(--blue)}
+.notice small{font-size:.932rem;color:var(--text)}
+.notice>div{padding:0 34px 29px 83px;max-width:915px}
+.notice p{font-size:1.05rem;margin-bottom:12px;white-space:pre-line}
+.contact h2{margin-bottom:18px}
+.contact h2:not(:first-child){margin-top:31px}
+.contact .strong{font-weight:700;color:var(--navy);font-size:1.175rem}
+.contact p+.textlink{margin-top:12px}
+.call{margin-top:7px}
+.address{background:#f1f7ff;border-radius:13px;padding:32px}
+.address .btn svg{color:white}
+address{font-style:normal;color:var(--text);margin:16px 0;line-height:1.75}
+footer{background:#061d3a;color:white;margin-top:auto}
+footer .wrap{padding-block:35px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:21px}
+footer p{font-size:.94rem;color:#c0d4eb;margin-top:4px}
+footer a:hover{color:var(--cyan)}
+.footerlinks{font-size:.95rem;gap:12px 24px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);padding:13px 20px;color:white;background:#08244a;z-index:18;border-radius:8px;display:none}
+#toast.show{display:block;max-width:95vw;overflow-wrap:anywhere}
+#toast textarea{display:block;width:min(80vw,420px);height:120px}
+
+@media(min-width:1520px){.wrap{width:min(84%,1296px)}}
+@media(min-width:1650px){#die{mask-image:linear-gradient(90deg,transparent,#0002 14%,#000 36%,#000 83%,#0000)}}
+@media(max-width:1220px){
+ .wrap{width:90%}
+ .top{gap:25px}
+ nav{gap:20px}
+ nav a{font-size:.93rem}
+ #die{left:74%;width:83vw}
+ .hero p{max-width:50%}
+ .hero .wrap{padding-block:53px}
+ .digest{gap:5%;grid-template-columns:1.44fr 1fr}
+ .person{gap:15px}
+}
+@media(max-width:1060px){
+ .top{min-height:75px;gap:20px}
+ .lang{margin-left:auto}
+ .menu{display:grid;place-items:center;height:42px;width:36px}
+ nav{display:none;position:absolute;top:100%;left:0;right:0;background:white;border-top:1px solid var(--line);box-shadow:0 14px 22px #06132922;gap:0;padding:4px 5% 12px}
+ nav.opened{display:block}
+ nav a{padding:12px 0;font-size:1.025rem}
+ nav a[aria-current]:after{content:none}
+ .hero h1{font-size:5.45vw}
+ .hero .wrap{padding-block:44px}
+ .hero p{font-size:1.04rem;max-width:51%}
+ .digest{grid-template-columns:1.3fr 1fr}
+ .sectionhead h2{gap:9px;font-size:1.38rem}
+ .sectionhead h2 svg{width:23px}
+ .btn{padding-inline:18px}
+ .person:not(.lead){flex-direction:column}
+ .newsrow{gap:15px}
+ .newsrow strong{font-size:1.02rem}
+ .paper h3{font-size:1.12rem}
+}
+@media(max-width:820px){
+ .digest,.duo{grid-template-columns:1fr;gap:32px}
+ .duo:not(.contact,.grad){gap:0}
+ .person:not(.lead){flex-direction:row}
+ .hero .actions{gap:10px}
+ .actions .btn{font-size:.95rem;gap:8px;padding-inline:13px}
+ .hero p{max-width:54%}
+ .hero .wrap{padding-block:40px}
+ #die{left:77%;width:105vw;mask-image:linear-gradient(90deg,transparent 12%,#000 36%)}
+ .digest{padding-block:34px 46px}
+ .filters{flex-wrap:wrap;gap:10px}
+ .filters label{flex-basis:100%}
+ .year{flex:1}
+ .year select{width:100%}
+ .paper{padding:20px 0}
+ .sectionhead h2{font-size:1.48rem}
+ .newsrow{padding:18px 0}
+}
+@media(max-width:680px){
+ .hero .wrap{padding-top:38px;padding-bottom:clamp(220px,67vw,330px)}
+ .hero h1{font-size:clamp(2rem,10.4vw,3.65rem);margin:14px 0 16px;line-height:1.07}
+ .hero p{max-width:98%;font-size:1.04rem}
+ .hero .actions{margin-top:22px}
+ .hero .actions .btn{min-height:46px}
+ #die{top:auto;bottom:0;left:50%;width:clamp(675px,178vw,906px);transform:translate(-56%,18%);mask-image:linear-gradient(transparent 2%,#000 29%)}
+ .eyebrow,.banner .eyebrow{font-size:.794rem;letter-spacing:.125em;gap:10px}
+ .eyebrow:before{width:25px}
+ .top{gap:11px;min-height:69px}
+ #signature strong{font-size:1.03rem}
+ #signature small{font-size:.75rem;letter-spacing:.076em}
+ .logo{width:53px}
+ .brand{gap:6px}
+ .lang button{padding:6px 8px}
+ .menu{width:28px}
+ .banner .wrap{padding-block:31px}
+ .banner h1{font-size:2.07rem}
+ .topic{flex-direction:column;gap:14px}
+ .inner{padding-block:31px 48px}
+ .notices{padding-top:6px}
+ .notice summary{gap:12px}
+ .notice strong,.papers .paper h3{font-size:1.13rem}
+ .notice>div{padding:0 0 24px}
+ .notice summary .date,.newsrow .date{width:55px;height:58px}
+ .initials,.person.lead .initials{width:51px;height:51px;font-size:1rem}
+ .person.lead,.person:not(.lead){align-items:flex-start;gap:14px}
+ .person.lead{padding:19px 15px}
+ .person h3,.person.lead h3{font-size:1.165rem}
+ .personal{gap:6px 14px}
+ .tools{gap:14px 20px}
+ .tools a{width:100%}
+ .filters .btn{padding-inline:14px}
+ .filters label{padding-inline:12px;gap:9px}
+ .address{padding:22px}
+ .sectionhead{padding-bottom:14px}
+ .sectionhead h2{font-size:1.41rem}
+ footer .wrap{padding-block:28px}
+}
+@media(max-width:390px){
+ .top{gap:8px}
+ .lang button{padding:5px 6px}
+ .hero .actions .btn{font-size:.898rem;padding-inline:10px}
+ .hero .actions svg{width:17px}
+ #signature strong{font-size:.958rem}
+ #signature small{font-size:.75rem;letter-spacing:.01em}
+ .logo{width:46px}
+ .sectionhead h2{font-size:1.27rem}
+ .person:not(.lead),.person.lead{flex-direction:column}
+}
+@media(max-width:350px){
+ .hero .actions svg{display:none}
+ .filters .btn,.year{width:100%}
+ .logo{width:37px}
+ .brand{gap:3px}
+ #signature strong{font-size:.92rem}
+ .top{gap:5px}
+ .sectionhead h2{font-size:1.2rem}
+}
+@media (forced-colors:active){.hero h1 span{-webkit-text-fill-color:currentColor}}</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip">Skip to content</a>
+<header><div class="wrap top">
+<a href="#home" class="brand" data-page="home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="logo" viewBox="0 0 100 76" fill="none">
+<defs>
+ <radialGradient id="sphere" cx=".24" cy=".18" r=".84"><stop stop-color="#89fcff"/><stop offset=".27" stop-color="#02bafa"/><stop offset=".72" stop-color="#026dbd"/><stop offset="1" stop-color="#093263"/></radialGradient>
+ <linearGradient id="orb" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#08caff"/><stop offset=".22" stop-color="#0559a0"/><stop offset=".75" stop-color="#052655"/><stop offset="1" stop-color="#049ce9"/></linearGradient>
+ <clipPath id="roundmark"><circle cx="50" cy="38" r="31"/></clipPath>
+</defs>
+<g transform="rotate(-29 50 38)"><ellipse cx="50" cy="38" rx="53" ry="13.7" stroke="url(#orb)" stroke-width="4.3"/></g>
+<circle cx="50" cy="38" r="31.7" fill="url(#sphere)" stroke="#073267" stroke-width="1.6"/>
+<g clip-path="url(#roundmark)" stroke="#052959" stroke-width=".8" opacity=".55"><path d="M26 5v66M32 5v66M38 5v66M44 5v66M50 5v66M56 5v66M62 5v66M68 5v66M74 5v66M18 14h65M18 20h65M18 26h65M18 32h65M18 38h65M18 44h65M18 50h65M18 56h65M18 62h65"/></g>
+<path d="M5 64c6.9 10 40.4-5.5 52.3-12.1S98 25 95 13" stroke="white" stroke-width="6"/><path d="M4 63c6.9 10 40.4-5.5 52.3-12.1S98 24 95 12" stroke="url(#orb)" stroke-width="3.3"/>
+<g stroke="white" stroke-width="3" stroke-linecap="round"><path d="M39 17v42m7.4-42v42m7.3-42v42M61 17v42M29 27h42M29 34h42M29 42h42M29 49h42"/></g>
+<path d="M6 35h11l5 6h11M8 43h7l5 5h12M67 28h10l5-6h9M66 35h13l5-6h9" stroke="white" stroke-width="4.6"/>
+<g stroke="#073366" stroke-width="2.3" fill="white"><path d="M6 35h11l5 6h11M8 43h7l5 5h12M67 28h10l5-6h9M66 35h13l5-6h9" fill="none"/><circle cx="6" cy="35" r="2.2"/><circle cx="8" cy="43" r="2.2"/><circle cx="91" cy="22" r="2.2"/><circle cx="93" cy="29" r="2.2"/></g>
+<rect x="32" y="20.5" width="36" height="35" rx="5" fill="#06265b" stroke="white" stroke-width="2"/>
+<g stroke="#cdf8ff" stroke-width="2.2" stroke-linecap="round"><path d="M40 53v-8l7-7v-9M48 54V43l11-11M56 54v-8l4-4M34 38l6-6v-5"/><circle cx="47" cy="29" r="1.6"/><circle cx="59" cy="32" r="1.6"/><circle cx="60" cy="42" r="1.6"/></g></svg><span id="signature"></span></a>
+<nav id="links" aria-label="Main"></nav>
+<div class="lang"><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="tr" lang="tr" title="Türkçe">TR</button></div>
+<button class="menu" type="button" aria-controls="links" aria-expanded="false" id="menubtn"></button>
+</div></header>
+<main id="main" tabindex="-1"></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<div role="status" id="toast"></div>
+<script type="application/json" id="records">{"phd":[],"masters":[],"papers":[{"date":"2026-10","title":"MCFOA-Based Current-Mode Fractional-Order KHN Filter for Very Low Frequency Applications","authors":"Fadile Şen, Ali Kırçay","journal":"Dicle University Journal of Engineering","issue":"17(3)","doi":"10.24012/dumf.1903618"},{"date":"2026-09","title":"Implementation of Filter Structures in VLF Band for Remote Sensing Systems Using MCFOA","authors":"Fadile Şen, Ali Kırçay, Buket Sonbaş Cobb","journal":"Celal Bayar University Journal of Science","issue":"22(3), 410–435","doi":"10.18466/cbayarfbe.1862145"},{"date":"2026-05","title":"Design of current-mode fractional-order Chebyshev filter with two MCFOAs","authors":"Fadile Şen, Ali Kırçay, Hasari Karci","journal":"AEU – International Journal of Electronics and Communications","issue":"210, 156295","doi":"10.1016/j.aeue.2026.156295"},{"date":"2026-01","title":"Deep learning-based fully automatic system for segmentation and defect classification of the solar modules using electroluminescence images","authors":"Mustafa Yusuf Demirci, Nurettin Beşli, Abdülkadir Gümüşçü","journal":"Solar Energy Materials and Solar Cells","issue":"295, 113974","doi":"10.1016/j.solmat.2025.113974"},{"date":"2025-09","title":"The Realization of Current-Mode Electronically Tunable Square-Root Domain Low-pass Filter Based on CMOS Technology for Biomedical Applications","authors":"Fatma Zuhal Adalar, Ali Kırçay","journal":"Celal Bayar University Journal of Science","issue":"21(3), 145–153","doi":"10.18466/cbayarfbe.1604126"},{"date":"2025-06","title":"Realization of Fractional-Order Current-Mode Multifunction Filter Based on MCFOA for Low-Frequency Applications","authors":"Fadile Şen, Ali Kırçay","journal":"Fractal and Fractional","issue":"9(6), 377","doi":"10.3390/fractalfract9060377"},{"date":"2024-03","title":"MO-CCCII-Based Single-Input Multi-Output (SIMO) Current-Mode Fractional-Order Universal and Shelving Filter","authors":"Fadile Şen, Ali Kırçay, Buket Sonbaş Cobb, Akif Akgül","journal":"Fractal and Fractional","issue":"8(4), 181","doi":"10.3390/fractalfract8040181"},{"date":"2023-05","title":"Current-mode fractional-order shelving filters using MCFOA for acoustic applications","authors":"Fadile Şen, Ali Kırçay, Buket Sonbaş Cobb, Hasari Karci","journal":"AEU – International Journal of Electronics and Communications","issue":"163, 154608","doi":"10.1016/j.aeue.2023.154608"}],"news":[{"date":"2026-12-09","en":"Spring 2027 graduate applications","tr":"2026–2027 bahar yarıyılı lisansüstü başvuruları","descEn":"Harran University’s online application period runs from 20 to 30 December 2026. The Graduate School lists the quotas, eligibility requirements and documents for each programme.","descTr":"Harran Üniversitesi lisansüstü programlarına 20–30 Aralık 2026 tarihlerinde çevrim içi başvuru yapılabilir. Program kontenjanları, başvuru koşulları ve gerekli belgeler Lisansüstü Eğitim Enstitüsünün ilanında yer alıyor.","link":"https://www.harran.edu.tr/akademik/enstituler/lisansustu-egitim-enstitusu/duyurular/2026-2027-egitim-ogretim-yili-bahar-yariyili-lisansustu-ogrenci-alim-ilani-4805","category":"graduate"},{"date":"2026-11-10","en":"Doctoral qualifying exam schedule","tr":"Doktora yeterlik sınavı takvimi","descEn":"The Graduate School set 2–27 November 2026 as the application period. Students apply through their department in consultation with their supervisor.","descTr":"Lisansüstü Eğitim Enstitüsü, doktora yeterlik sınavı için başvuru tarihlerini 2–27 Kasım 2026 olarak belirledi. Öğrenciler başvurularını danışmanlarıyla birlikte ilgili ana bilim dalı başkanlığı üzerinden yapar.","link":"https://www.harran.edu.tr/akademik/enstituler/lisansustu-egitim-enstitusu/duyurular/2026-2027-egitim-ogretim-yili-doktora-yeterlik-sinavi-duyurusu-4596","category":"graduate"},{"date":"2026-11-01","en":"TÜBİTAK 2209 project seminar","tr":"TÜBİTAK 2209 proje semineri","descEn":"Harran University announced a 2 November seminar on developing undergraduate research proposals for the TÜBİTAK 2209-A and 2209-B programmes.","descTr":"Harran Üniversitesi, lisans öğrencileri için 2 Kasım 2026 tarihli TÜBİTAK 2209-A ve 2209-B proje geliştirme ve başvuru süreçleri seminerini duyurdu.","link":"https://www.harran.edu.tr/idari/idari-birimler/ortak-dersler-koordinatorlugu/duyurular/tubitak-2209-a-ve-2209-b-proje-gelistirme-ve-basvuru-surecleri-semineri-4532","category":"seminar"},{"date":"2026-10-09","en":"New paper on very low frequency filters","tr":"Çok düşük frekanslı süzgeçler üzerine yeni yayın","descEn":"Fadile Şen and Ali Kırçay present a fractional-order filter for very low frequency signals in the Dicle University Journal of Engineering.","descTr":"Fadile Şen ve Ali Kırçay, Dicle Üniversitesi Mühendislik Fakültesi Mühendislik Dergisi’nde yayımlanan çalışmalarında çok düşük frekanslı işaretler için kesir mertebeli süzgeç tasarımını ele aldı.","link":"https://doi.org/10.24012/dumf.1903618","category":"publication"}]}</script>
+<script>
+'use strict';
+// Isometric package and die. All features use the same board coordinates.
+function renderChip(canvas){
+  const g=canvas.getContext('2d');
+  if (!g) return;
+  const scale=2;
+  canvas.width=1240*scale;canvas.height=720*scale;
+  g.scale(scale,scale);g.translate(695,365);
+  const C=Math.cos(.60),S=Math.sin(.60);
+  let seed=26531;
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647;
+  function point([x,y,z=0]){
+    const depth=x*S+y*C,k=1/(1-.00059*depth);
+    return [(x*C-y*S)*k,(depth*.628-z)*k];
+  }
+  function paint(coords,fill,stroke,w=1,close=true){
+    g.beginPath();
+    for(const [x,y] of coords)g.lineTo(x,y);
+    if(close)g.closePath();
+    if(fill){g.fillStyle=fill;g.fill()}
+    if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+  }
+  function poly(a,f,b,w){paint(a.map(point),f,b,w)}
+  function line(a,c,w){paint(a.map(point),null,c,w,false)}
+  function grad(x,y,X,Y,...colors){
+    const gr=g.createLinearGradient(x,y,X,Y);
+    colors.forEach((c,i)=>gr.addColorStop(i/(colors.length-1),c));
+    return gr
+  }
+  function flare(x,y,w,h,c){
+    g.save();g.translate(x,y);g.scale(w,h);
+    const r=g.createRadialGradient(0,0,0,0,0,1);
+    r.addColorStop(0,c);r.addColorStop(1,c.slice(0,7)+'00');
+    g.fillStyle=r;g.fillRect(-1,-1,2,2);g.restore();
+  }
+  function disk([x,y],r,c,edge,thick=1){
+    g.beginPath();g.ellipse(x,y,r,r*.65,0,0,7);
+    g.fillStyle=c;g.fill();
+    if(edge){g.strokeStyle=edge;g.lineWidth=thick;g.stroke()}
+  }
+  function side(i,x,y,z=0){
+    return [[x,y,z],[-y,x,z],[-x,-y,z],[y,-x,z]][i]
+  }
+  function tile(x,y,w,h,z,c,b,p){
+    poly([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],c,b,p)
+  }
+  function square(r,z,clip=5){
+    return [0,1,2,3].flatMap(i=>[side(i,r,-r+clip,z),side(i,r,r-clip,z)])
+  }
+  function plate(r,z,c,b,w,clip=5){poly(square(r,z,clip),c,b,w)}
+  function bevel(r,z,R,Z,c){
+    const v=square(r,z),u=square(R,Z);
+    for(const i of [7,0,3,2,1]){
+      const j=(i+1)%8;
+      poly([v[i],v[j],u[j],u[i]],c.length?c[i===0?0:i===2?1:2]:c);
+    }
+  }
+  flare(80,-40,575,440,'#075cac75');
+  flare(-65,20,455,308,'#078fff5b');
+  // Buried tracks and solder vias.
+  for(let i=0;i<580;i++){
+    const x=Math.round((rand()-.5)*100)*14,y=Math.round((rand()-.5)*100)*14;
+    if(Math.abs(x)<208&&Math.abs(y)<208)continue;
+    const a=rand()>.5?1:-1,b=rand()>.5?1:-1;
+    const l=14*Math.ceil(rand()*6),end=[x+l*a,y+28*b];
+    line([[x,y],[x+(l-28)*a,y],end],rand()>.35?'#126aca38':'#378bcf3d',rand()*1.6+.3);
+    if(i%3===0)disk(point([x,y]),2.35,'#061d40','#3e89be77',.85)
+  }
+  for(let i=0;i<4;i++){
+    const ps=(x,y,z)=>side(i,x,y,z);
+    for(let j=-12;j<=12;j++){
+      const y=j*13,sign=Math.sign(j)||1,dy=sign*(Math.abs(j)*6+6),
+        bend=233+Math.floor(rand()*4)*6+3*(12-Math.abs(j));
+      const hue=rand();
+      const path=[ps(198,y),ps(bend,y),ps(bend+Math.abs(dy),y+dy)];
+      const term=rand();
+      if(term>.26)path.push(ps(bend+Math.abs(dy)+40+rand()*120,y+dy));
+      if(term>.53){
+        const x=bend+Math.abs(dy)+190;
+        path.push(ps(x,y+dy),ps(x+50,y+dy+sign*50),ps(x+600,y+dy+sign*50))
+      }
+      const luminous=hue>.75;
+      line(path,'#05142d',6);line(path,'#105491',3.9);
+      line(path,luminous?'#29bdff':'#3089db85',1.6);
+      if(luminous){
+        line(path,'#007cff36',8);line(path,'#40cdff',1.15);
+        const p=point(path[2]);
+        flare(...p,30,24,'#0faaff66');disk(p,2.25,'#b5faff')
+      }
+      if(term<=.53){
+        const [x,Y]=point(path.at(-1));
+        if(luminous)flare(x,Y,22,16,'#089effa1');
+        disk([x,Y],4.3,'#052351',luminous?'#5adbff':'#2366ac',1.85);
+        if(luminous)disk([x,Y],1.55,'#57dfff');
+      }
+    }
+    for(let j=0;j<10;j++){
+      const x=215+j*11,y=210+j*4;
+      line([ps(x,164),ps(x,y),ps(x+330,y+330)],j===5?'#39abf4af':'#2679d795',j%3?1.3:2.2)
+    }
+  }
+  for(let i=0;i<72;i++){
+    const pos=[Math.floor(rand()*28-14)*36, Math.floor(rand()*32-16)*34];
+    if(Math.max(...pos.map(Math.abs))<247)continue;
+    const [x,y]=point(pos);
+    disk([x,y],4.4,'#020d27','#3d77aa',1);
+    if(i%6===0){flare(x,y,28,21,'#0086ffaf');disk([x,y],3,'#4bdeff');flare(x,y,19,2,'#79dfffbb')}
+  }
+  g.save();g.shadowColor='#000d22';g.shadowBlur=34*scale;g.shadowOffsetY=17*scale;
+  plate(187,0,'#010918');g.restore();
+  // Gull-wing leads with reflective bends and plated contact pads.
+  function pins(i){
+    for(let j=-12;j<=12;j++){
+      const y=j*13,k=3.95;
+      const q=(x,d,z)=>side(i,x,y+d,z);
+      const band=(x,z,t,h,w,color,edge)=>poly([q(x,-w,z),q(x,w,z),q(t,w,h),q(t,-w,h)],color,edge,.45);
+      band(188,0,221,0,5.5,'#00091f','#4272a4');
+      band(193,1,220,1,5.1,'#396ca7');
+      const bends=[[176,28],[188,28],[192,26.9],[195,24],[199,6],[202,4],[215,4],[215,1]];
+      const colors=['#51749e','#bbdeef','#effbff','#6b9bc4','#e0fbff','#7eabd8','#113c66'];
+      for(let t=0;t<7;t++){
+        const [x,z]=bends[t],[u,v]=bends[t+1],d=i===0||i===3?-k:k;
+        poly([q(x,d,z),q(u,d,v),q(u,d,v-3),q(x,d,z-3)],'#0d254a');
+        let co=colors[t];
+        if(t===3||t===5)co=grad(...point(q(x,0,z)),...point(q(u,0,v)),...(t===3?['#abcde4','#44729c','#112747','#4585c6']:['#d9faff','#4773a2','#bddcf5']));
+        band(x,z,u,v,k,co);
+        line([q(x,d,z),q(u,d,v)],'#c7eff5',.92)
+      }
+    }
+  }
+  pins(2);pins(3);
+  plate(177,5,'#041228');
+  bevel(177,5,182,12,['#031634','#102340','#62b9e5']);
+  bevel(182,12,182,27,['#071124','#0a172a','#25639a']);
+  plate(182,26,'#030d20','#1d8fd7',1.4);
+  pins(0);pins(1);
+  bevel(182,28,182,42,['#101d33','#132946','#6189b3']);
+  bevel(182,42,177,49,['#243c5d','#375071','#87cde7']);
+  plate(177,49,grad(-150,-200,128,137,'#36729e','#142b4a','#07162f','#122946','#0b203d'),'#70b5e4',1.2);
+  plate(173,49,null,'#6589af77',.7);
+  plate(168,49,null,'#111e36',1.4);
+  // Package traces converge on the central die.
+  for(let i=0;i<4;i++){
+    for(let j=-15;j<=15;j++){
+      const p=(x,y)=>side(i,x,y,49.1);
+      const y=j*9.7,Y=j*7.6,l=130+(15-Math.abs(j))*1.9;
+      line([p(165,y),p(l+Math.abs(y-Y),y),p(l,Y),p(114,Y)],j%3?'#4876a497':'#589ed9',.85);
+      disk(point(p(164,y)),1.23,'#93b8db');
+      if(j%4===1)disk(point(p(l,Y)),1.36,'#4ec4ff')
+    }
+  }
+  for(const a of [0,1,3])disk(point(side(a,157,157,49.2)),3,'#101d30','#76b8da',.9);
+  disk(point([-155,155,49]),6.5,'#000d24','#5a9cc1',1.5);
+  const metal=grad(-201,9,190,45,'#235caf','#a8eaff','#568bc2','#c9f4ff','#3373ad','#153d76','#89cdfb');
+  plate(135,50,metal,'#bcfaff',1);
+  plate(132,50,'#031735','#000e1c',1.4);
+  plate(126,51,null,'#398adc',1.1);
+  plate(119,51,'#0e73d6','#77dafa',1.2);
+  plate(116,51,'#050f2c','#002650',2.1);
+  // Bond pads.
+  for(let i=0;i<4;i++)for(let j=-15;j<=15;j++){
+    const p=(x,y)=>side(i,x,y+j*7.6,51.3);
+    poly([p(121,-2),p(129,-2),p(129,2),p(121,2)],j%3?'#a2cff3':'#3e8edc','#3966b4',.5);
+  }
+  flare(0,-47,233,145,'#068bffe8');
+  bevel(111,51,111,61,['#1270d8','#61dcfe','#a0ffff']);
+  plate(111,61,metal,'#b1eeff',1);
+  plate(109,61,'#042461','#1665ae',.9);
+  tile(-105,-105,210,210,62,grad(-134,-100,137,-6,'#116de5','#044284','#0754c8','#033da0','#0b62cb'),'#4df1ff',.9);
+  // Blocks, routing channels and memory arrays on the silicon.
+  function cells(x,y,w,h,split){
+    if(split>0&&Math.min(w,h)>9){
+      const r=rand()*.52+.24,b=1.2;
+      if(w>h){cells(x,y,w*r-b,h,split-1);cells(x+w*r,y,w*(1-r),h,split-1)}
+      else{cells(x,y,w,h*r-b,split-1);cells(x,y+h*r,w,h*(1-r),split-1)}
+      return
+    }
+    const tone=rand();
+    tile(x,y,w,h,62.1,['#02286a','#0765dd','#212d86','#1173bd','#082d7f','#0d57cf'][Math.floor(tone*6)],'#48c2fd',.42);
+    const vert=rand()>.5,n=vert?w:h,step=rand()*1.35+.85;
+    for(let a=1.4;a<n-1;a+=step){
+      const seg=vert?[[x+a,y+1,62.2],[x+a,y+h-1,62.2]]:[[x+1,y+a,62.2],[x+w-1,y+a,62.2]];
+      line(seg,rand()>.8?'#b0efff':tone>.5?'#61cffd':'#248cee',.52)
+    }
+  }
+  for(let i=0;i<4;i++){
+    g.save();
+    const x=i%2?-100:2,y=i<2?-100:2;
+    cells(x,y,98,98,5);
+    for(let j=0;j<6;j++){
+      const q=(x,y)=>side(i,x,y,62.4);
+      line([q(-99,-4-j*1.7),q(-49-j*1.7,-4-j*1.7),q(-38,-15-3.4*j),q(-22,-15-3.4*j)],'#82d6ffbc',.55)
+    }
+    g.restore();
+  }
+  tile(-104,-104,208,208,62.6,grad(-90,-135,120,8,'#70fbff48','#009fff16','#35cefa3d','#1b6fff00','#dddfff28'),'#62edff',.63);
+  g.globalCompositeOperation='lighter';
+  for(let j=0;j<4;j++){
+    const q=(x,y)=>side(j,x,y,52);
+    line([q(118,-115),q(118,115)],'#159cff',1.9);
+    const [x,y]=point(q(118,15+rand()*90));flare(x,y,80,35,'#0087ff82');flare(x,y,40,1.5,'#44bdfa96')
+  }
+  for(const q of [[-126,122,50],[119,118,50],[105,-107,62],[-110,-105,61],[170,155,32]]){
+    const [x,y]=point(q);
+    flare(x,y,56,36,'#0179ff8a');flare(x,y,18,18,'#2aaff088');flare(x,y,70,1.6,'#76d7ffbb')
+  }
+  g.globalCompositeOperation='source-over';
+}
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const {phd,masters,papers,news}=JSON.parse($('#records').textContent);
+const people=[
+ ['Prof. Dr. Ali Kırçay','kircay','Analog integrated circuits and filter design','Analog tümleşik devre ve süzgeç tasarımı','https://dergipark.org.tr/en/pub/%40emobd_akircay'],
+ ['Dr. Fadile Şen','fadilesen','Fractional-order filters and remote sensing','Kesir mertebeli süzgeçler ve uzaktan algılama'],
+ ['Dr. Fatma Zuhal Adalar','fzadalar','Biomedical signal filtering and low-power circuits','Biyomedikal işaretlerin süzülmesi ve düşük güç tüketimli devreler'],
+ ['Dr. Hasari Karci','hasarikarci','Current-mode circuits and audio filters','Akım modlu devreler ve ses süzgeçleri','https://www.harran.edu.tr/personel/hasarikarci%40harran.edu.tr/hrudaben'],
+ ['Dr. Nurettin Beşli','nbesli','Image analysis and solar cell inspection','Görüntü analizi ve güneş hücrelerinde kusur tespiti']
+];
+const icons={
+ menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M5 19 19 5',
+ chip:'M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM8.5 8.5h7v7h-7zM8 1v3M16 1v3M8 20v3M16 20v3M1 8h3M1 16h3M20 8h3M20 16h3',
+ users:'M15.5 21v-2A4 4 0 0 0 11.5 15h-6a4 4 0 0 0-4 4v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 3.3a4 4 0 0 1 0 7.5M18.5 15a4.8 4.8 0 0 1 4 4.6V21',
+ book:'M12 6c-3-2-7-2.6-10-1.4v14c3-1.2 7-.6 10 1.4 3-2 7-2.6 10-1.4v-14C19 3.4 15 4 12 6v14',
+ news:'M3 9h5c4 0 9-2.8 11-5v15c-2-2-7-5-11-5H3A2 2 0 0 1 1 12v-1a2 2 0 0 1 2-2zM8 9v5M4 14l2 7h3l-1-7M22 9v5',
+ mail:'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM2.5 6l9.5 7 9.5-7',
+ link:'M10 13a5 5 0 0 0 7.5.5l3.1-3.1a5 5 0 0 0-7-7.1l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3.1 3.1a5 5 0 0 0 7 7.1l1.8-1.8',
+ copy:'M10 8h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM15.5 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h.5',
+ pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0zM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ cap:'M1 9l11-5 11 5-11 5zM5 11v6c4 3 10 3 14 0v-6M22 10v7',
+ search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6',
+ plus:'M4 12h16M12 4v16',wave:'M1 12h4l3-8 5 16 3-12 3 4h4',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+};
+const ico=(n,size=20)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[n]}"/></svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ex=(url,label,cl='')=>`<a target="_blank" rel="noopener noreferrer" class="${cl}" href="${esc(/^https:\/\//.test(url)?url:'#')}">${label}</a>`;
+const dep='https://www.harran.edu.tr/akademik/lisans-programlarimiz/elektrik-elektronik-muhendisligi';
+const hu='https://www.harran.edu.tr';
+const dept='elektronik@harran.edu.tr',lead='kircay@harran.edu.tr';
+const pages=['home','research','members','publications','announcements','contact'];
+const languages={en:['Home','Research','Members','Publications','Announcements','Contact'],tr:['Ana Sayfa','Araştırma','Üyeler','Yayınlar','Duyurular','İletişim']};
+let lang='en',page='home',filter='',year='',notice=-1;
+const t=(a,b)=>lang==='en'?a:b, uni=()=>t('Harran University','Harran Üniversitesi');
+const faculty=()=>t('Faculty of Engineering','Mühendislik Fakültesi');
+const department=()=>t('Department of Electrical and Electronics Engineering','Elektrik-Elektronik Mühendisliği Bölümü');
+const group=()=>t('Microelectronics Research Group','Mikroelektronik Araştırma Grubu');
+const nav=(p,label,cl='')=>`<a href="#${p}" data-page="${p}" class="${cl}"${p===page?' aria-current="page"':''}>${label||languages[lang][pages.indexOf(p)]}</a>`;
+const fullDate=d=>new Intl.DateTimeFormat(t('en-GB','tr-TR'),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z'));
+function dateBox(d){
+ const mo=new Intl.DateTimeFormat(t('en-GB','tr-TR'),{month:'short',timeZone:'UTC'}).format(new Date(d+'T12:00:00Z')).slice(0,3);
+ return `<time class="date" datetime="${esc(d)}" aria-label="${fullDate(d)}"><b>${d.slice(8)}</b><span>${mo.toLocaleUpperCase(lang)}</span></time>`
+}
+function heading(id,name,icon){
+ return `<div class="sectionhead"><h2>${ico(icon,26)}${name}</h2>${nav(id,t('View all','Tümü'),'more')}</div>`
+}
+function paper(p,short=false){
+ const i=papers.indexOf(p),doi='https://doi.org/'+p.doi;
+ return `<article class="paper">
+ <div class="meta"><span>${esc(p.date.slice(0,4))}</span>${esc(p.journal)}${short?'':' · '+esc(p.issue)}</div>
+ <h3>${ex(doi,esc(p.title))}</h3><p>${esc(p.authors)}</p>
+ ${short?'':`<div class="tools">${ex(doi,ico('link',16)+esc(p.doi))}<button data-ris="${i}">${ico('book',16)}${t('Download RIS','RIS indir')}</button><button data-cite="${i}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button></div>`}
+ </article>`
+}
+function noticeLabel(n){
+ const labels={graduate:t('Graduate School','Lisansüstü Eğitim Enstitüsü'),seminar:t('Research seminar','Araştırma semineri'),publication:t('Publication','Yayın'),group:t('Group news','Grup haberleri')};
+ return (labels[n.category]||labels.group)+' · '+esc(n.date.slice(0,4))
+}
+function brief(n,i){
+ return `<button class="newsrow" data-news="${i}">${dateBox(n.date)}<span><strong>${esc(n[lang])}</strong><small>${noticeLabel(n)}</small></span></button>`
+}
+function home(){
+ return `<div class="hero"><canvas id="die" aria-hidden="true"></canvas><div class="wrap">
+ <div class="eyebrow">${uni()}</div>
+ <h1>${t('Microelectronics','Mikroelektronik')}<br><span>${t('Research Group','Araştırma Grubu')}</span></h1>
+ <p>${t('We design analog integrated circuits and filters for biomedical devices, remote sensing and audio systems.','Biyomedikal cihazlar, uzaktan algılama ve ses sistemleri için analog tümleşik devreler ve süzgeçler tasarlıyoruz.')}</p>
+ <div class="actions">${nav('research',ico('chip')+t('Our research','Araştırmalarımız'),'btn primary')}${nav('members',ico('users')+t('Meet the team','Ekibimiz'),'btn ghost')}</div>
+ </div></div>
+ <div class="wrap digest">
+ <section>${heading('publications',t('Latest Publications','Son Yayınlar'),'book')}${papers.slice(0,3).map(p=>paper(p,true)).join('')}</section>
+ <section>${heading('announcements',t('Announcements','Duyurular'),'news')}${news.slice(0,4).map(brief).join('')}</section>
+ </div>`
+}
+function banner(title){
+ return `<div class="banner"><div class="wrap"><div class="eyebrow">${group()}</div><h1>${title}</h1></div></div>`
+}
+function research(){
+ const topics=[
+ ['chip',t('Analog integrated circuits','Analog tümleşik devreler'),t('We study how to tune a circuit electronically so the same filter can work across a range of biomedical signal frequencies. Our low-pass designs use current-mode circuits to control the cutoff frequency.','Biyomedikal işaretleri farklı frekanslarda süzebilmek için devre parametrelerinin elektronik olarak nasıl ayarlanabileceğini araştırıyoruz. Alçak geçiren süzgeçlerde kesim frekansını akım modlu devrelerle denetliyoruz.'),'10.18466/cbayarfbe.1604126'],
+ ['wave',t('Fractional-order filters','Kesir mertebeli süzgeçler'),t('The slope of a filter determines how quickly it attenuates unwanted frequencies. We use fractional orders to adjust this slope for audio systems and for receivers that detect very low frequency signals.','Bir süzgecin eğimi, istenmeyen frekans bileşenlerini ne ölçüde bastırdığını belirler. Ses sistemleri ve çok düşük frekanslı işaretleri algılayan alıcılar için bu eğimi kesir mertebeli süzgeçlerle ayarlıyoruz.'),'10.18466/cbayarfbe.1862145'],
+ ['grid',t('Solar cell inspection','Güneş hücrelerinde kusur tespiti'),t('In an electroluminescence image, a damaged solar cell can look darker than its neighbours. We use image segmentation to isolate individual cells and classify the defects visible in each one.','Elektrolüminesans (electroluminescence, EL) görüntülerinde hasarlı güneş hücreleri komşu hücrelerden daha koyu görünebilir. EL görüntülerini bölütleyerek hücreleri birbirinden ayırıyor ve her hücredeki kusurları sınıflandırıyoruz.'),'10.1016/j.solmat.2025.113974']
+ ];
+ return `<div class="wrap inner">${topics.map(([icon,title,body,doi])=>`<article class="topic"><div class="badge">${ico(icon,30)}</div><div><h2>${title}</h2><p>${body}</p>${ex('https://doi.org/'+doi,ico('book',18)+t('Read the paper','Makaleyi okuyun'),'textlink')}</div></article>`).join('')}<div class="actions">${nav('publications',ico('book')+t('View publications','Yayınları inceleyin'),'btn primary')}</div></div>`
+}
+const email=addr=>`<a class="textlink" href="mailto:${esc(addr)}">${ico('mail',17)}${esc(addr)}</a>`;
+function person([name,id,en,tr,profile],leader=false){
+ const initials=name.split(' ').filter(n=>!n.endsWith('.')).map(n=>n[0]).join('');
+ return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></article>`
+}
+function students(list,degree){
+ const msg=degree==='phd'?t('For current PhD projects and supervision enquiries, contact the group leader.','Doktora çalışmaları ve danışmanlık hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.'):t('For information on master’s thesis topics, contact the group leader.','Yüksek lisans tez konuları hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.');
+ const title=degree==='phd'?t('PhD Students','Doktora Öğrencileri'):t('Master’s Students','Yüksek Lisans Öğrencileri');
+ return `<section class="students"><h2>${ico('cap',26)}${title}</h2>${list.length?list.map(s=>`<article><h3>${esc(s.name)}</h3>${s[lang]?'<p>'+esc(s[lang])+'</p>':''}</article>`).join(''):`<p>${msg}</p><a class="textlink" href="mailto:${lead}?subject=${encodeURIComponent(title)}">${ico('mail',18)}Prof. Dr. Ali Kırçay</a>`}</section>`
+}
+function members(){
+ return `<div class="wrap inner">
+ <h2>${t('Group Leader','Grup Yürütücüsü')}</h2>${person(people[0],true)}
+ <h2>${t('Group Members','Grup Üyeleri')}</h2><div class="duo">${people.slice(1).map(p=>person(p)).join('')}</div>
+ <div class="duo grad">${students(phd,'phd')}${students(masters,'masters')}</div></div>`
+}
+const normalize=q=>q.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function selection(){
+ const words=normalize(filter).trim().split(/\s+/);
+ return papers.filter(p=>p.date.startsWith(year)&&words.every(w=>normalize(Object.values(p).join(' ')).includes(w)))
+}
+function showList(){
+ const items=selection();
+ $('#results').innerHTML=items.length?items.map(p=>paper(p)).join(''):`<p class="empty">${t('No publications match your search.','Aramanızla eşleşen yayın bulunamadı.')}</p>`;
+ $('#count').textContent=items.length+t(items.length===1?' publication':' publications',' yayın');
+ $('#export').disabled=!items.length;
+ $('#reset').hidden=!year&&!filter
+}
+function publications(){
+ const years=[...new Set(papers.map(p=>p.date.slice(0,4)))];
+ const label=t('Search titles, authors, journals or DOIs','Başlık, yazar, dergi veya DOI ara');
+ return `<div class="wrap inner papers"><div class="filters"><label>${ico('search')}<input type="search" id="q" value="${esc(filter)}" aria-label="${label}" placeholder="${t('Search publications','Yayınlarda ara')}"></label>
+ <div class="year"><select id="year" aria-label="${t('Publication year','Yayın yılı')}"><option value="">${t('All years','Tüm yıllar')}</option>${years.map(y=>`<option${year===y?' selected':''}>${esc(y)}</option>`).join('')}</select></div>
+ <button class="btn primary" id="export">${ico('book',19)}${t('Export RIS','RIS olarak indir')}</button></div>
+ <div class="summary"><span aria-live="polite" id="count"></span><button id="reset" hidden>${t('Clear filters','Filtreleri temizle')}</button></div><div id="results"></div></div>`
+}
+function announcements(){
+ return `<div class="wrap inner notices">${news.map((n,i)=>`<details class="notice" ${notice===i?'open':''} id="announcement-${i}"><summary>${dateBox(n.date)}<span><strong>${esc(n[lang])}</strong><small>${noticeLabel(n)}</small></span>${ico('plus',22)}</summary><div><p>${esc(t(n.descEn,n.descTr))}</p>
+ ${n.link?ex(n.link,ico('link',17)+(n.link.includes('doi.org/')?t('Read the paper','Makaleyi okuyun'):n.link.includes('harran.edu.tr/')?t('University notice (Turkish)','Üniversite duyurusu'):t('More information','Ayrıntılı bilgi')),'textlink'):''}</div></details>`).join('')}</div>`
+}
+function contact(){
+ const addr=[uni(),faculty(),department(),t('Block F, 3rd floor, Osmanbey Campus','Osmanbey Yerleşkesi, F Blok, 3. kat'),t('P.O. Box 153, 63000 Şanlıurfa, Türkiye','PK 153, 63000 Şanlıurfa, Türkiye')];
+ return `<div class="wrap inner duo contact"><div>
+ <h2>${t('Research enquiries','Araştırma ve iş birliği')}</h2><p class="strong">Prof. Dr. Ali Kırçay</p><p>${t('Group Leader','Grup Yürütücüsü')}</p>${email(lead)}
+ <div class="call"><a href="tel:+904143183000;ext=1040">+90 414 318 30 00</a> · ${t('Ext.','Dahili')} 1040</div>
+ <h2>${t('Department office','Bölüm sekreterliği')}</h2>${email(dept)}<div class="call"><a href="tel:+904143183000">+90 414 318 30 00</a></div></div>
+ <div class="address"><h2>${ico('pin',26)}${t('Visit us','Adresimiz')}</h2><address id="address">${addr.join('<br>')}</address>
+ <button data-address="true" class="textlink">${ico('copy',17)}${t('Copy address','Adresi kopyala')}</button><div class="actions">${ex('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Harran Üniversitesi Mühendislik Fakültesi Osmanbey Yerleşkesi Şanlıurfa'),ico('pin',18)+t('Open in Maps','Haritada göster'),'btn primary')}</div></div></div>`
+}
+function ris(p){
+ const lines=['TY  - JOUR','TI  - '+p.title];
+ for(const a of p.authors.split(', ')){
+  const name=a.split(' '),surname=name.splice(a.endsWith('Sonbaş Cobb')?-2:-1);
+  lines.push('AU  - '+surname.join(' ')+', '+name.join(' '));
+ }
+ const m=p.issue.match(/^(\d+)(?:\((\d+)\))?(?:,\s*([\d]+)(?:[–-](\d+))?)?/);
+ lines.push('PY  - '+p.date.slice(0,4),'JO  - '+p.journal);
+ if(m)for(const [i,k] of ['VL','IS','SP','EP'].entries())if(m[i+1])lines.push(k+'  - '+m[i+1]);
+ lines.push('DO  - '+p.doi,'UR  - https://doi.org/'+p.doi,'ER  - ','');
+ return lines.join('\r\n')
+}
+function download(list){
+ const blob=new Blob([list.map(ris).join('\r\n')],{type:'application/x-research-info-systems;charset=utf-8'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='Harran-Microelectronics'+(list.length===1?'-'+list[0].doi.split('/').pop().replace(/[^\w-]/g,'-'):'')+'.ris';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+let timer;
+async function copy(value){
+ let ok=false;
+ try{await navigator.clipboard.writeText(value);ok=true}catch{
+ const box=document.createElement('textarea');box.value=value;box.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(box);box.select();
+ try{ok=document.execCommand('copy')}catch{} box.remove()
+ }
+ const el=$('#toast');el.textContent=ok?t('Copied to clipboard','Panoya kopyalandı'):t('Select and copy the text below','Aşağıdaki metni seçip kopyalayın');
+ if(!ok){const box=document.createElement('textarea');box.readOnly=true;box.value=value;el.append(box);el.classList.add("show");box.select()}
+ el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),ok?2100:14500)
+}
+function menu(open=false){
+ const b=$('#menubtn');b.setAttribute('aria-expanded',open);b.innerHTML=ico(open?'close':'menu',25);
+ b.setAttribute('aria-label',open?t('Close menu','Menüyü kapat'):t('Open menu','Menüyü aç'));$('#links').classList.toggle('opened',open)
+}
+const views={home,research,members,publications,announcements,contact};
+let graphic=null;
+function render(){
+ const label=languages[lang][pages.indexOf(page)];
+ document.documentElement.lang=lang;
+ document.title=(page==='home'?'':label+' | ')+group()+' | '+uni();
+ $('#skip').textContent=t('Skip to content','İçeriğe geç');
+ $('#signature').innerHTML=`<strong>${t('Microelectronics','Mikroelektronik')}</strong><small>${t('Research Group','Araştırma Grubu')}</small>`;
+ $('#links').innerHTML=pages.map(p=>nav(p)).join('');
+ $('#links').setAttribute('aria-label',t('Main menu','Ana menü'));
+ for(const b of $$('[data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
+ menu();
+ $('#main').innerHTML=(page==='home'?'':banner(label))+views[page]();
+ $('#foot').innerHTML=`<div><strong>${group()}</strong><p>${ex(dep,department())}</p><p>${ex(hu,uni())} · Şanlıurfa, Türkiye</p></div>
+ <div class="footerlinks">${nav('members')}${nav('contact')}${ex(dep+'/duyurular',t('Department news','Bölüm duyuruları'))}</div>`;
+ if(page==='home'){
+  if(graphic)$('#die').replaceWith(graphic);
+  else{graphic=$('#die');renderChip(graphic)}
+ }else if(page==='publications'){
+  showList();
+  $('#q').oninput=e=>{filter=e.target.value;showList()};
+  $('#year').onchange=e=>{year=e.target.value;showList()};
+  $('#export').onclick=()=>download(selection());
+  $('#reset').onclick=()=>{year=filter=$('#q').value=$('#year').value='';showList();$('#q').focus()}
+ }
+}
+function route(){
+ const [slug,num]=location.hash.slice(1).split('/');
+ page=pages.includes(slug)?slug:'home';
+ notice=page==='announcements'&&news[num]?Number(num):-1;
+ render();
+ window.scrollTo(0,0);
+ if(notice>0)$('#announcement-'+notice)?.scrollIntoView({block:'nearest'})
+}
+function visit(p){
+ if(location.hash!=='#'+p&&!location.href.startsWith('about:')){
+  try{ history.pushState({},'', '#'+p);route() }
+  catch{page=p.split('/')[0];notice=Number(p.split('/')[1]??-1);render()}
+ }else{
+  page=p.split('/')[0];notice=Number(p.split('/')[1]??-1);render()
+ }
+ $('#main').focus({preventScroll:true});
+ window.scrollTo(0,0);
+ if(notice>0)$('#announcement-'+notice)?.scrollIntoView({block:'nearest'})
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&$('#links').classList.contains('opened')){menu();$('#menubtn').focus()}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');
+ if(!e.target.closest('header')&&$('#links').classList.contains('opened'))menu();
+ if(!b)return;
+ if(b.id==='menubtn'){menu(b.getAttribute('aria-expanded')!=='true');return}
+ if(b.id==='skip'){e.preventDefault();$('#main').focus();return}
+ const d=b.dataset;
+ if(d.page&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();visit(d.page)}
+ if(d.news!=null)visit('announcements/'+d.news);
+ if(d.lang&&lang!==d.lang){
+   const open=$$('.notice[open]').map(n=>n.id);lang=d.lang;
+   try{localStorage.setItem('hu.microelectronics.language',lang)}catch{}
+   if(page==='announcements')notice=-1;
+   render();for(const id of open)$('#'+id).open=true;
+ }
+ if(d.ris!=null)download([papers[+d.ris]]);
+ if(d.cite!=null){const p=papers[+d.cite];copy(`${p.authors} (${p.date.slice(0,4)}). ${p.title}. ${p.journal}, ${p.issue}. https://doi.org/${p.doi}`)}
+ if(d.address)copy($('#address').innerText)
+});
+try{if(localStorage.getItem('hu.microelectronics.language')==='tr')lang='tr'}catch{}
+route();
+</script>
+</body>
+</html>
