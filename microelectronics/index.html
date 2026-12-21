@@ -511,7 +511,8 @@ const people=[
  ['Dr. Fatma Zuhal Adalar','fzadalar','Biomedical signal filtering and low-power circuits','Biyomedikal işaretlerin süzülmesi ve düşük güç tüketimli devreler'],
  ['Dr. Hasari Karci','hasarikarci','Current-mode circuits and audio filters','Akım modlu devreler ve ses süzgeçleri','https://www.harran.edu.tr/personel/hasarikarci%40harran.edu.tr/hrudaben'],
  ['Dr. Nurettin Beşli','nbesli','Image analysis and solar cell inspection','Görüntü analizi ve güneş hücrelerinde kusur tespiti'],
- ['Dr. Ekrem Altinozen','ekremaltinozen','Microwave sensing, antennas and computational electromagnetics','Mikrodalga algılama, antenler ve hesaplamalı elektromanyetik',null,'Dr. Ekrem Altınözen']
+ ['Dr. Ekrem Altinozen','ekremaltinozen','Microwave sensing, antennas and computational electromagnetics','Mikrodalga algılama, antenler ve hesaplamalı elektromanyetik',null,'Dr. Ekrem Altınözen'],
+ ['Rüknettin Işık','ruknettin','M.Sc. Engineer · Harran University','Yüksek Mühendis · Harran Üniversitesi']
 ];
 const icons={
  menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M5 19 19 5',
@@ -591,11 +592,11 @@ function research(){
 const email=addr=>`<a class="textlink" href="mailto:${esc(addr)}">${ico('mail',17)}${esc(addr)}</a>`;
 const scholarIDs={"kircay":"d8ZCAcsAAAAJ","fadilesen":"DFPK0r0AAAAJ","fzadalar":"x89dMQgAAAAJ","hasarikarci":"ecvtmeUAAAAJ","nbesli":"D1JLqv4AAAAJ","ekremaltinozen":"qvOr3aEAAAAJ"};
 function person([name,id,en,tr,profile,nameTR=name],leader=false){
- const scholar='https://scholar.google.com/citations?user='+scholarIDs[id]+'&hl='+lang;
- const havis='https://havis.harran.edu.tr/akademisyen/'+id;
+ const scholar=scholarIDs[id]?ex('https://scholar.google.com/citations?user='+scholarIDs[id]+'&hl='+lang,ico('cap',18)+'Google Scholar','textlink'):'';
+ const havis='https://havis.harran.edu.tr/'+(id==='ruknettin'?id:'akademisyen/'+id);
  name=t(name,nameTR);
  const initials=name.split(' ').filter(n=>!n.endsWith('.')).map(n=>n[0]).join('');
- return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}<div class="resources">${ex(scholar,ico('cap',18)+'Google Scholar','textlink')}${ex(havis,ico('book',16)+'HAVİS','textlink')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></div></article>`
+ return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}<div class="resources">${scholar}${ex(havis,ico('book',16)+'HAVİS','textlink')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></div></article>`
 }
 function students(list,degree){
  const msg=degree==='phd'?t('For current PhD projects and supervision enquiries, contact the group leader.','Doktora çalışmaları ve danışmanlık hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.'):t('For information on master’s thesis topics, contact the group leader.','Yüksek lisans tez konuları hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.');
