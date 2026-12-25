@@ -91,7 +91,14 @@ const browse=(route,label)=>nav(route,label+ico('arrow',17),'textlink');
 const outlet=(uri,label)=>ex(uri,label+ico('link',15),'textlink');
 const degreeLabel=degree=>degree==='phd'?t('Doctoral thesis','Doktora tezi'):t('Master’s thesis','Yüksek lisans tezi');
 const authorLine=p=>p.authors.split(', ').map(a=>{const m=findAuthor(a);return m?personLink(m,esc(a)):esc(a)}).join(', ');
-const bio=m=>esc(m[lang]).replace(/\[([^\]]+)\]/,(_,label)=>ex(m.work,label,'study'));
+function bio(m){
+ let text=esc(m[lang]).replace(/\[([^\]]+)\]/,(_,label)=>ex(m.work,label,'study'));
+ for(const id of m.phdSupervisors||[]){
+  const mentor=member(id),name=bareName(mentor);
+  text=text.replace(name,()=>personLink(mentor,name))
+ }
+ return text
+}
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date());
 const dateRange=(a,b)=>a===b?fullDate(a):a.slice(0,7)===b.slice(0,7)?Number(a.slice(-2))+'–'+fullDate(b):fullDate(a)+' – '+fullDate(b);
 const intro=words=>`<p class="intro">${words}</p>`;
@@ -128,8 +135,9 @@ function home(){
  <p>${t('We design integrated circuits, sensing systems and intelligent electronic devices for healthcare, agriculture, energy and wireless communication. Our research combines circuit design, computational modelling and experimental validation.','Sağlık, tarım, enerji ve kablosuz haberleşme için tümleşik devreler, algılama sistemleri ve akıllı elektronik cihazlar tasarlıyoruz. Devre tasarımını, hesaplamalı modellemeyi ve deneysel doğrulamayı bir arada yürütüyoruz.')}</p>
  <div class="actions">${nav('research',ico('chip')+t('Our research','Araştırmalarımız'),'btn primary')}${nav('members',ico('users')+t('Meet the team','Ekibimiz'),'btn ghost')}</div>
  </div></div>
- <section class="wrap pad">${heading('research',t('Research Highlights','Öne Çıkan Araştırmalar'),'wave')}
- <div class="trio">${['analog','agriculture','rf'].map(id=>feature(field(id))).join('')}</div></section>
+ <section class="wrap pad">${heading('research/studies',t('Research Highlights','Öne Çıkan Araştırmalar'),'wave')}
+ <div class="trio">${['analog','agriculture','rf'].map(id=>feature(field(id))).join('')}</div>
+ <div class="all-examples">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div></section>
  <section class="tint"><div class="wrap pad">${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}</div></section>
  <div class="wrap digest"><section>${heading('publications',t('Latest Publications','Son Yayınlar'),'book')}${papers.filter(p=>p.doi).slice(0,3).map(p=>paper(p,true)).join('')}</section>
  <section>${heading('news',t('News & Events','Haber ve Etkinlikler'),'news')}${updates.slice(0,3).map(brief).join('')}${dates.length?`<div class="next">${ico('calendar',21)}<div>${nav('news/calendar',eventName(dates[0]),'textlink')}<p>${dateRange(dates[0][1],dates[0][2])}</p></div></div>`:''}${!updates.length&&!dates.length?browse('news/archive',t('Browse the archive','Arşivi inceleyin')):''}</section>
@@ -145,8 +153,10 @@ function highlight(f){
  return `<div class="focus"><div class="kicker">${p.degree?degreeLabel(p.degree):t('Featured study','Öne çıkan çalışma')} · ${p.date.slice(0,4)}</div><h3>${t(...f.title)}</h3><p>${t(...f.highlight)}</p><div class="credits">${lineUp(p.members)}</div>${outlet(url(p),t('Read the study','Çalışmayı incele'))}</div>`
 }
 function research(){
+ if(part==='studies')return studyCollection();
  const f=field(part);
  if(!f)return `<div class="wrap inner">${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}
+ <div class="all-examples">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
  ${subhead(t('Six studies from the group','Gruptan altı çalışma'),'wave')}
  <div class="focuses">${fields.map(a=>`<article>${highlight(a)}${researchLink(a,t('Explore this area','Alanı incele')+ico('arrow',16))}</article>`).join('')}</div>
  ${network()}</div>${joinBand()}`;
@@ -159,6 +169,82 @@ function research(){
  ${subhead(t('Projects and applications','Projeler ve uygulamalar'),'chip')}
  ${related.length?related.map(projectCard).join(''):outputCard(f)}
  ${subhead(t('A question for prospective students','Öğrenciler için araştırma sorusu'),'cap')}<p>${t(...f.proposal)}</p><div class="tools">${browse('join',t('Discuss a thesis idea','Tez fikrini paylaş'))}</div></div>`
+}
+
+// Each entry refers to a work by the featured researcher. Full author lists appear with the links.
+const examples={
+ kircay:{
+  paper:'inverters',
+  question:['How can solar, wind and fuel cells supply the same system?','Güneş paneli, rüzgâr türbini ve yakıt hücresi aynı sistemi nasıl besleyebilir?'],
+  result:['The team designed single-phase and three-phase inverters and studied how to manage power from multiple sources while charging a backup battery.','Ekip, tek fazlı ve üç fazlı eviriciler tasarladı. Farklı kaynaklardan gelen gücü yönetirken yedek bataryanın nasıl şarj edilebileceğini inceledi.']},
+ fadilesen:{
+  paper:'vlf',
+  question:['Can a single input produce three filter responses at once?','Tek bir girişten aynı anda üç süzgeç yanıtı alınabilir mi?'],
+  result:['For remote sensing in the 3–30 kHz band, the researchers designed a circuit that produces low-pass, high-pass and all-pass outputs simultaneously.','Araştırmacılar 3–30 kHz bandında uzaktan algılama için bir devre tasarladı. Devre aynı giriş işaretinden alçak geçiren, yüksek geçiren ve tüm geçiren çıkışlar üretiyor.']},
+ fzadalar:{
+  paper:'biomedical',
+  question:['How far can a biomedical filter be tuned electronically?','Biyomedikal bir süzgecin frekansı elektronik olarak ne kadar değiştirilebilir?'],
+  result:['In circuit simulations, the researchers tuned a low-pass filter from 1 to 120 kHz using a 3 V supply.','Araştırmacılar, devre benzetimlerinde 3 V besleme gerilimiyle çalışan alçak geçiren süzgecin frekansını 1 kHz ile 120 kHz arasında ayarladı.']},
+ hasarikarci:{
+  paper:'audio',
+  question:['How can an audio circuit adjust bass and treble?','Bir ses devresi bas ve tiz düzeylerini nasıl ayarlar?'],
+  result:['The team designed fractional-order filters that change the gain at the low or high end of the audio spectrum. The circuits operate in current mode.','Ekip, ses işaretinin düşük veya yüksek frekanslarındaki kazancını değiştirmek için kesir mertebeli süzgeçler tasarladı. Devreler akım modunda çalışıyor.']},
+ nbesli:{
+  paper:'solar',
+  question:['Which cells in a solar panel are defective?','Güneş panelinin hangi hücreleri kusurlu?'],
+  result:['SolarELTester first locates individual cells in electroluminescence images. It classified five types of defect with 98.71% accuracy on the study’s validation set.','SolarELTester önce elektrolüminesans (electroluminescence, EL) görüntülerindeki hücreleri tek tek belirliyor. Sistem, çalışmanın doğrulama veri kümesinde beş kusur türünü %98,71 doğrulukla sınıflandırdı.']},
+ ekremaltinozen:{
+  paper:'flexible',
+  question:['What happens to a wearable antenna when it twists?','Giyilebilir bir anten burulduğunda performansı nasıl değişir?'],
+  result:['The researchers modelled a flexible antenna operating at 5–6 GHz. They compared its response to twisting, spherical bending and saddle-shaped deformation.','Araştırmacılar 5–6 GHz bandında çalışan esnek bir anteni modelledi. Antenin burulma, küresel bükülme ve eyer biçiminde şekil değiştirmeye verdiği yanıtları karşılaştırdı.']},
+ mhsuzer:{
+  paper:'soil',
+  question:['How long can a soil sensor run without sunlight?','Toprak nem sensörü güneş ışığı olmadan ne kadar çalışabilir?'],
+  result:['The prototype measures soil moisture every minute and sends the average every ten minutes. With the solar panel disconnected, a fully charged supercapacitor powered the circuit for up to 38 hours in the test.','Prototip dakikada bir ölçüm yapıyor ve on dakikada bir ortalama değeri gönderiyor. Deneyde güneş paneli devreden çıkarıldığında tam dolu süper kapasitör devreyi 38 saate kadar besledi.']},
+ ruknettin:{
+  paper:'pv-thesis',
+  question:['How can a solar array find its maximum power point in partial shade?','Kısmen gölgelenen bir güneş paneli dizisinde en yüksek güç noktası nasıl bulunur?'],
+  result:['For his master’s thesis, Işık developed an algorithm to find the highest peak on a power–voltage curve with several peaks. He tested it in simulations of grid-connected and stand-alone systems.','Işık, yüksek lisans tezinde güç-gerilim eğrisindeki birden çok tepe arasından en yükseğini izleyen bir algoritma geliştirdi. Algoritmayı şebekeye bağlı ve şebekeden bağımsız sistemlerin benzetimlerinde sınadı.']}
+};
+function studyExample(m){
+ const example=examples[m.id],p=study(example.paper);
+ return `<article class="case"><div class="kicker">${p.degree?degreeLabel(p.degree):t('Journal article','Araştırma makalesi')} · ${p.date.slice(0,4)}</div>
+ ${personLink(m,display(m)+ico('arrow',17),'textlink')}
+ <h2>${t(...example.question)}</h2><p>${t(...example.result)}</p>
+ <details class="cross" id="work-${m.id}"><summary>${t('Study details','Çalışmanın künyesi')}</summary>
+ <p${p.degree||p.id==='soil'?' lang="tr"':''}>${esc(p.title)}</p><p>${authorLine(p)}</p>
+ <p>${p.degree?`${uni()} · ${t('Supervisor','Tez danışmanı')} · ${personLink(member(p.supervisor))}`:`${esc(p.journal)} · ${esc(p.issue)}`}</p></details>
+ <div class="tools">${outlet(url(p),p.degree?t('Thesis record','Tez kaydı'):t('Article','Makale'))}${listLink({member:m.id},t('All works by this researcher','Araştırmacının tüm çalışmaları'))}</div></article>`
+}
+function studyCollection(){
+ return `<div class="wrap inner"><div class="tools">${browse('research',t('Research areas','Araştırma alanları'))}${browse('members',t('Meet the team','Ekibi tanıyın'))}</div>
+ <div class="focuses collection">${people.filter(m=>examples[m.id]).map(studyExample).join('')}</div></div>`
+}
+
+// Keep active joint supervision separate from authorship and completed degrees.
+function doctoralRecord(student,supervisor=null){
+ const peers=student.phdSupervisors.filter(id=>id!==supervisor?.id);
+ return `<article class="project doctoral">
+ <div class="kicker">${t('PhD in progress','Devam eden doktora')}</div>
+ <h3>${personLink(student,display(student)+ico('arrow',18),'featurelink')}</h3>
+ <p>${t('Lecturer, Electricity Programme, Harran University','Öğretim Görevlisi, Harran Üniversitesi Elektrik Programı')}</p>
+ ${supervisor?`<p>${t('Jointly supervised with '+lineUp(peers),lineUp(peers)+' ile ortak danışmanlık')}</p>`:
+ `<p><strong>${t('Joint supervisors','Ortak danışmanlar')}</strong></p><div class="tools">${peers.map(id=>personLink(member(id),display(member(id))+ico('arrow',16),'textlink')).join('')}</div>`}
+ <div class="tools">${email(student.id+'@harran.edu.tr')}${supervisor?browse('members/phd',t('PhD students','Doktora öğrencileri')):personLink(student,t('Academic profile','Akademik profil')+ico('arrow',16),'textlink')}</div>
+ </article>`
+}
+function activeDoctorates(m){
+ const students=people.filter(student=>student.phdSupervisors?.includes(m.id));
+ if(!students.length)return '';
+ return subhead(t('Current doctoral supervision','Devam eden doktora danışmanlığı'),'cap')+students.map(student=>doctoralRecord(student,m)).join('')
+}
+function doctoralRoster(){
+ const students=people.filter(m=>m.phdSupervisors?.length);
+ return subhead(t('PhD students','Doktora öğrencileri'),'cap')+
+ `<div class="duo">${students.map(m=>doctoralRecord(m)).join('')}</div>`+
+ subhead(t('Completed doctoral theses','Tamamlanmış doktora tezleri'),'book')+
+ `<div class="duo">${papers.filter(p=>p.degree==='phd').map(thesisRow).join('')}</div>`+
+ `<div class="actions">${browse('join',t('Explore thesis ideas','Tez fikirlerini incele'))}</div>`
 }
 
 function resources(m,all=false){
@@ -186,13 +272,15 @@ function profile(m){
  ${subhead(t('Research interests','Araştırma alanları'))}${tags(m.topics)}
  ${subhead(t('Academic profiles','Akademik profiller'))}${resources(m,true)}</section>
  <aside class="panel">${m.id==='mhsuzer'?`<h2>${t('Academic position','Akademik görev')}</h2><p class="position">${t('Assistant Professor, Department of Computer Engineering','Bilgisayar Mühendisliği Bölümü, Dr. Öğretim Üyesi')}<br>${uni()}</p><div>${outlet(hu+'/personel/mhsuzer%40harran.edu.tr',t('University record','Üniversite kaydı'))}</div>`:''}
- <h2>${t('Education','Eğitim')}</h2><ul class="education">${education}</ul><div class="tools">${outlet(m.source,t('Source','Kaynak'))}${m.id==='fadilesen'?outlet(hu+'/personel/fadilesen%40harran.edu.tr/egitimbilgilerim',t('University record','Üniversite kaydı')):''}</div></aside></div>
+ ${m.phdSupervisors?`<h2>${t('PhD in progress','Devam eden doktora')}</h2><p class="position">${t('Joint supervisors','Ortak danışmanlar')}</p><div class="mentor-links">${m.phdSupervisors.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${browse('members/phd',t('PhD students','Doktora öğrencileri'))}</div>`:''}
+ <h2>${m.phdSupervisors?t('Completed degrees','Tamamlanan eğitim'):t('Education','Eğitim')}</h2><ul class="education">${education}</ul><div class="tools">${outlet(m.source,t('Source','Kaynak'))}${m.id==='fadilesen'?outlet(hu+'/personel/fadilesen%40harran.edu.tr/egitimbilgilerim',t('University record','Üniversite kaydı')):''}</div></aside></div>
  ${subhead(t('Selected publications and theses','Seçili yayınlar ve tezler'),'book')}
  ${list.map(p=>paper(p,true)).join('')}
  ${listLink({member:m.id},t('Filter and export','Süz ve dışa aktar')+` (${list.length}) `+ico('arrow',18))}
  ${subhead(t('Projects and research outputs','Projeler ve araştırma çıktıları'),'chip')}
  ${related.length?related.map(projectCard).join(''):outputCard(field(m.topics[0]),m)}
- ${theses.length?subhead(t('Supervised theses','Danışmanlığını yaptığı tezler'),'cap')+theses.map(thesisRow).join(''):''}
+ ${activeDoctorates(m)}
+ ${theses.length?subhead(t('Completed theses supervised','Danışmanlığında tamamlanan tezler'),'cap')+theses.map(thesisRow).join(''):''}
  <div class="actions">${nav('members',t('Back to people','Ekibe dön'),'btn outline')}${nav('join',t('Thesis enquiries','Tez hakkında bilgi al'),'btn primary')}</div></div>`
 }
 const tabs=(items,group,selected)=>`<div class="tabs">${Object.entries(items).map(([key,labels])=>nav(group+(key?'/'+key:''),t(...labels),'',selected===key)).join('')}</div>`;
@@ -205,9 +293,10 @@ function members(){
  let body;
  if(section==='alumni')body=subhead(t('Completed degrees','Tamamlanan tezler'),'cap')+intro(t('These public records document degrees supervised at Harran University by members of the research group.','Bu listede, grup üyelerinin danışmanlığında Harran Üniversitesinde tamamlanan ve tez kaydı yayımlanan çalışmalar yer alıyor.'))+papers.filter(p=>p.degree).map(thesisRow).join('');
  else if(section==='network')body=network();
+ else if(section==='phd')body=doctoralRoster();
  else if(section)body=subhead(t(...items[section]),'cap')+intro(t('There are no published names on the current student roster. For supervision enquiries, contact the group leader or explore the completed theses below.','Bu program için güncel öğrenci listesi yayımlanmadı. Danışmanlık hakkında grup yürütücüsüne yazabilir, aşağıda tamamlanmış tezleri inceleyebilirsiniz.'))+
  `<div class="tools">${email(lead)}${browse('join',t('Explore thesis ideas','Tez fikirlerini incele'))}</div>`+subhead(t('Previous theses','Tamamlanmış tezler'))+papers.filter(p=>p.degree===section).map(thesisRow).join('');
- else body=`${subhead(t('Academic staff','Akademik ekip'),'users')}${person(people[0])}<div class="duo">${people.slice(1).map(person).join('')}</div>`;
+ else body=`${subhead(t('Academic staff','Akademik ekip'),'users')}${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}${person(people[0])}<div class="duo">${people.slice(1).map(person).join('')}</div>`;
  return `<div class="wrap inner">${tabs(items,'members',section)}${body}</div>`
 }
 // Count only shared authorship. A supervisor is not a co-author of a student's thesis.
@@ -387,7 +476,7 @@ function newsPage(){
 
 const views={home,research,members,publications,projects:projectPage,facilities,news:newsPage,join,contact};
 function render(){
- const label=current?display(current):page==='research'&&field(part)?t(...field(part).name):page==='news'?t('News & Events','Haber ve Etkinlikler'):t(...menus[page]);
+ const label=current?display(current):page==='research'&&part==='studies'?t('One study from each researcher','Her araştırmacıdan bir çalışma'):page==='research'&&field(part)?t(...field(part).name):page==='news'?t('News & Events','Haber ve Etkinlikler'):t(...menus[page]);
  document.documentElement.lang=lang;
  document.title=(page==='home'?'':label+' | ')+group()+' | '+uni();
  $('#skip').textContent=t('Skip to content','İçeriğe geç');

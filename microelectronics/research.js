@@ -23,7 +23,7 @@ const fields=[
  name:['Embedded Systems and Smart Agriculture','Gömülü Sistemler ve Akıllı Tarım'],
  title:['Batteryless soil moisture sensors','Pilsiz toprak nem sensörleri'],
  intro:['We study how embedded electronics can collect measurements in the field and how remote observations can help assess crop growth.','Tarlada ölçüm yapan gömülü sistemler geliştiriyor, bitki gelişimini uzaktan algılama verileriyle değerlendiriyoruz.'],
- highlight:['A solar panel charges a supercapacitor that powers a wireless soil sensor. The prototype records moisture every ten minutes and keeps working after dark.','Güneş paneli, kablosuz sensörü besleyen süper kapasitörü şarj ediyor. Prototip her on dakikada bir toprak nemini ölçüyor ve hava karardıktan sonra da çalışıyor.'],
+ highlight:['A solar panel charges a supercapacitor that powers the wireless sensor after dark. The prototype measures soil moisture every minute and transmits the average every ten minutes.','Güneş panelinin şarj ettiği süper kapasitör, hava karardıktan sonra da kablosuz sensörü besliyor. Prototip toprak nemini dakikada bir ölçüyor ve ölçümlerin ortalamasını on dakikada bir iletiyor.'],
  proposal:['How should a wireless soil sensor adjust its sampling interval as stored energy falls?','Kablosuz toprak sensörü, depolanan enerji azaldıkça ölçüm aralığını nasıl değiştirmeli?']},
  {id:'power',icon:'bolt',members:['kircay','ruknettin'],study:'pv-thesis',figs:[],
  name:['Power Electronics and Renewable Energy','Güç Elektroniği ve Yenilenebilir Enerji'],

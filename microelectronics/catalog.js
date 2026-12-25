@@ -208,9 +208,10 @@ const people = [
   {
     "id": "ruknettin",
     "name": "Rüknettin Işık",
+    "phdSupervisors": ["kircay", "nbesli"],
     "work": "https://tezara.org/theses/410740",
-    "en": "Rüknettin Işık is an engineer and lecturer at Harran University. For his [master’s thesis], he developed an algorithm to track the maximum power point of partially shaded solar arrays.",
-    "tr": "Yüksek mühendis Rüknettin Işık, Harran Üniversitesi Elektrik Programı’nda öğretim görevlisidir. [Yüksek lisans tezinde] kısmen gölgelenen güneş paneli dizilerinde en yüksek güç noktasını izleyen bir algoritma geliştirdi.",
+    "en": "Rüknettin Işık is a lecturer in the Electricity Programme at Harran University and a PhD student jointly supervised by Ali Kırçay and Nurettin Beşli. For his [master’s thesis], he developed an algorithm to track the maximum power point of partially shaded solar arrays.",
+    "tr": "Harran Üniversitesi Elektrik Programı’nda öğretim görevlisi olan Rüknettin Işık, doktora çalışmalarını Ali Kırçay ve Nurettin Beşli’nin ortak danışmanlığında sürdürüyor. [Yüksek lisans tezinde] kısmen gölgelenen güneş paneli dizilerinde en yüksek güç noktasını izleyen bir algoritma geliştirdi.",
     "orcid": null,
     "topics": [
       "power"
