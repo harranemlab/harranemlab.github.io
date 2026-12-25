@@ -67,6 +67,10 @@ function applyRecord(p,record){
  if(clean(journal)&&normalize(journal).replace(/\W/g,'')===normalize(p.journal).replace(/\W/g,''))p.journal=journal;
  if(v)p.issue=v+(n?`(${n})`:'')+(pageText?', '+pageText:'');
  p.checked=record.when;
+ if(Number.isSafeInteger(record.citations)&&record.citations>=0&&Number.isFinite(record.when)&&record.when<=Date.now()+10000){
+  p.citations=record.citations;
+  p.citationDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date(record.when))
+ }
  return true
 }
 function loadMetadata(){
@@ -87,6 +91,7 @@ async function crossref(list,force=false){
  function status(){
   refreshNote=refreshing?`Crossref · ${done}/${queue.length}`:
    t(`${done-failed} DOI records checked.`,`${done-failed} DOI kaydı kontrol edildi.`)+(failed?t(` ${failed} unavailable. The saved records are still displayed.`,` ${failed} kayda erişilemedi. Kayıtlı bilgiler gösteriliyor.`):'');
+  if(page==='impact')refreshCitations();
   if($('#crossStatus'))$('#crossStatus').textContent=refreshNote;
   if($('#refresh'))$('#refresh').disabled=refreshing||!selection().some(p=>p.doi)
  }
@@ -98,12 +103,12 @@ async function crossref(list,force=false){
    let stop=false;
    try{
     const r=await fetch('https://api.crossref.org/works/'+encodeURIComponent(p.doi),{signal:controller.signal,referrerPolicy:'no-referrer'});
-    if(!r.ok){stop=r.status===429||r.status>=500;throw new Error('Crossref unavailable')}
+    if(!r.ok){stop=r.status===429||(r.status>=500&&failed>=2);throw new Error('Crossref unavailable')}
     const d=(await r.json()).message;
-    const entry={DOI:d.DOI,title:d.title,'container-title':d['container-title'],volume:d.volume,issue:d.issue,page:d.page,'article-number':d['article-number'],when:Date.now()};
+    const entry={DOI:d.DOI,citations:d['is-referenced-by-count'],title:d.title,'container-title':d['container-title'],volume:d.volume,issue:d.issue,page:d.page,'article-number':d['article-number'],when:Date.now()};
     if(!applyRecord(p,entry))throw new Error('DOI mismatch');
     setStored(cacheKey(p),JSON.stringify(entry));
-   }catch(err){failed++;if(err.name==='TypeError'||err.name==='AbortError')stop=true}
+   }catch(err){failed++;if((err.name==='TypeError'||err.name==='AbortError')&&failed>=3)stop=true}
    finally{clearTimeout(timer)}
    done++;status();
    if(stop){failed+=queue.length-done;done=queue.length;break}
