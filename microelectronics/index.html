@@ -98,14 +98,22 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:16px;left:0;right:
 .topic:first-child{padding-top:0}
 .topic p{max-width:805px;font-size:1.055rem;line-height:1.7;margin:12px 0}
 .badge,.initials{flex:none;width:64px;height:64px;display:grid;place-items:center;color:#0675ca;background:#e9f5ff;border-radius:10px}
-.initials{border-radius:50%;font-size:1.14rem;font-weight:700}
-.person.lead{background:#f1f7ff;padding:26px;border-radius:11px;border:1px solid #dfeefd;margin-block:21px 40px;align-items:center}
-.person.lead .initials{width:80px;height:80px;color:white;background:var(--navy);font-size:1.46rem}
+.initials{width:56px;height:56px;border-radius:50%;font-size:1.04rem;font-weight:700}
+.person{flex-direction:column;gap:14px;min-width:0}
+.duo>.person:last-child:nth-child(odd){grid-column:1/-1}
+.person.lead{background:#f1f7ff;padding:26px;border-radius:11px;border:1px solid #dfeefd;margin-block:21px 40px}
+.person.lead .initials{width:64px;height:64px;color:white;background:var(--navy);font-size:1.22rem}
 .person.lead h3{font-size:1.5rem}
-.person>div:last-child{min-width:0}
-.person p{margin-top:5px}
-.personal{margin-top:10px}.resources{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:8px}
-.personal .textlink{font-size:.94rem}
+.identity{display:flex;align-items:center;gap:15px;max-width:100%}
+.identity>div:last-child{min-width:0;overflow-wrap:anywhere}
+.identity .textlink{margin-top:3px;font-weight:500}
+.person p{max-width:90ch;line-height:1.63;text-wrap:pretty}
+.study{color:#055fa5;text-decoration:underline;text-decoration-color:#96b9d8;text-underline-offset:3px}
+.study:hover,.study:focus-visible{text-decoration-color:currentColor}
+.resources,.resources span{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px}
+.resources{margin-top:auto}
+.person .textlink{font-size:.94rem}
+.resources .textlink{min-height:26px}
 .grad{margin-top:46px}
 .students h2,.address h2{display:flex;gap:12px;align-items:center}
 .students svg,.address svg{color:var(--blue)}
@@ -167,7 +175,6 @@ footer a:hover{color:var(--cyan)}
  .hero p{max-width:50%}
  .hero .wrap{padding-block:53px}
  .digest{gap:5%;grid-template-columns:1.44fr 1fr}
- .person{gap:15px}
 }
 @media(max-width:1060px){
  .top{min-height:75px;gap:20px}
@@ -184,7 +191,6 @@ footer a:hover{color:var(--cyan)}
  .sectionhead h2{gap:9px;font-size:1.38rem}
  .sectionhead h2 svg{width:23px}
  .btn{padding-inline:18px}
- .person:not(.lead){flex-direction:column}
  .newsrow{gap:15px}
  .newsrow strong{font-size:1.02rem}
  .paper h3{font-size:1.12rem}
@@ -192,7 +198,6 @@ footer a:hover{color:var(--cyan)}
 @media(max-width:820px){
  .digest,.duo{grid-template-columns:1fr;gap:32px}
  .duo:not(.contact,.grad){gap:0}
- .person:not(.lead){flex-direction:row}
  .hero .actions{gap:10px}
  .actions .btn{font-size:.95rem;gap:8px;padding-inline:13px}
  .hero p{max-width:54%}
@@ -233,10 +238,11 @@ footer a:hover{color:var(--cyan)}
  .notice>div{padding:0 0 24px}
  .notice summary .date,.newsrow .date{width:55px;height:58px}
  .initials,.person.lead .initials{width:51px;height:51px;font-size:1rem}
- .person.lead,.person:not(.lead){align-items:flex-start;gap:14px}
+ .identity{gap:12px}
  .person.lead{padding:19px 15px}
  .person h3,.person.lead h3{font-size:1.165rem}
- .resources{gap:7px 15px}
+ .resources,.resources span{gap:5px 16px}
+ .resources .textlink{min-height:32px}
  .tools{gap:14px 20px}
  .tools a{width:100%}
  .filters .btn{padding-inline:14px}
@@ -255,7 +261,6 @@ footer a:hover{color:var(--cyan)}
  #signature small{font-size:.75rem;letter-spacing:.01em}
  .logo{width:46px}
  .sectionhead h2{font-size:1.27rem}
- .person:not(.lead),.person.lead{flex-direction:column}
 }
 @media(max-width:350px){
  .hero .actions svg{display:none}
@@ -505,14 +510,57 @@ function renderChip(canvas){
 }
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const {phd,masters,papers,news}=JSON.parse($('#records').textContent);
+// Brackets mark the words that link to the featured paper or thesis in each language.
 const people=[
- ['Prof. Dr. Ali Kırçay','kircay','Analog integrated circuits, filter design and power electronics','Analog tümleşik devreler, süzgeç tasarımı ve güç elektroniği'],
- ['Dr. Fadile Şen','fadilesen','Fractional-order filters and remote sensing','Kesir mertebeli süzgeçler ve uzaktan algılama'],
- ['Dr. Fatma Zuhal Adalar','fzadalar','Biomedical signal filtering and low-power circuits','Biyomedikal işaretlerin süzülmesi ve düşük güç tüketimli devreler'],
- ['Dr. Hasari Karci','hasarikarci','Current-mode circuits and audio filters','Akım modlu devreler ve ses süzgeçleri','https://www.harran.edu.tr/personel/hasarikarci%40harran.edu.tr/hrudaben'],
- ['Dr. Nurettin Beşli','nbesli','Image analysis and solar cell inspection','Görüntü analizi ve güneş hücrelerinde kusur tespiti'],
- ['Dr. Ekrem Altinozen','ekremaltinozen','Microwave sensing, antennas and computational electromagnetics','Mikrodalga algılama, antenler ve hesaplamalı elektromanyetik',null,'Dr. Ekrem Altınözen'],
- ['Rüknettin Işık','ruknettin','M.Sc. Engineer · Harran University','Yüksek Mühendis · Harran Üniversitesi']
+ {
+  id:'kircay',name:'Prof. Dr. Ali Kırçay',scholar:'d8ZCAcsAAAAJ',rg:'Ali-Kircay',
+  work:'https://doi.org/10.1016/j.egyr.2024.08.085',
+  en:'Ali Kırçay leads the group’s research on analog integrated circuits and power electronics. His team has designed tunable filters for biomedical signals and [single-phase and three-phase inverters] for solar and wind energy systems.',
+  tr:'Ali Kırçay, grubun analog tümleşik devreler ve güç elektroniği alanındaki çalışmalarını yönetiyor. Ekibiyle birlikte biyomedikal işaretler için ayarlanabilir süzgeçler, güneş ve rüzgâr enerjisi sistemleri için [tek ve üç fazlı eviriciler] tasarladı.'
+ },
+ {
+  id:'fadilesen',name:'Dr. Fadile Şen',scholar:'DFPK0r0AAAAJ',rg:'Fadile-Sen-2',
+  work:'https://doi.org/10.18466/cbayarfbe.1862145',
+  en:'Fadile Şen studies fractional-order filters and their use in remote sensing. She co-designed a [filter for the 3–30 kHz band] that produces three simultaneous responses from a single input.',
+  tr:'Fadile Şen, kesir mertebeli süzgeçler ve uzaktan algılama üzerine çalışıyor. Ekibiyle birlikte [3–30 kHz bandı için tasarladığı süzgeç], tek bir giriş işaretinden aynı anda üç farklı çıkış üretiyor.'
+ },
+ {
+  id:'fzadalar',name:'Dr. Fatma Zuhal Adalar',scholar:'x89dMQgAAAAJ',
+  work:'https://doi.org/10.18466/cbayarfbe.1604126',
+  en:'Fatma Zuhal Adalar designs low-power circuits for biomedical signals. In simulations, she and Ali Kırçay electronically tuned their [low-pass filter] over a frequency range of 1 to 120 kHz.',
+  tr:'Fatma Zuhal Adalar, biyomedikal işaretler için düşük güç tüketimli devreler tasarlıyor. Ali Kırçay ile geliştirdiği [alçak geçiren süzgecin] frekansını benzetimlerde 1 kHz ile 120 kHz arasında elektronik olarak ayarladı.'
+ },
+ {
+  id:'hasarikarci',name:'Dr. Hasari Karci',scholar:'ecvtmeUAAAAJ',rg:'Hasari-Karci-3',
+  profile:'https://www.harran.edu.tr/personel/hasarikarci%40harran.edu.tr/hrudaben',
+  work:'https://doi.org/10.1016/j.aeue.2023.154608',
+  en:'Hasari Karci uses genetic algorithms to optimise analog circuits. In his work on audio systems, he co-designed [current-mode filters] that adjust the levels of bass and treble.',
+  tr:'Hasari Karci, analog devre tasarımında genetik algoritmalardan yararlanıyor. Ses sistemlerinde bas ve tiz düzeylerini ayarlamak için ekibiyle birlikte [akım modlu süzgeçler] tasarladı.'
+ },
+ {
+  id:'nbesli',name:'Dr. Nurettin Beşli',scholar:'D1JLqv4AAAAJ',rg:'Nurettin-Besli',
+  work:'https://doi.org/10.1016/j.solmat.2025.113974',
+  en:'Nurettin Beşli uses deep learning to inspect solar panels. His team’s [SolarELTester] identifies individual cells in electroluminescence images and distinguishes five types of cell defect.',
+  tr:'Nurettin Beşli, güneş panellerindeki kusurları derin öğrenme yöntemleriyle inceliyor. Ekibiyle geliştirdiği [SolarELTester], elektrolüminesans (electroluminescence, EL) görüntülerinde hücreleri tek tek belirliyor ve beş farklı kusur türünü ayırt ediyor.'
+ },
+ {
+  id:'ekremaltinozen',name:'Dr. Ekrem Altinozen',nameTR:'Dr. Ekrem Altınözen',scholar:'qvOr3aEAAAAJ',rg:'Ekrem-Altinozen',
+  work:'https://doi.org/10.1109/TAP.2023.3262671',
+  en:'Ekrem Altinozen studies microwave sensors and antennas using computational electromagnetics. He and his colleagues modelled how bending and twisting affect the performance of a [flexible antenna operating at 5–6 GHz].',
+  tr:'Ekrem Altınözen, mikrodalga sensörler ve antenler üzerine çalışıyor. Hesaplamalı elektromanyetik yöntemleriyle bükülme ve burulmanın [5–6 GHz bandında çalışan esnek bir antenin] performansını nasıl etkilediğini inceledi.'
+ },
+ {
+  id:'mhsuzer',name:'Dr. Mehmet Hadi Süzer',scholar:'GZptcMQAAAAJ',rg:'Mehmet-Suzer-2',
+  work:'https://doi.org/10.46578/humder.1210812',
+  en:'Mehmet Hadi Süzer develops embedded systems for precision agriculture. His [batteryless soil moisture sensor] transmits readings wirelessly using energy stored in a supercapacitor charged by a solar panel.',
+  tr:'Mehmet Hadi Süzer, hassas tarım için gömülü sistemler geliştiriyor. Tasarladığı [pilsiz toprak nem sensörü], güneş paneliyle şarj edilen bir süper kapasitörden güç alıyor ve ölçümleri kablosuz olarak iletiyor.'
+ },
+ {
+  id:'ruknettin',name:'Rüknettin Işık',
+  work:'https://tezara.org/theses/410740',
+  en:'Rüknettin Işık is an engineer and lecturer at Harran University. For his [master’s thesis], he developed an algorithm to track the maximum power point of partially shaded solar arrays.',
+  tr:'Yüksek mühendis Rüknettin Işık, Harran Üniversitesi Elektrik Programı’nda öğretim görevlisidir. [Yüksek lisans tezinde] kısmen gölgelenen güneş paneli dizilerinde en yüksek güç noktasını izleyen bir algoritma geliştirdi.'
+ }
 ];
 const icons={
  menu:'M3 6h18M3 12h18M3 18h18',close:'M5 5l14 14M5 19 19 5',
@@ -590,13 +638,20 @@ function research(){
  return `<div class="wrap inner">${topics.map(([icon,title,body,doi])=>`<article class="topic"><div class="badge">${ico(icon,30)}</div><div><h2>${title}</h2><p>${body}</p>${ex('https://doi.org/'+doi,ico('book',18)+t('Read the paper','Makaleyi okuyun'),'textlink')}</div></article>`).join('')}<div class="actions">${nav('publications',ico('book')+t('View publications','Yayınları inceleyin'),'btn primary')}</div></div>`
 }
 const email=addr=>`<a class="textlink" href="mailto:${esc(addr)}">${ico('mail',17)}${esc(addr)}</a>`;
-const scholarIDs={"kircay":"d8ZCAcsAAAAJ","fadilesen":"DFPK0r0AAAAJ","fzadalar":"x89dMQgAAAAJ","hasarikarci":"ecvtmeUAAAAJ","nbesli":"D1JLqv4AAAAJ","ekremaltinozen":"qvOr3aEAAAAJ"};
-function person([name,id,en,tr,profile,nameTR=name],leader=false){
- const scholar=scholarIDs[id]?ex('https://scholar.google.com/citations?user='+scholarIDs[id]+'&hl='+lang,ico('cap',18)+'Google Scholar','textlink'):'';
- const havis='https://havis.harran.edu.tr/'+(id==='ruknettin'?id:'akademisyen/'+id);
- name=t(name,nameTR);
- const initials=name.split(' ').filter(n=>!n.endsWith('.')).map(n=>n[0]).join('');
- return `<article class="person ${leader?'lead':''}"><div aria-hidden="true" class="initials">${initials}</div><div><h3>${name}</h3><p>${t(en,tr)}</p><div class="personal">${email(id+'@harran.edu.tr')}<div class="resources">${scholar}${ex(havis,ico('book',16)+'HAVİS','textlink')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</div></div></div></article>`
+function person({id,name,nameTR=name,en,tr,work,profile,scholar,rg},leader=false){
+ const display=t(name,nameTR);
+ const initials=display.split(' ').filter(n=>!n.endsWith('.')).map(n=>n[0]).join('');
+ const bio=esc(t(en,tr)).replace(/\[([^\]]+)\]/,(_,label)=>ex(work,label,'study'));
+ const havis='https://havis.harran.edu.tr/'+(['ruknettin','mhsuzer'].includes(id)?id:'akademisyen/'+id);
+ const profiles=[
+  scholar&&ex('https://scholar.google.com/citations?user='+scholar+'&hl='+lang,ico('cap',18)+'Google Scholar','textlink'),
+  rg&&ex('https://www.researchgate.net/profile/'+rg,'ResearchGate','textlink')
+ ].filter(Boolean).join('');
+ return `<article class="person${leader?' lead':''}" aria-labelledby="name-${id}">
+ <div class="identity"><div aria-hidden="true" class="initials">${esc(initials)}</div><div><h3 id="name-${id}">${esc(display)}</h3>${email(id+'@harran.edu.tr')}</div></div>
+ <p>${bio}</p>
+ <div class="resources">${profiles?'<span>'+profiles+'</span>':''}<span>${ex(havis,ico('book',16)+'HAVİS','textlink')}${ex(profile||hu+'/personel/'+id+'%40harran.edu.tr',t('Profile','Profil'),'textlink')}</span></div>
+ </article>`
 }
 function students(list,degree){
  const msg=degree==='phd'?t('For current PhD projects and supervision enquiries, contact the group leader.','Doktora çalışmaları ve danışmanlık hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.'):t('For information on master’s thesis topics, contact the group leader.','Yüksek lisans tez konuları hakkında bilgi almak için grup yürütücüsüyle iletişime geçebilirsiniz.');
