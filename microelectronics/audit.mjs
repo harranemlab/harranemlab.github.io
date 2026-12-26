@@ -12,7 +12,8 @@ const people=array('people'), papers=array('papers'), news=array('news');
 const app=read('app.js');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates'.split(' '));
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive'.split(' '));
+const inspectedData=JSON.parse(read('data/manifest.json'));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
 const safe=text=>String(text).replace(/[^\p{Letter}\p{Number}.,:()_ +%\/?-]/gu,' ').slice(0,180);
@@ -69,7 +70,7 @@ for(const path of ['',...people.map(m=>'people/'+m.id+'/'),...'members research 
  check(pages.includes(origin+path),'Not in sitemap '+path);
 }
 for(const language of ['tr','en']){
- for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/']){
+ for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/']){
   const url=origin+language+'/'+name;
   if(!pages.includes(url))pages.push(url);
  }
@@ -100,6 +101,13 @@ for(const page of pages){
  local(file);
  if(!existsSync(new URL(file,here)))continue;
  const html=read(file);
+ check((html.match(/gtm\.js\?id=GTM-NWLN6VW2/g)||[]).length===1,'Tag count '+file);
+ check(/<time datetime="\d{4}-\d\d-\d\d">/.test(html)&&html.includes('id="qualityFoot"'),'Verification date '+file);
+ if(file==='publications/index.html'){
+  check((html.match(/class="methodBadge /g)||[]).length===papers.length&&!html.includes('Under review'),'Review publication methods');
+  for(const ext of ['ris','bib'])local('data/catalogue.'+ext);
+ }
+ if(/^(en|tr)\/questions\//.test(file))for(const m of people)check(html.includes('questions/'+m.id+'"'),'Missing research question for '+m.id);
  if(/^(?:en|tr)\/(?:national|world)\/index\.html$/.test(file)){
   const body=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||'';
   check(body.includes('class="natItem"')&&!/<(?:map|image|iframe|canvas|img)\b|class="(?:atlas|map-host|natChart)\b/i.test(body),'Check collaboration list and map removal '+file)
@@ -119,6 +127,12 @@ for(const m of app.matchAll(/cell\d{4}\.png/g))local('elpv/'+m[0]);
 for(const path of localFiles){
  if(path.endsWith('.pdf')&&existsSync(new URL(path,here)))check(readFileSync(new URL(path,here)).subarray(0,5).toString()==='%PDF-','PDF '+path);
 }
+for(const f of inspectedData.files){
+ check(read('data/'+f.path).trim().split(/\r?\n/).length===f.records+1,'Data count '+f.path);
+ check(f.version&&f.license&&f.rights.en&&f.rights.tr,'Missing rights or version '+f.path);
+}
+check((read('data/catalogue.bib').match(/^@/gm)||[]).length===papers.length,'BibTeX count');
+check((read('data/catalogue.ris').match(/^ER  -/gm)||[]).length===papers.length,'RIS count');
 const summary=['## Microelectronics research group',pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
 const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
@@ -175,6 +189,7 @@ async function verifyLinks(){
     if([404,405,410,501].includes(code))code=await status(href,'GET');
     if(code>=200&&code<300)ok++;
     else if(code>=300&&code<400)redirects++;
+    else if(code===404||code===410)problems.push('Broken link '+code+' / '+href);
     else review.push((code||'Network error')+' / '+href);
     if(code===429){review.push('Host rate limit. Deferred remaining links on '+new URL(href).host);break}
     if(group.length>1)await pause(900)
@@ -189,7 +204,7 @@ if(!offline){
  summary.push('### Crossref · '+new Date().toISOString().slice(0,10),'DOI | Citing works','---|---:',...citations.map(row=>row.join(' | ')));
  summary.push('### Recent ORCID matches outside the selected catalogue','Verify identity and relevance before adding a paper.',...Array.from(candidates.values(),s=>'- '+s));
 }
-summary.push('### Manual review · '+review.length,...review.map(x=>'- '+safe(x)),'### Local errors and DOI mismatches · '+problems.length,...problems.map(x=>'- '+safe(x)));
+summary.push('### Manual review · '+review.length,...review.map(x=>'- '+safe(x)),'### Local errors, broken links and DOI mismatches · '+problems.length,...problems.map(x=>'- '+safe(x)));
 console.log(summary.join('\n'));
 if(!offline&&process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
 if(problems.length)process.exitCode=1;

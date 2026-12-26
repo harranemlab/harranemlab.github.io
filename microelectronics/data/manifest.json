@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-26",
+  "files": [
+    {
+      "path": "discharge.csv",
+      "version": "1.0.0",
+      "title": {
+        "en": "Dark discharge · Eight points from Figure 5",
+        "tr": "Karanlıkta deşarj · Şekil 5’ten sekiz nokta"
+      },
+      "records": 8,
+      "license": "NOASSERTION",
+      "rights": {
+        "en": "The journal lists CC BY 4.0 from 2025. No separate licence has been confirmed for these transcribed 2023 data. Check with the rights holder before reuse.",
+        "tr": "Dergi 2025 tarihli CC BY 4.0 lisansı belirtiyor. 2023 tarihli şekilden aktarılan değerler için ayrıca lisans doğrulanmadı. Yeniden kullanım koşullarını hak sahibiyle görüşün."
+      },
+      "sourceColumn": "source",
+      "doi": "10.46578/humder.1210812",
+      "figure": 5
+    },
+    {
+      "path": "national.csv",
+      "version": "1.0.0",
+      "title": {
+        "en": "Co-authorship in Türkiye",
+        "tr": "Türkiye’de ortak yazarlık"
+      },
+      "records": 6,
+      "license": "NOASSERTION",
+      "rights": {
+        "en": "Affiliations and publication details from the sources linked in each row. No separate dataset licence has been issued by the group.",
+        "tr": "Kurum ve yayın bilgileri her satırdaki kaynaktan derlendi. Grup bu veri kümesi için ayrıca lisans yayımlamadı."
+      },
+      "sourceColumn": "source"
+    },
+    {
+      "path": "catalogue.csv",
+      "version": "1.0.0",
+      "title": {
+        "en": "Selected articles and theses",
+        "tr": "Seçili makale ve tezler"
+      },
+      "records": 27,
+      "license": "NOASSERTION",
+      "rights": {
+        "en": "Bibliographic records with DOI or thesis links. Refer to each original source for reuse terms. No separate licence is specified.",
+        "tr": "DOI veya tez bağlantısı içeren bibliyografik kayıtlar. Kullanım koşulları için özgün kaynaklara bakın. Ayrı lisans belirtilmedi."
+      },
+      "sourceColumn": "source"
+    }
+  ],
+  "primary_methods": {
+    "numeric": {
+      "en": "Numerical / simulation",
+      "tr": "Sayısal / benzetim"
+    },
+    "field": {
+      "en": "Experimental / field",
+      "tr": "Deneysel / saha"
+    },
+    "data": {
+      "en": "Data / image analysis",
+      "tr": "Veri / görüntü analizi"
+    },
+    "review": {
+      "en": "Review",
+      "tr": "Derleme"
+    }
+  },
+  "bibliography": [
+    "catalogue.ris",
+    "catalogue.bib"
+  ]
+}

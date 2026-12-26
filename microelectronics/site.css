@@ -1132,3 +1132,133 @@ nav .megaPanel a[aria-current]::after{content:none}
 .relatedTopics h3{font-size:1.07rem;margin:0 0 8px}
 .relatedTopics .tools{display:grid;justify-items:start}
 @media(max-width:820px){.dedicatedTopic{grid-template-columns:minmax(0,1fr)}.dedicatedTopic .thesisIdea{padding-right:0}}
+
+/* Research records, proposals and programme pages */
+:root{--copper:#ab4b0b;--tint:#fff4e8;--ring:#005baa}
+@media screen{
+ :root[data-theme=dark]{--copper:#ffbb80;--tint:#402d22;--ring:#9edcff}
+}
+.qGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:25px 0 32px;align-items:stretch}
+.qGrid.singleQ{grid-template-columns:minmax(0,840px);margin-inline:auto;justify-content:center}
+.qGrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qCard,.papers .paper{padding:clamp(19px,2.05vw,30px);border:1px solid var(--line);background:var(--card);border-radius:13px;min-width:0;overflow-wrap:anywhere}
+.qCard{display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.qCard h3,.qCard p,.qCard .tools,.qCard dl,.qCard dd,.qCard .illustration{margin:0}
+.qCard h3{font-size:clamp(1.15rem,1.6vw,1.38rem);line-height:1.29;color:var(--ink);text-wrap:pretty;letter-spacing:-.02em}
+.qCard p,.qCard dd,.qNote p{color:var(--text);line-height:1.63}
+.qCard .tools{display:flex;gap:10px 22px;margin-top:auto;max-width:100%;padding-top:6px}
+.qCard details{border-block:1px solid var(--line);width:100%;padding-block:12px}
+.qCard summary,.qNote summary{cursor:pointer;font-size:.97rem;line-height:1.52;font-weight:650;color:var(--blue);padding-block:2px}
+.qCard summary:hover,.qNote summary:hover{text-decoration:underline;text-underline-offset:4px}
+.qCard dt,.qRef small,.qWho small{display:block;color:var(--ink);font-weight:650;font-size:.94rem;line-height:1.48}
+.qWho small{font-weight:500;margin-top:4px}
+.qCard dt{margin:14px 0 4px}
+.qCard>dl dt:first-child{margin-top:0}
+.qRef{border-inline-start:3px solid #d98b41;padding-inline-start:14px;font-size:.92rem}
+.qRef small{margin:0 0 6px;color:var(--copper)}
+.qRef a,.articlePic h3 a{display:inline;overflow-wrap:anywhere;font-size:inherit;line-height:1.5}
+.qRef a svg,.articlePic h3 a svg{display:inline;vertical-align:middle;margin-inline-start:5px}
+.qWho,.profilePortrait{display:flex;gap:15px;align-items:center}
+.qWho .study{font-size:1rem}
+.qWho>div:last-child,.profilePortrait .intro{min-width:0}
+.qPortrait.initials,.person.lead .qPortrait.initials{inline-size:74px;block-size:74px;overflow:hidden;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-weight:650}
+.qPortrait img{width:100%;height:100%;object-fit:cover;object-position:98% 30%;display:block}
+.qWho .qPortrait.initials{inline-size:53px;block-size:53px;font-size:.93rem}
+.profilePortrait{align-items:flex-start;margin:25px 0}
+.profilePortrait .qPortrait.initials{inline-size:106px;block-size:106px;font-size:1.4rem}
+.profilePortrait .intro{margin:0}
+.profileProblem .qCard{display:grid;grid-template-columns:1fr 1.1fr;gap:15px 35px;align-items:start}
+.profileProblem .qCard>:not(details){grid-column:1}
+.profileProblem .qCard details{grid-column:2;grid-row:1/6;border:0;padding-block:0}
+.admission{border-inline-start:3px solid #d98b41;background:var(--pale);border-radius:0 7px 7px 0;margin:16px 0;padding:10px 14px;color:var(--text);font-size:.935rem;line-height:1.52}
+.admission strong{color:var(--ink)}
+.opportunities{margin-top:42px;border-top:1px solid var(--line);padding-top:16px}
+.evidence{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;margin-bottom:16px}
+.evidence th,.evidence td{text-align:center;vertical-align:middle;padding:13px 8px;line-height:1.35;overflow-wrap:anywhere;font-size:.96rem;color:var(--ink)}
+.evidence th:first-child{width:23%;text-align:left;padding-inline-start:20px}
+.evidence thead th{background:var(--pale);font-weight:650}
+.evidence tbody :is(th,td){border-top:1px solid var(--line)}
+.evidence caption{text-align:start;padding:24px 0 14px;font-weight:650;font-size:1.15rem}
+.evidence tr:hover{background:var(--pale)}
+.rowQ{display:block;margin-top:5px;color:var(--blue);font-weight:500;font-size:.89rem;width:fit-content}
+.cellCount{display:inline-grid;place-items:center;background:var(--soft);color:var(--blue);font-weight:700;border:1px solid var(--line);width:45px;height:41px;border-radius:9px}
+.cellCount:hover,.cellCount:focus-visible{background:#094b85;color:white}
+.rowQ:hover,.evidence th a:hover{text-decoration:underline}
+.forAT{position:absolute;clip-path:inset(50%);white-space:nowrap;height:1px;width:1px;overflow:hidden}
+.methodBadge{display:inline-block;font-size:.85rem;letter-spacing:.005em;line-height:1.45;padding:4px 10px;border-radius:6px;background:var(--soft);color:var(--blue);font-weight:650}
+.methodBadge.field{color:#095d49;background:#dbf4ed}
+.methodBadge.data{color:#593e96;background:#f1ecfc}
+.methodBadge.review{background:var(--tint);color:var(--copper)}
+.papers .paper,.papers .paper:last-child{border:1px solid var(--line);margin-block:16px}
+.qPaper>div{min-width:0}
+.qPaper .meta{display:inline;line-height:1.6;font-size:.9rem;overflow-wrap:anywhere}
+.qPaper .methodBadge{margin:0 10px 8px 0}
+.qPaper.hasFigure{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,25%);gap:28px;align-items:center}
+.qPaper .illustration{margin:0;align-self:center}
+.qPaper h3,.papers .qPaper h3{line-height:1.42;margin:5px 0 8px;overflow-wrap:anywhere;font-size:clamp(1.1rem,1.5vw,1.32rem)}
+.qPaper .tools{gap:6px 18px;margin:12px 0 0;align-items:center}
+.qPaper .tools :is(a,button){padding-block:7px;min-height:39px}
+.qPaper :is(p,.meta){color:var(--text)}
+.articlePic .illustration img,.qPaper .illustration img,.visualEntry>.illustration img{width:100%;height:170px;object-fit:contain;background:white}
+.articlePic .illustration{margin-bottom:auto}
+.articlePic h3{font-size:1.1rem}
+.qNote{margin:18px 0}
+.qNote p{max-width:78ch;margin-top:10px}
+.find#filters{grid-template-columns:1.4fr 1.65fr .7fr .92fr 1.25fr}
+#filters select{min-width:0;max-width:100%;text-overflow:ellipsis}
+#qualityFoot .qStamp{border-top:1px solid #34506d;padding-block:19px 26px;color:#d0e0f0;gap:12px 24px;font-size:.91rem;justify-content:flex-start;align-items:center}
+.qStamp span{margin-inline-end:auto}
+#qualityFoot .qStamp a,#qualityFoot .qStamp a:hover{color:#e0f1ff;font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.pocket{display:none}
+:where(main,header,footer) :is(a,button,summary,input,select,textarea):focus-visible{outline:3px solid var(--ring);outline-offset:3px;box-shadow:0 0 0 3px var(--paper)}
+footer :focus-visible,.hero :focus-visible{outline-color:#ffe5bc!important;box-shadow:0 0 0 3px #092545!important}
+@media(max-width:1050px){
+ .find#filters{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #filters>label:not(.wide){grid-column:span 2}
+ #filters>label:nth-child(2),#filters>label:nth-child(3){grid-column:span 3}
+ .qGrid.three{gap:12px}
+}
+@media(max-width:820px){
+ .qGrid,.qGrid.three{grid-template-columns:minmax(0,1fr);gap:15px}
+ .profileProblem .qCard{display:flex}
+ .profileProblem .qCard details{border-block:1px solid var(--line);padding-block:12px}
+ .evidence,.evidence tbody,.evidence tr,.evidence th:first-child,.evidence caption{display:block;width:100%}
+ .evidence{border:none;overflow:visible}
+ .evidence thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .evidence tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;margin-bottom:15px}
+ .evidence tbody tr th{grid-column:1/-1;background:var(--pale);border-top:0;padding:14px}
+ .evidence td{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;padding:11px 4px}
+ .evidence td:before{content:attr(data-label);font-size:.87rem}
+ .evidence .cellCount{height:44px}
+ .articlePic .illustration img{height:210px}
+ .qPaper.hasFigure{grid-template-columns:minmax(0,1fr);gap:17px}
+ .qPaper .illustration{max-width:350px;justify-self:center}
+}
+@media screen and (max-width:760px){
+ html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ body{padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+ .pocket{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);color:var(--ink);border-top:1px solid var(--line);position:fixed;inset:auto 0 0;padding:3px 4px calc(4px + env(safe-area-inset-bottom));z-index:25;box-shadow:0 -4px 17px #04284b10}
+ .pocket a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:57px;font-size:.746rem;line-height:1.2;border-radius:7px;font-weight:600}
+ .pocket a:is([aria-current],:hover){color:var(--blue);background:var(--pale)}
+ body:has(:is(textarea,input,select):focus) .pocket,body:has(#links.opened) .pocket{display:none}
+}
+@media(max-width:565px){
+ .find#filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #filters>label:nth-child(n){grid-column:span 1}
+ #filters>label:is(.wide,:last-child,:nth-child(2),:nth-child(3)){grid-column:1/-1}
+ .qCard,.papers .paper{padding:17px}
+ .qPortrait.initials,.person.lead .qPortrait.initials{inline-size:54px;block-size:54px;font-size:.92rem}
+ .profilePortrait{flex-direction:column}
+ .profilePortrait .qPortrait.initials{inline-size:84px;block-size:84px}
+ .qPaper .meta{display:block}
+}
+@media(max-width:380px){.evidence tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
+}
+@media print{.pocket,.tools,.qStamp,.qCard>details summary{display:none!important}.qGrid{display:block}.qCard{break-inside:avoid;margin-bottom:15px}.qCard details>dl{display:block!important}}
+
+:is(input,textarea)::placeholder{color:var(--text);opacity:1}
+#filters .wide:focus-within{outline:3px solid var(--ring);outline-offset:3px}
+#filters .wide input:focus-visible{box-shadow:none;outline:none}
+@media screen and (max-width:760px){.pocket a{line-height:1.4}.qCard .tools a{min-height:40px}}
