@@ -905,49 +905,27 @@ function mentorGraph(){
  <div class="duo panels">${ids.filter(i=>!id||id===i).map(i=>`<section class="branch">${personLink(member(i),name(i),'parent')}${records(i).map(p=>card(member(p.members[0]),p)).join('')}</section>`).join('')}</div></div></div>`
 }
 const linksAbroad=[
- ['nottingham','University of Nottingham','Nottingham','UK','flexible','Ana Vukovic & Phillip Sewell',-1.19,52.94,'https://nottingham-repository.worktribe.com/output/18233419/assessment-of-the-robustness-of-flexible-antennas-to-complex-deformations'],
- ['bangor','Bangor University','Bangor','UK','nitrogen','Roland Bol',-4.13,53.23,'https://research.bangor.ac.uk/en/publications/remote-screening-of-nitrogen-uptake-and-biomass-formation-in-irri/'],
- ['julich','Forschungszentrum Jülich','Jülich','DE','nitrogen','Roland Bol',6.41,50.91,'https://juser.fz-juelich.de/record/1052813/files/nitrogen-06-00082.pdf#page=1'],
- ['mosul','Northern Technical University','Mosul','IQ','inverters','Rakan Khalil Antar',43.13,36.35,'https://staff.ntu.edu.iq/RakanKhalilAntar/about?current_lang=en']
+ ['nottingham','University of Nottingham','Nottingham','UK','flexible','Ana Vukovic & Phillip Sewell','https://nottingham-repository.worktribe.com/output/18233419/assessment-of-the-robustness-of-flexible-antennas-to-complex-deformations'],
+ ['bangor','Bangor University','Bangor','UK','nitrogen','Roland Bol','https://research.bangor.ac.uk/en/publications/remote-screening-of-nitrogen-uptake-and-biomass-formation-in-irri/'],
+ ['julich','Forschungszentrum Jülich','Jülich','DE','nitrogen','Roland Bol','https://juser.fz-juelich.de/record/1052813/files/nitrogen-06-00082.pdf#page=1'],
+ ['mosul','Northern Technical University','Mosul','IQ','inverters','Rakan Khalil Antar','https://staff.ntu.edu.iq/RakanKhalilAntar/about?current_lang=en']
 ];
 function world(){
- const selected=linksAbroad.find(a=>a[0]===part)||linksAbroad[0];
- const [id,inst,city,country,work,coauthor,lon,lat,source]=selected;
- const names={UK:t('United Kingdom','Birleşik Krallık'),DE:t('Germany','Almanya'),IQ:t('Iraq','Irak')};
+ const selected=linksAbroad.find(a=>a[0]===part),list=selected?[selected]:linksAbroad;
+ const countryName=code=>({UK:t('United Kingdom','Birleşik Krallık'),DE:t('Germany','Almanya'),IQ:t('Iraq','Irak')})[code];
+ const years=new Set(list.map(a=>a[4])).size;
+ return `<div class="wrap inner">${upLink()}<div class="tools">${topicLinks(['national','finder'])}</div>
+ ${intro(t('Select an institution to see the co-authors, article and source. Author affiliations refer to individual publications and do not establish a formal agreement.','Ortak yazarları, makaleyi ve kaynağı görmek için bir kurum seçin. Yazarların yayınlarda belirttiği kurumlar resmî bir ortaklık anlaşması anlamına gelmez.'))}
+ <div class="interestList" aria-label="${t('Institution filter','Kurum filtresi')}">${nav('world',t('All institutions','Tüm kurumlar')+' · '+linksAbroad.length,'choice',!selected)}${linksAbroad.map(a=>nav('world/'+a[0],a[2]+' · '+countryName(a[3]),'choice',a===selected)).join('')}</div>
+ <h2>${t('Distinct joint articles','Farklı ortak makale sayısı')} · ${years}</h2>
+ <div class="natCards">${list.map(([key,name,city,country,work,coauthor,source])=>{
  const p=study(work);
- const project=(x,y)=>[3*(x+180),3*(90-y)];
- const [startX,startY]=project(38.98,37.16),[endX,endY]=project(lon,lat);
- const arcs=linksAbroad.map(arr=>{
-  const [u,v]=project(arr[6],arr[7]),a=arr===selected;
-  return `<path d="M${startX} ${startY}Q${(u+startX)/2} ${Math.min(v,startY)-Math.max(26,Math.abs(u-startX)*.32)} ${u} ${v}" fill="none" stroke="${a?'#075eac':'#6b98b9'}" stroke-width="${a?3:1.4}"/><circle cx="${u}" cy="${v}" r="3" fill="#5886a6"/>`
- }).join('');
- const mapView=(regional)=>{
-  const bounds=regional?'455 33 320 205':'0 0 1080 540';
-  const grid=Array.from({length:11},(_,i)=>`<path d="M${90+90*i} 0V540" stroke="#d7e8f5"/>`).join('');
-  const label=country==='IQ'?`<text x="${endX+9}" y="${endY-10}" font-size="11" fill="#803506" font-weight="700">${city}</text>`:`<text x="${endX}" y="${endY-11}" text-anchor="middle" font-size="11" fill="#803506" font-weight="700">${city}</text>`;
-  return `<svg class="atlas" viewBox="${bounds}" role="img" aria-label="${esc('Harran Üniversitesi — '+inst)}" xmlns="http://www.w3.org/2000/svg">
-  <title>Şanlıurfa · ${city}</title><rect width="1080" height="540" fill="#eef7ff"/>${grid}<image width="1080" height="540" href="${base}world.svg"/>
-  ${arcs}<circle cx="${startX}" cy="${startY}" r="${regional?4:7}" fill="#073865" stroke="white" stroke-width="1.5"/><circle cx="${endX}" cy="${endY}" r="${regional?4:7}" fill="#c4510b" stroke="#fff" stroke-width="1.5"/>
-  ${regional?label+`<text x="${startX}" y="${startY+18}" text-anchor="middle" font-size="11" font-weight="700" fill="#063057">Şanlıurfa</text>`:''}</svg>`
- };
- return `<div class="wrap inner">${upLink()}
- <div class="tools">${topicLinks(['national','finder'])}</div>
- ${intro(t('Explore the affiliations listed in selected co-authored papers. Each connection refers to a publication and does not imply a formal institutional agreement.','Seçili ortak yayınlarda yer alan kurumları inceleyin. Çizgiler ortak yayınları gösterir. Kurumlar arasında resmî bir anlaşma olduğu anlamına gelmez.'))}
- <div class="atlas-layout"><div><div class="atlas-tabs">${linksAbroad.map(a=>nav('world/'+a[0],a[2],'mentor-select',a===selected)).join('')}</div>
- <div id="map-host">${mapView(true)}</div><div class="map-control"><button id="zoom-map" class="textlink">${ico('zoom',15)}${t('World view','Dünya görünümü')}</button><small>${ex('https://www.naturalearthdata.com/','Natural Earth · 1:110m','study')}</small></div></div>
- <div class="panel"><div class="kicker">${city} · ${names[country]}</div><h2>${inst}</h2>
- <p>${coauthor}</p><div class="credits">${lineUp(p.members)}</div><h3>${ex(url(p),esc(p.title),'study')}</h3>
- <p>${esc(p.journal)} · ${p.date.slice(0,4)}</p><div class="tools">${outlet(source,t('Institutional record','Kurum kaydı'))}${outlet(url(p),'DOI')}</div></div></div>
- <p class="fine">${t('City locations are approximate. Roland Bol lists affiliations in both Bangor and Jülich for the same 2025 paper.','Şehir konumları yaklaşık olarak gösterilmiştir. Roland Bol, 2025 tarihli aynı makalede Bangor ve Jülich kurumlarını birlikte belirtmiştir.')}</p>
- <template id="world-map">${mapView(false)}</template><template id="regional-map">${mapView(true)}</template></div>`
-}
-function bindWorld(){
- let regional=true;
- $('#zoom-map').onclick=e=>{
-  regional=!regional;
-  $('#map-host').replaceChildren($(regional?'#regional-map':'#world-map').content.cloneNode(true));
-  e.currentTarget.innerHTML=ico('zoom',15)+(regional?t('World view','Dünya görünümü'):t('Regional view','Bölgesel görünüm'))
- }
+ return `<article class="natItem"><div class="kicker">${city} · ${countryName(country)}</div>
+ <h3>${nav('world/'+key,name,'featurelink')}</h3><dl class="nationAuthors"><dt>Harran</dt><dd>${lineUp(p.members)}</dd><dt>${city}</dt><dd>${esc(coauthor)}</dd></dl>
+ <h4 lang="en">${esc(p.title)}</h4><p class="fine">${esc(p.journal)} · ${p.date.slice(0,4)}</p>
+ <div class="tools">${outlet(source,t('Institutional record','Kurum kaydı'))}${outlet(url(p),'DOI')}${listLink({q:p.doi},t('Catalogue','Katalog'))}</div></article>`
+ }).join('')}</div>
+ ${!selected||selected[4]==='nitrogen'?`<p class="fine">${t('The same 2025 article lists both Bangor and Jülich for Roland Bol. It counts once in the article total.','Roland Bol, 2025 tarihli aynı makalede Bangor ve Jülich kurumlarını birlikte belirtmiştir. Makale toplamda bir kez sayılır.')}</p>`:''}</div>`
 }
 function science(){
  const openIds=['ccii','shelving','sinh','busbar','forest','genetic','multi','universal','vlf','biomedical','soil','resonator','nitrogen','inverters','khn','drawings'];
@@ -1441,11 +1419,6 @@ const nationalRecords=[
 const institutionFor=id=>byID(universitiesTR,id);
 const outputType=k=>t(...({paper:['Journal article','Makale'],preprint:['Preprint','Ön baskı'],conference:['Conference paper','Bildiri']})[k]);
 const natOf=m=>nationalRecords.filter(r=>r.people.includes(m.id));
-function officialMap(){
- const link=base+'figures/turkiye-hgm.jpg';
- const caption=t('Administrative divisions of Türkiye','Türkiye Mülkî İdare Bölümleri Haritası');
- return `<figure class="nationalPhoto"><a href="${link}" target="_blank" rel="noopener" aria-label="${t('Open the full map in a new tab','Haritayı yeni sekmede büyüt')}"><img src="${link}" width="999" height="707" alt="${caption}" decoding="async"></a><figcaption><div><strong>${caption}</strong><br>© ${ex('https://www.harita.gov.tr/urun/turkiye-mulk-idare-bolumleri-haritasi/189','Harita Genel Müdürlüğü','study')} · ${t('Source and original scale','Kaynak ve özgün ölçek')}</div><a class="textlink" href="${link}" target="_blank" rel="noopener">${ico('zoom',17)}${t('Full image','Görseli büyüt')}</a></figcaption></figure>`
-}
 function nationalCard(rec){
  const u=institutionFor(rec.u);
  return `<article class="natItem"><div class="kicker">${outputType(rec.kind)} · ${rec.year}${rec.year===2017?t(' online',' çevrim içi'):''}</div>
@@ -1464,9 +1437,9 @@ function national(){
  const univCount=new Set(nationalRecords.map(r=>r.u)).size;
  return `<div class="wrap inner"><div class="tools">${guide('world')}${guide('finder')}${browse('projects',t('Project portfolio','Proje portföyü'))}${downloadLink('data/national.csv',t('Download records','Kayıtları indir')+' · CSV')}</div>
  ${intro(t('Select a university or a researcher to see who published together. Each record links to the author affiliations at the time of the work.','Bir üniversite veya araştırmacı seçerek ortak yazarları ve çalışmalarını inceleyin. Her kayıtta yazarların çalışma sırasındaki kurumlarını gösteren kaynak yer alır.'))}
- <div class="natlayout">${officialMap()}
- <section class="natlist"><h2>${nav('national',t('All universities','Tüm üniversiteler')+' · '+univCount,'',!u&&!who)}</h2>
- ${universitiesTR.map(a=>nav('national/'+a.id,`<span><strong>${t(...a.name)}</strong><small>${a.city}</small></span><b>${nationalRecords.filter(r=>r.u===a.id).length}</b>`,'uniRow',a===u)).join('')}</section></div>
+ <section class="natlist" aria-label="${t('University filter','Üniversite filtresi')}">
+ ${nav('national',`<span><strong>${t('All universities','Tüm üniversiteler')}</strong><small>${univCount} ${t('universities','üniversite')}</small></span><b>${nationalRecords.length}</b>`,'uniRow',!u&&!who)}
+ ${universitiesTR.map(a=>nav('national/'+a.id,`<span><strong>${t(...a.name)}</strong><small>${a.city}</small></span><b>${nationalRecords.filter(r=>r.u===a.id).length}</b>`,'uniRow',a===u)).join('')}</section>
  <div class="natFilters"><label for="nat-owner">${t('Filter by researcher','Araştırmacıya göre süz')}</label><select id="nat-owner"><option value="">${t('All researchers','Tüm araştırmacılar')}</option>${people.filter(m=>natOf(m).length).map(m=>`<option value="${m.id}" ${m===who?'selected':''}>${display(m)}</option>`).join('')}</select>${u||who?browse('national',t('Reset selection','Seçimi temizle')):''}</div>
  <h2>${u?t(...u.name):who?display(who):t('Joint publications','Ortak yayınlar')} · ${pool.length}</h2>
  <div class="natCards">${pool.map(nationalCard).join('')}</div>
@@ -1921,7 +1894,6 @@ function render(){
  else if(page==='lab'&&part)bindLab();
  else if(page==='bench')mountBench();
  else if(page==='impact')bindImpact();
- else if(page==='world')bindWorld();
  else if(page==='open')bindScience();
  else if(page==='industry')bindIndustry()
 }
