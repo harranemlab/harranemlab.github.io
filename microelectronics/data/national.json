@@ -1,0 +1,135 @@
+[
+  {
+    "u": "hitit",
+    "people": [
+      "fadilesen",
+      "kircay"
+    ],
+    "partners": "Akif Akgül",
+    "year": 2024,
+    "kind": "paper",
+    "key": "universal",
+    "title": "MO-CCCII-Based Single-Input Multi-Output (SIMO) Current-Mode Fractional-Order Universal and Shelving Filter",
+    "topic": [
+      "Fractional-order filters",
+      "Kesir mertebeli süzgeçler"
+    ],
+    "venue": "Fractal and Fractional 8(4), 181",
+    "doi": "10.3390/fractalfract8040181",
+    "src": "https://www.mdpi.com/2504-3110/8/4/181",
+    "university": [
+      "Hitit University",
+      "Hitit Üniversitesi"
+    ],
+    "city": "Çorum"
+  },
+  {
+    "u": "dicle",
+    "people": [
+      "nbesli"
+    ],
+    "partners": "Emrah Aslan",
+    "year": 2023,
+    "kind": "paper",
+    "title": "Development of Feasibility Software for Solar Energy Systems Using Solar Radiation",
+    "topic": [
+      "Solar energy feasibility software",
+      "Güneş enerjisi için fizibilite yazılımı"
+    ],
+    "venue": "World Academics Journal of Engineering Sciences",
+    "src": "https://wajes.isroset.org/index.php/j/article/download/142/142#page=1",
+    "university": [
+      "Dicle University",
+      "Dicle Üniversitesi"
+    ],
+    "city": "Diyarbakır"
+  },
+  {
+    "u": "akdeniz",
+    "people": [
+      "kircay"
+    ],
+    "partners": "Selim Börekçi, Nihal C. Acar",
+    "year": 2023,
+    "kind": "paper",
+    "title": "Design and Implementation of a LED Driver Circuit with Dimming Function without Burst Mode at Constant Switching Frequency",
+    "topic": [
+      "LED driver circuits",
+      "LED sürücü devreleri"
+    ],
+    "venue": "Light & Engineering 31(6), 78–85",
+    "doi": "10.33383/2022-008",
+    "src": "https://l-e-journal.com/en/journals/light-engineering-31-6/design-and-implementation-of-a-led-driver-circuit-with-dimming-function-without-burst-mode-at-consta/",
+    "university": [
+      "Akdeniz University",
+      "Akdeniz Üniversitesi"
+    ],
+    "city": "Antalya"
+  },
+  {
+    "u": "gaziantep",
+    "people": [
+      "hasarikarci"
+    ],
+    "partners": "Taner İnce, Tuğcan Dündar, Seydi Kaçmaz",
+    "year": 2022,
+    "kind": "preprint",
+    "title": "Superpixel Weighted Low-rank and Sparse Approximation for Hyperspectral Unmixing",
+    "topic": [
+      "Hyperspectral image processing",
+      "Hiperspektral görüntü işleme"
+    ],
+    "venue": "TechRxiv · v1",
+    "doi": "10.36227/techrxiv.17704292.v1",
+    "src": "https://d197for5662m48.cloudfront.net/documents/publicationstatus/163055/preprint_pdf/786208ea2f6508a083451356baf90c13.pdf#page=2",
+    "university": [
+      "Gaziantep University",
+      "Gaziantep Üniversitesi"
+    ],
+    "city": "Gaziantep"
+  },
+  {
+    "u": "pamukkale",
+    "people": [
+      "kircay"
+    ],
+    "partners": "M. Serhat Keserlioğlu",
+    "year": 2020,
+    "kind": "conference",
+    "title": "Realization of Electronically Tunable Square-Root-Domain Trans-admittance Filter",
+    "topic": [
+      "Transadmittance filters",
+      "Geçiş iletkenliği süzgeçleri"
+    ],
+    "venue": "ICATCES 2020 · Karabük",
+    "src": "https://www.icatces.org/files/ICATCES2020_proc_book.pdf#page=167",
+    "university": [
+      "Pamukkale University",
+      "Pamukkale Üniversitesi"
+    ],
+    "city": "Denizli"
+  },
+  {
+    "u": "pamukkale",
+    "people": [
+      "kircay",
+      "fzadalar"
+    ],
+    "partners": "M. Serhat Keserlioğlu",
+    "year": 2017,
+    "kind": "paper",
+    "title": "Electronically Tunable Current-Mode Third-Order Square-Root-Domain Filter Design",
+    "topic": [
+      "Third-order current-mode filters",
+      "Üçüncü mertebe akım modlu süzgeçler"
+    ],
+    "venue": "Journal of Circuits, Systems and Computers 27(09), 1850136 · 2018",
+    "doi": "10.1142/S0218126618501360",
+    "src": "https://www.researchgate.net/publication/321675272_Electronically_Tunable_Current-Mode_Third-Order_Square-Root-Domain_Filter_Design",
+    "university": [
+      "Pamukkale University",
+      "Pamukkale Üniversitesi"
+    ],
+    "city": "Denizli"
+  }
+]

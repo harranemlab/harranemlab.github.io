@@ -10,7 +10,9 @@ const catalog = read('catalog.js');
 const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
 const people=array('people'), papers=array('papers'), news=array('news');
 const app=read('app.js');
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench'.split(' '));
+const coauthors=JSON.parse(read('data/national.json'));
+const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find'.split(' '));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
 const safe=text=>String(text).replace(/[^\p{Letter}\p{Number}.,:()_ +%\/?-]/gu,' ').slice(0,180);
@@ -31,7 +33,7 @@ function inspect(href,base=origin){
   if(slug&&slug!=='main')check(slugs.has(slug),'Missing route '+url.hash);
   if((slug==='lab'||slug==='bench')&&part)check(stations.has(part),'Unknown station '+part);
  }else if(url.host==='doi.org'){
-  check(dois.has(url.pathname.slice(1).toLowerCase()),'DOI not in catalogue '+url.href)
+  check(dois.has(url.pathname.slice(1).toLowerCase())||extraDOIs.has(url.pathname.slice(1).toLowerCase()),'DOI not in catalogue '+url.href)
  }else{
   url.hash='';external.add(url.href)
  }
@@ -58,6 +60,28 @@ const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=
 for(const path of ['',...people.map(m=>'people/'+m.id+'/'),...'members research projects facilities publications lab ideas partners industry students'.split(' ').map(k=>k+'/')]){
  check(pages.includes(origin+path),'Not in sitemap '+path);
 }
+for(const language of ['tr','en']){
+ for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/']){
+  const url=origin+language+'/'+name;
+  if(!pages.includes(url))pages.push(url);
+ }
+ for(const degree of ['msc','phd']){
+  const path=language+'/students/'+degree+'/';
+  local(path+'index.html');
+  const html=read(path+'index.html');
+  for(const person of people){
+   const id='id="idea-'+degree+'-'+person.id+'"';
+   check(html.split(id).length===2,'Expected one topic per researcher '+path+person.id);
+   check(html.includes('data-topic="'+degree+'?person='+person.id+'"'),'No share link '+path+person.id)
+  }
+ }
+ local('files/Research-2026-'+language+'.pdf')
+}
+for(const file of ['discharge.csv','national.csv','catalogue.csv','research-2026.zip'])local('data/'+file);
+for(const r of coauthors){
+ check(r.people.length&&r.people.every(id=>people.some(m=>m.id===id))&&r.university.length===2&&r.title&&r.src,'Incomplete authorship record '+r.u);
+ if(r.key)check(papers.some(p=>p.id===r.key&&p.doi===r.doi),'Mismatched source '+r.key);
+}
 for(const page of pages){
  const file=page.slice(origin.length)+'index.html';
  local(file);
@@ -79,7 +103,7 @@ for(const path of localFiles){
  if(path.endsWith('.pdf')&&existsSync(new URL(path,here)))check(readFileSync(new URL(path,here)).subarray(0,5).toString()==='%PDF-','PDF '+path);
 }
 const summary=['## Microelectronics research group',pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
-const allowed=new Set('harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.naturalearthdata.com www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
+const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.naturalearthdata.com www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
 async function crossref(path){
  try{
