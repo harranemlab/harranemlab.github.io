@@ -103,7 +103,7 @@ for(const path of localFiles){
  if(path.endsWith('.pdf')&&existsSync(new URL(path,here)))check(readFileSync(new URL(path,here)).subarray(0,5).toString()==='%PDF-','PDF '+path);
 }
 const summary=['## Microelectronics research group',pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
-const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.naturalearthdata.com www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
+const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.naturalearthdata.com www.harita.gov.tr www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
 async function crossref(path){
  try{

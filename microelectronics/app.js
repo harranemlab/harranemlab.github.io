@@ -1416,14 +1416,12 @@ const keywordSets={
 };
 function matchesWords(p,words){return smartMatch(p,words)}
 
-// Türkiye outline derived from Natural Earth 1:110m public-domain countries, equirectangular projection.
-const trOutline='M712 268L695 276L682 264L640 258L625 265L584 273L564 272L523 289L493 289L474 281L434 293L423 284L421 310L411 320L401 330L388 309L402 292L380 296L350 285L325 312L270 317L241 292L202 291L194 310L169 315L134 291L95 292L74 246L47 220L65 185L42 163L82 119L138 117L153 82L221 88L265 58L306 45L366 44L429 77L481 94L522 87L553 91L596 67L634 65L669 88L675 104L672 126L698 138L713 151L688 164L699 217L692 231L712 268L712 268ZM40 54L77 39L108 46L112 63L144 78L137 89L94 92L79 106L49 131L38 110L38 100L47 95L58 66L40 54Z';
 const universitiesTR=[
- {id:'hitit',name:['Hitit University','Hitit Üniversitesi'],city:'Çorum',x:358,y:113,dx:0,dy:-19},
- {id:'dicle',name:['Dicle University','Dicle Üniversitesi'],city:'Diyarbakır',x:548,y:235,dx:36,dy:-16},
- {id:'akdeniz',name:['Akdeniz University','Akdeniz Üniversitesi'],city:'Antalya',x:205,y:281,dx:7,dy:31},
- {id:'pamukkale',name:['Pamukkale University','Pamukkale Üniversitesi'],city:'Denizli',x:151,y:237,dx:-7,dy:-17},
- {id:'gaziantep',name:['Gaziantep University','Gaziantep Üniversitesi'],city:'Gaziantep',x:436,y:273,dx:-35,dy:34}
+ {id:'hitit',name:['Hitit University','Hitit Üniversitesi'],city:'Çorum'},
+ {id:'dicle',name:['Dicle University','Dicle Üniversitesi'],city:'Diyarbakır'},
+ {id:'akdeniz',name:['Akdeniz University','Akdeniz Üniversitesi'],city:'Antalya'},
+ {id:'pamukkale',name:['Pamukkale University','Pamukkale Üniversitesi'],city:'Denizli'},
+ {id:'gaziantep',name:['Gaziantep University','Gaziantep Üniversitesi'],city:'Gaziantep'}
 ];
 const nationalRecords=[
  {u:'hitit',people:['fadilesen','kircay'],partners:'Akif Akgül',year:2024,kind:'paper',key:'universal',title:study('universal').title,
@@ -1443,13 +1441,10 @@ const nationalRecords=[
 const institutionFor=id=>byID(universitiesTR,id);
 const outputType=k=>t(...({paper:['Journal article','Makale'],preprint:['Preprint','Ön baskı'],conference:['Conference paper','Bildiri']})[k]);
 const natOf=m=>nationalRecords.filter(r=>r.people.includes(m.id));
-function natChart(which){
- const pins=universitiesTR.map(({id,x,y,dx,dy,city})=>{
-  const on=!which||which===id;
-  return `<g opacity="${on?1:.42}"><path d="M498 268 Q${(x+498)/2} ${Math.min(268,y)-Math.abs(x-498)*.31-19} ${x} ${y}" fill="none" stroke="#0771a9" stroke-width="${which===id?4:2.3}" stroke-dasharray="${on?'none':'4 4'}"/><circle cx="${x}" cy="${y}" r="8.5" fill="#00588c" stroke="white" stroke-width="3"/></g>`
- }).join('');
- const labels=universitiesTR.map(c=>`<text x="${c.x+c.dx}" y="${c.y+c.dy}" font-weight="${which===c.id?800:600}">${c.city}</text>`).join('');
- return `<svg viewBox="0 7 754 348" class="anatolia" role="img" aria-label="${t('Selected university cities in Türkiye','Türkiye’de seçili üniversitelerin şehirleri')}"><rect x="0" y="7" width="754" height="348" fill="#eff8ff"/><path d="${trOutline}" fill="#cfe4f2" stroke="#92bcd5" stroke-width="1.2"/>${pins}<circle cx="498" cy="268" r="10" fill="#b34c0e" stroke="white" stroke-width="3"/><g style="font:19px Arial,sans-serif;paint-order:stroke;stroke:#eff8ff;stroke-width:4.6px;stroke-linejoin:round" text-anchor="middle" fill="#09294f">${labels}<text font-weight="bold" x="541" y="291" fill="#903907">Şanlıurfa</text></g></svg>`
+function officialMap(){
+ const link=base+'figures/turkiye-hgm.jpg';
+ const caption=t('Administrative divisions of Türkiye','Türkiye Mülkî İdare Bölümleri Haritası');
+ return `<figure class="nationalPhoto"><a href="${link}" target="_blank" rel="noopener" aria-label="${t('Open the full map in a new tab','Haritayı yeni sekmede büyüt')}"><img src="${link}" width="999" height="707" alt="${caption}" decoding="async"></a><figcaption><div><strong>${caption}</strong><br>© ${ex('https://www.harita.gov.tr/urun/turkiye-mulk-idare-bolumleri-haritasi/189','Harita Genel Müdürlüğü','study')} · ${t('Source and original scale','Kaynak ve özgün ölçek')}</div><a class="textlink" href="${link}" target="_blank" rel="noopener">${ico('zoom',17)}${t('Full image','Görseli büyüt')}</a></figcaption></figure>`
 }
 function nationalCard(rec){
  const u=institutionFor(rec.u);
@@ -1469,7 +1464,7 @@ function national(){
  const univCount=new Set(nationalRecords.map(r=>r.u)).size;
  return `<div class="wrap inner"><div class="tools">${guide('world')}${guide('finder')}${browse('projects',t('Project portfolio','Proje portföyü'))}${downloadLink('data/national.csv',t('Download records','Kayıtları indir')+' · CSV')}</div>
  ${intro(t('Select a university or a researcher to see who published together. Each record links to the author affiliations at the time of the work.','Bir üniversite veya araştırmacı seçerek ortak yazarları ve çalışmalarını inceleyin. Her kayıtta yazarların çalışma sırasındaki kurumlarını gösteren kaynak yer alır.'))}
- <div class="natlayout"><div><div class="mapframe">${natChart(u?.id)}</div><div class="fine mapnote">${t('Approximate city centres','Yaklaşık şehir merkezleri')} · ${ex('https://www.naturalearthdata.com/','Natural Earth')}</div></div>
+ <div class="natlayout">${officialMap()}
  <section class="natlist"><h2>${nav('national',t('All universities','Tüm üniversiteler')+' · '+univCount,'',!u&&!who)}</h2>
  ${universitiesTR.map(a=>nav('national/'+a.id,`<span><strong>${t(...a.name)}</strong><small>${a.city}</small></span><b>${nationalRecords.filter(r=>r.u===a.id).length}</b>`,'uniRow',a===u)).join('')}</section></div>
  <div class="natFilters"><label for="nat-owner">${t('Filter by researcher','Araştırmacıya göre süz')}</label><select id="nat-owner"><option value="">${t('All researchers','Tüm araştırmacılar')}</option>${people.filter(m=>natOf(m).length).map(m=>`<option value="${m.id}" ${m===who?'selected':''}>${display(m)}</option>`).join('')}</select>${u||who?browse('national',t('Reset selection','Seçimi temizle')):''}</div>
