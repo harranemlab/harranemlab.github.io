@@ -12,7 +12,7 @@ const people=array('people'), papers=array('papers'), news=array('news');
 const app=read('app.js');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find'.split(' '));
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates'.split(' '));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
 const safe=text=>String(text).replace(/[^\p{Letter}\p{Number}.,:()_ +%\/?-]/gu,' ').slice(0,180);
@@ -55,13 +55,21 @@ for(const m of people){
 }
 for(const n of news)if(n.link)inspect(n.link);
 local('files/Harran-Microelectronics.pdf');
+local('data/reviewed.json');
+const knownDOIs=new Set(dois);
+for(const r of JSON.parse(read('data/reviewed.json'))){
+ const key=typeof r?.doi==='string'?r.doi.toLowerCase():'';
+ check(people.some(p=>p.id===r?.owner)&&/^10\.\d{4,9}\/[^\s?#<>"]{2,220}$/.test(key)&&!knownDOIs.has(key)&&
+  ['authors','title','year','journal'].every(k=>typeof r[k]==='string'&&r[k].trim()&&r[k].length<2000)&&/^\d{4}$/.test(r.year),'Invalid or repeated reviewed record');
+ knownDOIs.add(key)
+}
 const sitemap=read('../sitemap.xml');
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=>u.startsWith(origin));
 for(const path of ['',...people.map(m=>'people/'+m.id+'/'),...'members research projects facilities publications lab ideas partners industry students'.split(' ').map(k=>k+'/')]){
  check(pages.includes(origin+path),'Not in sitemap '+path);
 }
 for(const language of ['tr','en']){
- for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/']){
+ for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/']){
   const url=origin+language+'/'+name;
   if(!pages.includes(url))pages.push(url);
  }
@@ -70,6 +78,11 @@ for(const language of ['tr','en']){
   local(path+'index.html');
   const html=read(path+'index.html');
   for(const person of people){
+   const landing=origin+path+person.id+'/';
+   if(!pages.includes(landing))pages.push(landing);
+   local('files/topics/'+degree+'-'+person.id+'.pdf');
+   local('qr/'+language+'-'+degree+'-'+person.id+'.svg');
+   local('qr/'+person.id+'.svg');
    const id='id="idea-'+degree+'-'+person.id+'"';
    check(html.split(id).length===2,'Expected one topic per researcher '+path+person.id);
    check(html.includes('data-topic="'+degree+'?person='+person.id+'"'),'No share link '+path+person.id)
@@ -87,6 +100,10 @@ for(const page of pages){
  local(file);
  if(!existsSync(new URL(file,here)))continue;
  const html=read(file);
+ if(/^(?:en|tr)\/(?:national|world)\/index\.html$/.test(file)){
+  const body=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]||'';
+  check(body.includes('class="natItem"')&&!/<(?:map|image|iframe|canvas|img)\b|class="(?:atlas|map-host|natChart)\b/i.test(body),'Check collaboration list and map removal '+file)
+ }
  check(html.includes('rel="canonical" href="'+page+'"'),'Canonical URL '+page);
  check(!html.includes('undefined')&&!html.includes('[object Object]'),'Template residue '+page);
  const data=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
@@ -129,7 +146,7 @@ async function verifyPapers(){
   if(!item){review.push('ORCID lookup '+m.name+' / '+code);continue}
   for(const p of item.items||[]){
    const doi=p.DOI?.toLowerCase();
-   if(doi&&!dois.has(doi))candidates.set(doi,safe(doi)+' · '+safe(p.title?.[0]||''));
+   if(doi&&!knownDOIs.has(doi))candidates.set(doi,safe(doi)+' · '+safe(p.title?.[0]||''));
   }
  }
 }
