@@ -65,7 +65,7 @@ function menu(open=false){
 
 const byID=(list,id)=>list.find(x=>x.id===id);
 const member=id=>byID(people,id),study=id=>byID(papers,id),field=id=>byID(fields,id);
-const current=member(document.body.dataset.member),base=current?'../../':'';
+const current=member(document.body.dataset.member),base=current?'../../':document.body.dataset.entry?'../':'';
 const bareName=m=>m.name.replace(/^(?:Prof\. |Dr\. )+/,'');
 const findAuthor=author=>people.find(m=>normalize(bareName(m))===normalize(author));
 const display=m=>t(m.name,m.nameTR||m.name);
@@ -133,14 +133,15 @@ function home(){
  <div class="eyebrow">${uni()}</div>
  <h1>${t('Microelectronics','Mikroelektronik')}<br><span>${t('Research Group','Araştırma Grubu')}</span></h1>
  <p>${t('We design integrated circuits, sensing systems and intelligent electronic devices for healthcare, agriculture, energy and wireless communication. Our research combines circuit design, computational modelling and experimental validation.','Sağlık, tarım, enerji ve kablosuz haberleşme için tümleşik devreler, algılama sistemleri ve akıllı elektronik cihazlar tasarlıyoruz. Devre tasarımını, hesaplamalı modellemeyi ve deneysel doğrulamayı bir arada yürütüyoruz.')}</p>
- <div class="actions">${nav('research',ico('chip')+t('Our research','Araştırmalarımız'),'btn primary')}${nav('members',ico('users')+t('Meet the team','Ekibimiz'),'btn ghost')}</div>
+ <div class="actions">${nav('research',ico('chip')+t('Our research','Araştırmalarımız'),'btn primary')}${nav('members',ico('users')+t('Meet the team','Ekibimiz'),'btn ghost')}${nav('ideas',ico('network')+t('Open questions','Açık sorular'),'btn ghost')}</div>
  </div></div>
  <div class="quickbar"><div class="wrap">${['lab','impact','industry','students'].map(k=>nav(k,ico(extra[k][2],22)+sectionLabel(k)+ico('arrow',15))).join('')}</div></div>
+ ${groupOverview()}${groupFocus()}
  <section class="wrap pad">${heading('research/studies',t('Research Highlights','Öne Çıkan Araştırmalar'),'wave')}
  <div class="trio">${['analog','agriculture','rf'].map(id=>feature(field(id))).join('')}</div>
  <div class="all-examples">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div></section>
  <section class="tint"><div class="wrap pad">${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}</div></section>
- <div class="wrap digest"><section>${heading('publications',t('Latest Publications','Son Yayınlar'),'book')}${papers.filter(p=>p.doi).slice(0,3).map(p=>paper(p,true)).join('')}</section>
+ ${milestonesHome()}<div class="wrap digest"><section>${heading('publications',t('Latest Publications','Son Yayınlar'),'book')}${papers.filter(p=>p.doi).slice(0,3).map(p=>paper(p,true)).join('')}</section>
  <section>${heading('news',t('News & Events','Haber ve Etkinlikler'),'news')}${updates.slice(0,3).map(brief).join('')}${dates.length?`<div class="next">${ico('calendar',21)}<div>${nav('news/calendar',eventName(dates[0]),'textlink')}<p>${dateRange(dates[0][1],dates[0][2])}</p></div></div>`:''}${!updates.length&&!dates.length?browse('news/archive',t('Browse the archive','Arşivi inceleyin')):''}</section>
  </div>${joinBand()}`
 }
@@ -157,7 +158,7 @@ function research(){
  if(part==='studies')return studyCollection();
  const f=field(part);
  if(!f)return `<div class="wrap inner">${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}
- <div class="tools">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}${guide('lab')}${guide('world')}${guide('timeline')}</div>
+ <div class="tools">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}${guide('lab')}${guide('world')}${guide('timeline')}${guide('ideas')}${guide('partners')}</div>
  ${subhead(t('Six studies from the group','Gruptan altı çalışma'),'wave')}
  <div class="focuses">${fields.map(a=>`<article>${highlight(a)}${researchLink(a,t('Explore this area','Alanı incele')+ico('arrow',16))}</article>`).join('')}</div>
  ${network()}</div>${joinBand()}`;
@@ -169,7 +170,7 @@ function research(){
  ${listLink({area:f.id},t('Browse and export all','Tümünü incele ve dışa aktar')+` (${list.length}) `+ico('arrow',17))}
  ${subhead(t('Projects and applications','Projeler ve uygulamalar'),'chip')}
  ${related.length?related.map(projectCard).join(''):outputCard(f)}
- ${subhead(t('A question for prospective students','Öğrenciler için araştırma sorusu'),'cap')}<p>${t(...f.proposal)}</p><div class="tools">${browse('join',t('Discuss a thesis idea','Tez fikrini paylaş'))}</div></div>`
+ ${subhead(t('A question for prospective students','Öğrenciler için araştırma sorusu'),'cap')}<p>${t(...f.proposal)}</p><div class="tools">${browse('join',t('Discuss a thesis idea','Tez fikrini paylaş'))}${guide('ideas')}</div></div>`
 }
 
 // Each entry refers to a work by the featured researcher. Full author lists appear with the links.
@@ -215,7 +216,7 @@ function studyExample(m){
  <details class="cross" id="work-${m.id}"><summary>${t('Study details','Çalışmanın künyesi')}</summary>
  <p${p.degree||p.id==='soil'?' lang="tr"':''}>${esc(p.title)}</p><p>${authorLine(p)}</p>
  <p>${p.degree?`${uni()} · ${t('Supervisor','Tez danışmanı')} · ${personLink(member(p.supervisor))}`:`${esc(p.journal)} · ${esc(p.issue)}`}</p></details>
- <div class="tools">${labLink(m)}${outlet(url(p),p.degree?t('Thesis record','Tez kaydı'):t('Article','Makale'))}${listLink({member:m.id},t('All works by this researcher','Araştırmacının tüm çalışmaları'))}</div></article>`
+ <div class="tools">${labLink(m)}${moreLab(m)}${outlet(url(p),p.degree?t('Thesis record','Tez kaydı'):t('Article','Makale'))}${listLink({member:m.id},t('All works by this researcher','Araştırmacının tüm çalışmaları'))}</div></article>`
 }
 function studyCollection(){
  return `<div class="wrap inner"><div class="tools">${browse('research',t('Research areas','Araştırma alanları'))}${browse('members',t('Meet the team','Ekibi tanıyın'))}</div>
@@ -269,9 +270,9 @@ function profile(m){
  const education=m.degrees.map(([d,u,y])=>`<li><strong>${t(...degrees[d])}${y?' · '+y:''}</strong>${u?`<span>${u}${/University|Technology/.test(u)?'':t(' University',' Üniversitesi')}</span>`:''}</li>`).join('');
  return `<div class="wrap inner profile">${browse('members',t('All researchers','Tüm araştırmacılar'))}
  <div class="twocol"><section>${m.id==='kircay'?`<div class="kicker">${t('Group leader','Grup yürütücüsü')}</div>`:''}
- ${intro(bio(m))}<div class="tools">${email(m.id+'@harran.edu.tr')}${labLink(m)}<button data-share>${ico('copy',16)}${t('Copy profile link','Profil bağlantısını kopyala')}</button></div>
+ ${intro(bio(m))}<div class="tools">${email(m.id+'@harran.edu.tr')}${labLink(m)}${moreLab(m)}${shortCV(m)}<button data-share>${ico('copy',16)}${t('Copy profile link','Profil bağlantısını kopyala')}</button></div>
  ${subhead(t('Research interests','Araştırma alanları'))}${tags(m.topics)}
- ${subhead(t('Academic profiles','Akademik profiller'))}${resources(m,true)}</section>
+ ${subhead(t('Academic profiles','Akademik profiller'))}${resources(m,true)}${profileExtras(m)}</section>
  <aside class="panel">${m.id==='mhsuzer'?`<h2>${t('Academic position','Akademik görev')}</h2><p class="position">${t('Assistant Professor, Department of Computer Engineering','Bilgisayar Mühendisliği Bölümü, Dr. Öğretim Üyesi')}<br>${uni()}</p><div>${outlet(hu+'/personel/mhsuzer%40harran.edu.tr',t('University record','Üniversite kaydı'))}</div>`:''}
  ${m.phdSupervisors?`<h2>${t('PhD in progress','Devam eden doktora')}</h2><p class="position">${t('Joint supervisors','Ortak danışmanlar')}</p><div class="mentor-links">${m.phdSupervisors.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${browse('members/phd',t('PhD students','Doktora öğrencileri'))}</div>`:''}
  <h2>${m.phdSupervisors?t('Completed degrees','Tamamlanan eğitim'):t('Education','Eğitim')}</h2><ul class="education">${education}</ul><div class="tools">${outlet(m.source,t('Source','Kaynak'))}${m.id==='fadilesen'?outlet(hu+'/personel/fadilesen%40harran.edu.tr/egitimbilgilerim',t('University record','Üniversite kaydı')):''}</div></aside></div>
@@ -331,7 +332,7 @@ function paper(p,short=false){
  const linkName=p.degree?t('Thesis record','Tez kaydı'):'DOI';
  const detail=p.degree?`${degreeLabel(p.degree)} · ${uni()}`:esc(p.journal)+(short?'':', '+esc(p.issue));
  return `<article class="paper"><div class="meta"><span>${p.date.slice(0,4)}</span>${detail}</div>
- <h3${p.degree||p.id==='soil'?' lang="tr"':''}>${ex(url(p),esc(p.title))}</h3><p>${authorLine(p)}</p>
+ <h3${p.degree||p.id==='soil'||p.language==='tr'?' lang="tr"':''}>${ex(url(p),esc(p.title))}</h3><p>${authorLine(p)}</p>
  ${p.degree?`<p>${t('Supervisor','Danışman')} · ${personLink(member(p.supervisor))}</p>`:''}
  ${short?'':`${tags(p.topics)}<div class="tools">${ex(url(p),ico('link',16)+linkName)}<button data-cite="${p.id}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button>
  <button data-ris="${p.id}">${ico('export',16)}RIS · EndNote</button><button data-bib="${p.id}">${ico('export',16)}BibTeX</button></div>`}</article>`
@@ -345,7 +346,7 @@ function selection(){
  (!param('coauthor')||p.members.includes(param('coauthor')))&&
  (!param('area')||p.topics.includes(param('area')))&&
  (!param('kind')||(param('kind')==='theses'?p.degree:p.doi))&&
- words.every(w=>normalize([p.title,p.authors,p.journal,p.doi,p.issue,p.date,p.url,...p.topics.flatMap(id=>field(id).name)].join(' ')).includes(w)))
+ matchesWords(p,words))
 }
 function showList(){
  const list=selection();
@@ -384,8 +385,8 @@ function publications(){
  const select=(id,label,items)=>`<label>${label}<select name="${id}" id="${id}">${values(id,items)}</select></label>`;
  const years=Array.from(new Set(papers.map(p=>p.date.slice(0,4)))).sort().reverse();
  return `<div class="wrap inner">
- <div class="tools relation">${guide('impact')}${guide('open')}${guide('timeline')}</div>
- <form id="filters" class="find"><label class="wide">${ico('search',20)}<input name="q" id="q" type="search" maxlength="200" aria-label="${t('Search publications','Yayınlarda ara')}" placeholder="${t('Search by title, author, journal or DOI','Başlık, yazar, dergi veya DOI ara')}" value="${esc(param('q'))}"></label>
+ <div class="tools relation">${guide('impact')}${guide('open')}${guide('timeline')}${brochure()}</div>
+ <form id="filters" class="find"><label class="wide">${ico('search',20)}<input name="q" id="q" type="search" maxlength="200" aria-label="${t('Search publications','Yayınlarda ara')}" placeholder="${t('Search by topic, title, author, journal or DOI','Konu, başlık, yazar, dergi veya DOI ara')}" value="${esc(param('q'))}"></label>
  ${select('member',t('Researcher','Araştırmacı'),[['',t('All researchers','Tüm araştırmacılar')],...people.map(m=>[m.id,display(m)])])}
  ${select('area',t('Research area','Araştırma alanı'),[['',t('All areas','Tüm alanlar')],...fields.map(f=>[f.id,t(...f.name)])])}
  ${select('year',t('Year','Yıl'),[['',t('All years','Tüm yıllar')],...years.map(y=>[y,y])])}
@@ -409,7 +410,7 @@ function outputCard(f,m){
  <div class="tools">${outlet(url(p),t('Study','Çalışma'))}${researchLink(f)}</div></article>`
 }
 function projectPage(){
- return `<div class="wrap inner"><div class="tools">${guide('industry')}${guide('world')}</div>${subhead(t('Funded studies','Destekli çalışmalar'),'book')}
+ return `<div class="wrap inner"><div class="tools">${guide('industry')}${guide('world')}${guide('ideas')}${guide('partners')}</div>${subhead(t('Funded studies','Destekli çalışmalar'),'book')}
  <div class="duo">${projects.filter(p=>p.type==='funded').map(projectCard).join('')}</div>
  ${subhead(t('Technology transfer and laboratory research','Teknoloji transferi ve laboratuvar araştırmaları'),'chip')}
  <div class="duo">${projects.filter(p=>p.type!=='funded').map(projectCard).join('')}</div>
@@ -417,7 +418,7 @@ function projectPage(){
  <div class="duo">${fields.map(f=>outputCard(f)).join('')}</div></div>`
 }
 function facilities(){
- return `<div class="wrap inner">${subhead(t('Prototypes and measurements','Prototipler ve ölçümler'),'wave')}
+ return `<div class="wrap inner">${equipment()}${subhead(t('Prototypes and measurements','Prototipler ve ölçümler'),'wave')}
  ${intro(t('The team built a solar-powered soil moisture sensor and measured how its supply voltage changed in the dark. Explore the hardware, the system design and the discharge measurements in the original paper.','Ekip, güneş enerjisiyle çalışan toprak nem sensörünü geliştirdi ve karanlıkta besleme geriliminin nasıl değiştiğini ölçtü. Makaleden alınan görseller prototipi, sistemin yapısını ve boşalma ölçümlerini gösteriyor.'))}
  <div class="trio">${['sensor','diagram','discharge'].map(id=>figure(id)).join('')}</div>
  ${subhead(t('Circuit and electromagnetic simulation','Devre ve elektromanyetik alan benzetimleri'),'chip')}
@@ -428,7 +429,7 @@ function facilities(){
 }
 function join(){
  const call=news[0],open=today()>=calendar[0][1]&&today()<=calendar[0][2];
- return `<div class="wrap inner"><div class="tools">${guide('students')}${guide('mentors')}${guide('industry')}</div>${subhead(t('Graduate research','Lisansüstü araştırma'),'cap')}
+ return `<div class="wrap inner"><div class="tools">${guide('students')}${guide('mentors')}${guide('industry')}${guide('partners')}${guide('ideas')}${brochure()}</div>${subhead(t('Graduate research','Lisansüstü araştırma'),'cap')}
  ${intro(t('Interested in a master’s or doctoral thesis? Choose a question, look at a related paper and send a brief proposal to the researcher whose work matches your interests.','Yüksek lisans veya doktora tezi için önce bir araştırma sorusu seçin. İlgili bir yayını inceleyin ve kısa önerinizi o alanda çalışan araştırmacıya gönderin.'))}
  <div class="duo panels">${panel(t('Contact a researcher','Araştırmacıya ulaşın'),t('Describe your background, what you want to test and the methods you would like to use. For a collaboration, include the experiment or measurement you have in mind.','Eğitiminizi, sınamak istediğiniz fikri ve kullanmayı düşündüğünüz yöntemleri kısaca anlatın. İş birliği için planladığınız deneyi veya ölçümü de belirtin.'),browse('members',t('Find a researcher','Araştırmacı bul'))+`<a href="mailto:${lead}?subject=${encodeURIComponent(t('Graduate research enquiry','Lisansüstü araştırma talebi'))}">${t('Email the group leader','Grup yürütücüsüne yazın')}</a>`)}
  ${panel(t('Apply through the Graduate School','Enstitü üzerinden başvurun'),open?t('The application window for spring 2027 runs from 20 to 30 December 2026. Check programme quotas and requirements in the official announcement.','2026–2027 bahar yarıyılı için başvurular 20–30 Aralık 2026 tarihlerinde alınıyor. Program kontenjanları ve koşulları için resmî ilanı inceleyin.'):t('Check the official announcements for application dates, required documents and programme quotas.','Başvuru tarihlerini, istenen belgeleri ve program kontenjanlarını enstitünün duyurularından kontrol edin.'),outlet(open?call.link:admissionPage,t('Official announcements','Resmî duyurular'))+browse('news/calendar',t('Calendar','Takvim')))}</div>
@@ -563,10 +564,11 @@ function stationControls(s){
  <button class="reset" id="lab-reset">${t('Reset controls','Ayarları sıfırla')}</button>`
 }
 function laboratory(){
+ if(!part)return labDirectory();
  const s=liveStation(),p=study(s.paper),m=member(s.person);
  return `<div class="wrap labspace">
  <div class="station-row"><label for="station">${t('Experiment','Uygulama')}</label>
- <select id="station">${stations.map(st=>`<option value="${st.id}"${s===st?' selected':''}>${capLine(st)} · ${bareName(member(st.person))}</option>`).join('')}</select>${browse('explore',t('Explore all','Tüm bölümler'))}</div>
+ <select id="station">${stations.map(st=>`<option value="${st.id}"${s===st?' selected':''}>${capLine(st)} · ${bareName(member(st.person))}</option>`).join('')}</select>${moreLab(m)}${browse('lab',t('All experiments','Tüm uygulamalar'))}</div>
  <section class="labgrid"><div class="instruments">
  <div class="kicker">${t('Experiment','Uygulama')} ${stations.indexOf(s)+1} / ${stations.length} · ${t(s.id==='cells'?'Image exercise':'Teaching model',s.id==='cells'?'Görsel alıştırma':'Öğretici model')}</div>
  <h2>${capLine(s)}</h2><p>${t(...s.prompt)}</p>
@@ -597,7 +599,7 @@ function diagram(body,desc,w=640,h=340){
 }
 const labColors=['#0567bc','#b24e14','#00776d','#784594'];
 function plotCurves({lines,xDomain,yDomain,xLabel,yLabel,xTicks,yTicks,log=false,markers=[],short=false}){
- const w=620,h=short?224:343,top=21,l=62,b=h-57,r=w-19;
+ const w=620,h=short?224:343,top=21,l=Math.max(...yTicks.map(Math.abs))>=1000?90:72,b=h-57,r=w-(xDomain[1]>=100000?44:32);
  const fx=v=>log?Math.log10(v):v;
  const X=v=>l+(fx(v)-fx(xDomain[0]))/(fx(xDomain[1])-fx(xDomain[0]))*(r-l);
  const Y=v=>b-(v-yDomain[0])/(yDomain[1]-yDomain[0])*(b-top);
@@ -767,7 +769,9 @@ function bindLab(){
 }
 
 const extra={
- lab:['Interactive lab','Etkileşimli laboratuvar','wave'],
+ ideas:['Open research questions','Açık araştırma soruları','network'],
+ partners:['Visits and partnerships','Ziyaret ve ortaklıklar','users'],
+ lab:['Virtual microelectronics lab','Sanal mikroelektronik laboratuvarı','wave'],
  impact:['Research impact','Araştırma etkisi','grid'],
  mentors:['Academic family tree','Akademik danışmanlık ağacı','network'],
  industry:['Industry collaboration','Sanayi iş birliği','chip'],
@@ -782,6 +786,8 @@ const guide=(k='explore')=>nav(k,ico(extra[k]?.[2]||'grid',18)+sectionLabel(k),'
 const upLink=()=>`<div class="tools wayback">${guide()}${page==='impact'?guide('timeline'):page==='timeline'?guide('impact'):page==='open'?guide('lab'):page==='students'?guide('mentors'):guide('students')}</div>`;
 function discovery(){
  const notes={
+  ideas:['Explore five potential collaborations and plan a first experiment.','Beş ortak çalışma önerisini ve ilk deneyleri inceleyin.'],
+  partners:['Plan a research visit, postdoctoral project or joint funding proposal.','Araştırma ziyareti, doktora sonrası çalışma veya ortak proje başvurusu planlayın.'],
   lab:['Change a circuit parameter, inspect a solar cell or bend an antenna in 3D.','Devre parametrelerini değiştirin, güneş hücresi inceleyin veya anteni üç boyutta bükün.'],
   impact:['Filter the catalogue by researcher and check citations on Crossref.','Kataloğu araştırmacıya göre süzün, atıfları Crossref üzerinden kontrol edin.'],
   mentors:['Follow current and completed supervision relationships.','Devam eden ve tamamlanan tezlerde öğrenci ve danışman ilişkilerini izleyin.'],
@@ -795,7 +801,7 @@ function discovery(){
 }
 const crossUrl=p=>'https://api.crossref.org/works/'+encodeURIComponent(p.doi);
 // Crossref REST, is-referenced-by-count. Static fallback for the selected DOI records.
-const crossrefDate='2026-12-25';
+const crossrefDate='2026-12-26';
 const crossrefSnapshot=Object.freeze({
  '10.24012/dumf.1903618':0,
  '10.18466/cbayarfbe.1862145':0,
@@ -812,7 +818,15 @@ const crossrefSnapshot=Object.freeze({
  '10.3390/fractalfract8040181':7,
  '10.1109/tap.2023.3262671':14,
  '10.1016/j.aeue.2023.154608':8,
- '10.46578/humder.1210812':0
+ '10.46578/humder.1210812':0,
+ '10.1016/j.eswa.2024.124230':34,
+ '10.54365/adyumbd.1494765':2,
+ '10.46578/humder.1240123':0,
+ '10.1109/tap.2022.3165539':6,
+ '10.46578/humder.1024913':0,
+ '10.24012/dumf.955658':0,
+ '10.24012/dumf.661925':11,
+ '10.3906/elk-1311-259':1
 });
 function citationInfo(p){
  const saved=crossrefSnapshot[p.doi?.toLowerCase()];
@@ -949,11 +963,11 @@ function bindWorld(){
  }
 }
 function science(){
- const openIds=['multi','universal','vlf','biomedical','soil','resonator','nitrogen','inverters','khn','drawings'];
+ const openIds=['ccii','shelving','sinh','busbar','forest','genetic','multi','universal','vlf','biomedical','soil','resonator','nitrogen','inverters','khn','drawings'];
  const openPapers=papers.filter(p=>openIds.includes(p.id));
  return `<div class="wrap inner">${upLink()}${intro(t('Reuse the teaching examples, inspect original measurements and follow the source of each dataset. The model outputs are separate from the published experiments.','Öğretici modelleri deneyin, ölçüm noktalarını inceleyin ve veri kaynaklarına ulaşın. Model çıktıları ve yayımlanan deney verileri ayrı sunuluyor.'))}
  <div class="duo panels">
- ${panel(t('Numerical models','Sayısal modeller'),t('Download the self-contained JavaScript functions for the seven numerical experiments. The file includes the equations, assumptions and a short Node.js example.','Yedi sayısal deney için bağımsız JavaScript işlevlerini indirin. Dosyada denklemler, varsayımlar ve kısa bir Node.js kullanım örneği bulunuyor.'),sourceLab()+guide('lab'))}
+ ${panel(t('Numerical models','Sayısal modeller'),t('Use models.js for the basic calculations. Download both files into one folder for the advanced models. The scripts document units and assumptions.','Temel hesaplamalar için models.js dosyasını kullanın. İleri uygulamalar için iki dosyayı aynı klasöre indirin. Birimler ve varsayımlar kodda açıklanıyor.'),sourceLab()+`<a class="textlink" href="${base}advanced.js" download>${ico('export',16)}advanced.js</a>`+guide('lab'))}
  ${panel(t('Simulation data','Benzetim verileri'),t('Download a table of default settings and calculated values for the seven models. Each experiment can also export your own settings.','Yedi modelin başlangıç ayarlarını ve hesaplanan değerleri tablo olarak indirin. Her uygulama içinden kendi ayarlarınızla da veri alabilirsiniz.'),`<button data-simulations>${ico('export',17)}${t('Default outputs','Başlangıç değerleri')} (.csv)</button>`)}
  ${panel(t('Measured voltage · 8 points','Ölçülen gerilim · 8 nokta'),t('Values transcribed from Figure 5 of M. H. Suzer (2023). The supercapacitor powered the circuit in the dark. The CSV includes the original DOI.','M. H. Suzer’in (2023) makalesinin 5. şeklinden aktarılan ölçüm noktaları. Süper kapasitör karanlıkta devreyi besliyor. CSV dosyası kaynak DOI numarasını içeriyor.'),`<button data-measurement>${ico('export',16)}CSV</button>`+outlet('https://dergipark.org.tr/tr/download/article-file/2797510#page=8',t('Source figure','Özgün şekil'))+outlet('https://dergipark.org.tr/tr/pub/humder/about-journal',t('Journal terms','Dergi lisansı')))}
  ${panel(t('Solar cell images','Güneş hücresi görüntüleri'),t('The visual exercise uses six unchanged images with the original dataset labels. Download the label table with links to the source files.','Görsel alıştırma, özgün etiketleri korunmuş altı görüntü içeriyor. Kaynak dosyalara bağlantı veren etiket tablosunu indirin.')+`<br><small>${imageCredits()}</small>`,`<button data-images>${ico('export',16)}${t('Labels','Etiketler')} (.csv)</button>`+browse('lab/cells',t('Inspect samples','Örnekleri incele')))}
@@ -1013,7 +1027,7 @@ function industryPage(){
  <section><h2>${t(...c.title)}</h2><div class="credits">${lineUp(f.members)}</div>
  <h3>${t('What to bring','Görüşme için gerekli bilgiler')}</h3><p>${t(...c.need)}</p><h3>${t('A possible first study','Olası ilk çalışma')}</h3>
  <p>${t(...c.plan)}</p><div class="tools">${researchLink(f,t('Research area','Araştırma alanı'))}${outlet(url(p),t('Relevant publication','İlgili yayın'))}</div>
- <div class="brief-form"><label for="brief">${t('Describe your objective in a sentence','Hedefinizi bir cümleyle anlatın')}</label>
+ ${services(c.area)}<div class="brief-form"><label for="brief">${t('Describe your objective in a sentence','Hedefinizi bir cümleyle anlatın')}</label>
  <textarea id="brief" maxlength="550" rows="3" placeholder="${t('Omit confidential information.','Gizli bilgileri paylaşmayın.')}"></textarea>
  <label for="deliverable">${t('Desired first outcome','İlk aşamada beklenen çıktı')}</label>
  <select id="deliverable">${[t('Feasibility discussion','Yapılabilirlik görüşmesi'),t('Joint research proposal','Ortak araştırma önerisi'),t('Measurement plan','Ölçüm planı'),t('Student project','Öğrenci projesi')].map(a=>`<option>${a}</option>`).join('')}</select>
@@ -1046,7 +1060,7 @@ function studentPage(){
  const levels={ug:['Undergraduate','Lisans'],msc:['Master’s','Yüksek lisans'],phd:['Doctoral','Doktora']};
  const selected=Object.hasOwn(levels,part)?part:'';
  const ideas=projectIdeas.filter(r=>!selected||r[1]===selected);
- return `<div class="wrap inner">${upLink()}${intro(t('These are project suggestions for discussion. No funded position, admission or supervisor assignment is implied. Contact the group leader about fit and availability.','Bu konular görüşme için hazırlanmış önerilerdir. Açık kadro, burs veya kesinleşmiş danışmanlık anlamına gelmez. Uygunluk için grup yürütücüsüne yazabilirsiniz.'))}
+ return `<div class="wrap inner">${upLink()}${intro(t('These are project suggestions for discussion. No funded position, admission or supervisor assignment is implied. Choose a researcher or the group leader to discuss availability.','Bu konular görüşme için hazırlanmış önerilerdir. Açık kadro, burs veya kesinleşmiş danışmanlık anlamına gelmez. Uygunluğu ilgili araştırmacıyla veya grup yürütücüsüyle görüşebilirsiniz.'))}
  ${tabs({'':['All levels','Tüm düzeyler'],...levels},'students',selected)}
  <div class="focuses ideas">${ideas.map(([k,level,title,task,pre,out])=>{
   const st=byID(stations,k),person=member(st.person);
@@ -1054,12 +1068,385 @@ function studentPage(){
   <p>${t(...task)}</p><dl><dt>${t('Background','Ön bilgi')}</dt><dd>${t(...pre)}</dd><dt>${t('Suggested output','Önerilen çıktı')}</dt><dd>${t(...out)}</dd>
   <dt>${t('Related researcher','İlgili araştırmacı')}</dt><dd>${personLink(person)}</dd></dl>
   <div class="tools">${browse('lab/'+k,t('Try the experiment','Uygulamayı dene'))}${outlet(url(study(st.paper)),t('Reading','Kaynak'))}
-  <a href="mailto:${lead}?subject=${encodeURIComponent(t('Project idea','Proje fikri')+' — '+t(...title))}">${ico('mail',16)}${t('Discuss this idea','Konuyu görüş')}</a></div></article>`
+  ${moreLab(person)}
+  ${compose(person.id+'@harran.edu.tr',t('Project idea','Proje fikri')+' — '+t(...title),t('Write to ','Yaz · ')+bareName(person))}
+  ${person.id==='kircay'?'':compose(lead,t('Project idea','Proje fikri')+' — '+t(...title),t('Write to the PI','Yürütücüye yaz'))}</div></article>`
  }).join('')}</div>
  <div class="actions">${nav('join',t('Application guidance','Başvuru bilgileri'),'btn primary')}${outlet(admissionPage,t('Graduate School','Lisansüstü Eğitim Enstitüsü'))}</div></div>`
 }
 
-const views={home,research,members,publications,projects:projectPage,facilities,news:newsPage,join,contact,explore:discovery,lab:laboratory,impact,mentors:mentorGraph,world,open:science,industry:industryPage,timeline:milestones,students:studentPage};
+// Each advanced activity shares its parent station's owner, but can point to another study.
+const workbenchDefs=[
+ ['power','biomedical',['Analog filter design','Analog süzgeç tasarımı'],
+ ['Set the component values and the gain. Where does the response fall 3 dB below the passband?','Eleman değerlerini ve kazancı ayarlayın. Kazanç hangi frekansta geçirme bandının 3 dB altına iner?'],
+ ['A passive RC section feeds an ideal buffered amplifier. The model uses H(s) = G/(1 + sRC) with zero loading and a unit step. The paper addresses a different integrated circuit.','Direnç ve kapasitörden oluşan devrenin çıkışı ideal bir yükseltece bağlanır. H(s) = G/(1 + sRC) modelinde yükleme ihmal edilir. Basamak girişi 1 V’tur. İlgili makalede farklı bir tümleşik devre incelenir.'],
+ [['r','Resistance','Direnç',1,50,.5,10,'kΩ'],['c','Capacitance','Kapasite',1,100,1,10,'nF'],['gain','Passband gain','Geçirme bandı kazancı',0,20,1,6,'dB'],['freq','Test frequency','Sınama frekansı',100,20000,100,1500,'Hz']]],
+ ['fractional','multi',['Bode plot comparison','Bode eğrilerini karşılaştırma'],
+ ['Change two orders independently. Look at both slope and phase at the same frequency.','İki mertebeyi ayrı ayrı değiştirin. Aynı frekanstaki eğim ve fazı karşılaştırın.'],
+ ['Both responses use H = 1/[1 + (jf/f₀)ᵅ]. At f₀ the phase is −45α degrees. The scale f₀ is generally different from the half-power point.','İki yanıt da H = 1/[1 + (jf/f₀)ᵅ] bağıntısıyla hesaplanır. f₀ frekansında faz −45α derecedir. Yarı güç frekansı, ölçek frekansı f₀’dan farklı olabilir.'],
+ [['a','Order α₁','Mertebe α₁',.25,1.6,.05,.65,''],['b','Order α₂','Mertebe α₂',.25,1.6,.05,1.15,''],['f0','Common scale','Ortak ölçek',1,50,1,10,'kHz']]],
+ ['biomedical','biomedical',['Recover a noisy pulse','Gürültülü nabız işareti'],
+ ['Reduce mains interference while preserving the shape and timing of a synthetic pulse.','Benzetimle üretilen nabız işaretinin şeklini ve zamanlamasını koruyarak şebeke girişimini azaltın.'],
+ ['A synthetic waveform sampled at 500 Hz contains 50 and 97 Hz interference. Two cascaded exponential smoothers share a pole frequency. Root mean square error includes delay. This is a teaching exercise without patient data or clinical interpretation.','500 Hz ile örneklenen yapay işarete 50 ve 97 Hz bileşenleri eklenir. Art arda bağlı iki üstel yumuşatma katı aynı kutup frekansını kullanır. Karekök ortalama hata hesabına gecikme dahildir. Eğitim örneği hasta verisi veya klinik yorum içermez.'],
+ [['rate','Pulse rate','Nabız',48,120,2,72,'/min'],['hum','Interference amplitude','Girişim genliği',0,50,1,27,'%'],['cutoff','Pole frequency','Kutup frekansı',3,100,1,21,'Hz']]],
+ ['audio','genetic',['Genetic circuit optimisation','Genetik algoritmayla devre tasarımı'],
+ ['Find a resistor and capacitor pair close to the target cut-off frequency. Vary the seed to repeat the search with another population.','İstenen kesim frekansına yakın bir direnç ve kapasitör çifti arayın. Başlangıç sayısını değiştirerek farklı bir toplulukla deneyin.'],
+ ['28 candidate RC filters per generation. Selection among the best nine, crossover, random mutation and three retained designs. E12 component values cover 1–820 kΩ and 1–820 nF. The objective is the absolute relative error in 1/(2πRC). This simpler search does not reproduce the published algorithm.','Her nesilde 28 devre değerlendirilir. En iyi dokuz aday arasından seçim, çaprazlama ve rastgele mutasyon yapılır. En iyi üç aday korunur. E12 dizisinde 1–820 kΩ ve 1–820 nF değerleri kullanılır. Amaç 1/(2πRC) frekansının bağıl hatasını azaltmaktır. Makaleden bağımsız, sadeleştirilmiş bir uygulamadır.'],
+ [['target','Target frequency','Hedef frekans',100,20000,10,1750,'Hz'],['generations','Generations','Nesil sayısı',5,80,1,25,''],['mutation','Mutation per gene','Gen başına mutasyon',0,60,1,18,'%'],['seed','Random seed','Başlangıç sayısı',1,100,1,7,'']]],
+ ['cells','busbar',['Solar cell image processing','Güneş hücresinde görüntü işleme'],
+ ['Compare the original cell to a mask of dark pixels. Test whether the threshold also selects the edges and metal contacts.','Hücre fotoğrafıyla koyu piksellerin maskesini karşılaştırın. Eşiğin kenar ve metal bağlantıları da seçip seçmediğine bakın.'],
+ ['Otsu’s method maximises between-class variance in the intensity histogram. Orange marks pixels at or below the threshold. The mask can also include intact features. Neither the selected fraction nor the ELPV label is a classifier prediction.','Otsu yöntemi parlaklık histogramında sınıflar arası varyansı en büyük yapan eşiği seçer. Turuncu, eşikteki ve altındaki pikselleri gösterir. Sağlam kısımlar da maskede görünebilir. Seçili alan oranı ve özgün ELPV etiketi bir sınıflandırıcının tahmini olarak yorumlanmamalıdır.'],
+ [['sample','Cell','Hücre',1,6,1,2,'/ 6'],['threshold','Manual threshold','Elle seçilen eşik',0,255,1,94,'/ 255']]],
+ ['antenna','geometry',['3D radiation and field','Üç boyutlu ışıma ve alan'],
+ ['Steer an array and rotate its radiation surface. Increase the spacing to look for additional lobes.','Dizinin ışınını yönlendirin ve ışıma yüzeyini döndürün. Eleman aralığını artırıp ek lobları inceleyin.'],
+ ['The 3D radius is normalised field magnitude for phased isotropic point sources on the x axis. The x–z map shows an instantaneous scalar sum of spherical waves with distance limited to 0.2λ near each source. Polarisation, coupling and substrates are excluded. This is independent of the flexible antenna paper and is not a full-wave simulation.','x eksenindeki eş yönlü noktasal kaynakların bağıl alan genliği yüzey yarıçapını belirler. x–z kesiti küresel dalgaların anlık skaler toplamıdır. Kaynağa yakın mesafe hesapta 0,2λ ile sınırlıdır. Kutuplanma, karşılıklı bağlaşım ve altlık hesaba katılmaz. Bu öğretici model, makaledeki antenin tam dalga benzetimini temsil etmez.'],
+ [['elements','Elements','Eleman sayısı',2,10,1,5,''],['spacing','Spacing','Eleman aralığı',.2,1.2,.05,.5,'λ'],['steer','Steering from broadside','Normalden yönlendirme',-70,70,5,20,'°'],['view','View azimuth','Bakış açısı',-180,180,5,25,'°'],['phase','Time phase','Zaman fazı',0,360,5,45,'°']]],
+ ['sensor','soil',['Seven-day energy budget','Yedi günlük enerji bütçesi'],
+ ['Can the node stay on through three cloudy days? Change how often it transmits.','Düğüm üç bulutlu günde çalışmayı sürdürebilir mi? Veri gönderme aralığını değiştirin.'],
+ ['Sunlight follows a half sine from 06:00 to 18:00, reduced on days 3–5. The load averages 0.18 mW plus 120 mJ per report. Initial voltage 5 V, cutoff 0.5 V. Times of unmet demand use 5 min intervals. These assumptions are separate from the 38 h discharge test.','Güneş gücü 06.00–18.00 arasında yarım sinüs izler. Üçüncü ve beşinci günler arasında azalır. Sabit yük 0,18 mW, iletim başına enerji 120 mJ kabul edilir. Başlangıç 5 V, alt sınır 0,5 V’tur. Güç yetersizliği beş dakikalık aralıklarla hesaplanır. Bu varsayımlar 38 saatlik boşalma ölçümünden bağımsızdır.'],
+ [['cap','Capacitance','Kapasite',1,40,1,5,'F'],['light','Peak harvest','En yüksek güç',0,16,.25,4,'mW'],['period','Reporting interval','İletim aralığı',30,1800,30,180,'s'],['cloud','Cloud loss','Bulut kaynaklı kayıp',0,100,5,75,'%']]],
+ ['pv','pv-thesis',['Power tracking comparison','Güç izleme yöntemleri'],
+ ['Which strategy avoids a local peak under partial shading? Compare peak power and sample count.','Kısmi gölgelenmede hangi yöntem yerel tepeden kurtuluyor? Tepe gücünü ve örnek sayısını karşılaştırın.'],
+ ['Same two-section model as the basic experiment. Perturb and observe takes 81 readings, the full scan steps by 0.5 V and the two-stage scan refines a 2.5 V grid. The loss is based on the best sampled power relative to the dense reference curve. These are independent examples of tracking methods.','Temel deneydeki iki bölümlü dizi kullanılır. Değiştir ve gözle yöntemi 81 örnek alır. Tam tarama adımı 0,5 V’tur. İki aşamalı yöntem 2,5 V aralıklı taramanın en iyi noktasında ayrıntılı arama yapar. Kayıp, her yöntemin bulduğu en iyi güç ile sık örneklenmiş referans tepeye göre hesaplanır. Yöntemler bağımsız eğitim örnekleridir.'],
+ [['shade','Shade on section 2','İkinci bölümde gölgelenme',0,95,1,55,'%'],['start','Starting voltage','Başlangıç gerilimi',0,40,.5,27,'V'],['step','Perturbation step','Gerilim adımı',.25,4,.25,1,'V']]]
+];
+const benches=workbenchDefs.map(([parent,paper,title,prompt,model,inputs])=>({...byID(stations,parent),id:'plus-'+parent,parent,paper,title,prompt,model,inputs}));
+const advancedFor=id=>benches.find(x=>x.parent===id)||benches[0];
+const moreLab=m=>browse('bench/'+labFor(m).id,t('Advanced experiment','İleri uygulama'));
+function labDirectory(){
+ return `<div class="wrap inner">${upLink()}${intro(t('Eight researchers, sixteen activities. Start with a guided example or compare models, inspect images and export numerical results.','Sekiz araştırmacıdan on altı uygulama. Temel bir örnekle başlayın veya modelleri karşılaştırıp görüntüleri işleyin ve sayısal sonuçları indirin.'))}
+ <div class="focuses dirlist">${stations.map((s,i)=>`<article><div class="kicker">${ico(s.icon,20)} ${personLink(member(s.person))}</div><h2>${capLine(s)}</h2>
+ <div class="pairs">${nav('lab/'+s.id,`<small>${t('Basic','Temel')}</small><span>${capLine(s)}</span>${ico('arrow',17)}`)}${nav('bench/'+s.id,`<small>${t('Advanced','İleri')}</small><span>${capLine(benches[i])}</span>${ico('arrow',17)}`)}</div></article>`).join('')}</div></div>`
+}
+function benchPage(){
+ const s=advancedFor(part),p=study(s.paper),m=member(s.person);
+ return `<div class="wrap labspace"><div class="station-row"><label for="choose-plus">${t('Experiment','Uygulama')}</label>
+ <select id="choose-plus">${benches.map(b=>`<option value="${b.parent}"${s===b?' selected':''}>${capLine(b)} · ${bareName(member(b.person))}</option>`).join('')}</select>${browse('lab',t('All experiments','Tüm uygulamalar'))}</div>
+ <section class="labgrid"><div class="instruments"><div class="kicker">${personLink(m)}</div><h2>${capLine(s)}</h2><p>${t(...s.prompt)}</p>
+ <div id="lab-controls">${stationControls(s)}</div>
+ ${s.parent==='cells'?`<button type="button" id="otsu" class="textlink">${t('Use Otsu threshold','Otsu eşiğini uygula')}</button>`:''}
+ </div><div class="plotbox"><div id="plot"></div><div class="stats" id="lab-stats" aria-live="polite"></div>
+ <div class="tools"><button data-plus-csv disabled>${ico('export',17)}CSV</button><button data-share>${ico('link',16)}${t('Copy experiment link','Deney bağlantısını kopyala')}</button>
+ ${browse('lab/'+s.parent,t('Basic experiment','Temel uygulama'))}</div></div></section>
+ <div class="labbase"><div><h3>${t('Model assumptions','Model varsayımları')}</h3><p>${t(...s.model)}</p><div class="tools">${sourceLab()} <a class="textlink" href="${base}advanced.js" download="advanced.js">${ico('export',16)}advanced.js</a></div>
+ ${s.parent==='cells'?`<small>${imageCredits()}</small>`:''}</div><div><h3>${t('Related research','İlgili çalışma')}</h3><p>${ex(url(p),esc(p.title),'study')}</p>
+ ${browse('students/'+projectIdeas.find(x=>x[0]===s.parent)[1],t('Student projects','Öğrenci projeleri'))}
+ ${s.parent==='sensor'?browse('lab/sensor?curve=measured',t('See the measurements','Ölçümleri incele')):''}</div></div></div>`
+}
+function drawRadiation(s,x){
+ const c=$('#radiation'),g=c.getContext('2d'),a=x.view*Math.PI/180;
+ g.setTransform(2,0,0,2,0,0);g.fillStyle='#071c35';g.fillRect(0,0,600,322);
+ const project=(X,Y,Z)=>{
+  const u=X*Math.cos(a)-Y*Math.sin(a),v=X*Math.sin(a)+Y*Math.cos(a);
+  return [300+145*u,163+145*(.46*v-.888*Z),.888*v+.46*Z]
+ };
+ const vertex=(i,j)=>{
+  const theta=i*Math.PI/72,phi=j*Math.PI/36,u=Math.cos(theta);
+  const r=s.field(u);
+  return [...project(r*u,r*Math.sin(theta)*Math.cos(phi),r*Math.sin(theta)*Math.sin(phi)),r]
+ };
+ g.lineWidth=1;g.font='15px system-ui';g.fillStyle='#b4d8f4';g.strokeStyle='#597694';
+ for(const [i,k] of ['x','y','z'].entries()){
+  const end=d=>project(...[0,1,2].map(j=>j===i?1.1*d:0));
+  const p=end(-1),q=end(1);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke();g.fillText(k,q[0]+6,q[1]+4)
+ }
+ const parts=[];
+ let left=Array.from({length:73},(_,j)=>vertex(0,j));
+ for(let i=1;i<=72;i++){
+  const right=Array.from({length:73},(_,j)=>vertex(i,j));
+  for(let j=0;j<72;j++){
+   const quad=[left[j],right[j],right[j+1],left[j+1]];
+   parts.push([quad.reduce((sum,p)=>sum+p[2],0),quad,j%6===0||i%6===0])
+  }
+  left=right
+ }
+ for(const [z,quad,grid] of parts.sort((l,r)=>l[0]-r[0])){
+  const mag=(quad[0][3]+quad[1][3])*.5;
+  g.beginPath();for(const p of quad)g.lineTo(p[0],p[1]);g.closePath();
+  g.fillStyle=`hsl(${213-183*mag**2} 86% ${45+2.8*z+6*mag}%)`;
+  g.fill();g.lineWidth=grid?.42:.85;g.strokeStyle=grid?'rgba(3,27,59,.55)':g.fillStyle;g.stroke()
+ }
+ g.fillStyle='#d7eeff';g.fillText(t('Normalised field','Bağıl alan'),14,23);g.fillText('0',14,305);
+ for(let i=0;i<=99;i++){g.fillStyle=`hsl(${213-183*(i/100)**2} 86% 54%)`;g.fillRect(28+i,294,1.2,10)}
+ g.fillStyle='#d7eeff';g.fillText('1',133,305);
+ const plane=$('#fieldcut'),p=plane.getContext('2d'),w=plane.width,h=plane.height,img=p.createImageData(w,h);
+ for(let y=0;y<h;y++)for(let j=0;j<w;j++){
+  const v=Math.tanh(6*s.wave(20*(j/w-.5),10*(1-y/h),x.phase/360)),d=(y*w+j)*4;
+  img.data[d]=8+243*Math.max(0,v);img.data[d+1]=28+148*Math.abs(v);img.data[d+2]=50+205*Math.max(0,-v);img.data[d+3]=255
+ }
+ p.putImageData(img,0,0);
+ for(let i=0;i<x.elements;i++){p.fillStyle='#fff';p.fillRect((.5+(i-(x.elements-1)/2)*x.spacing/20)*w-2,h-7,4,7)}
+}
+function compareBench(s,x){
+ let visual='',values=[],rows=[],render;
+ const A=advancedLab;
+ let chartId=0;
+ const chart=(data,names,xt,yt,xLabel,yLabel,log=false,short=false,markers=[])=>{
+  const chart=plotCurves({lines:names.map((label,i)=>({label,points:data.map(row=>[row[0],row[i+1]])})),xDomain:[xt[0],xt.at(-1)],yDomain:[yt[0],yt.at(-1)],xTicks:xt,yTicks:yt,xLabel,yLabel,short,markers,log});
+  return chart.replaceAll('clip-lab','plot-frame-'+(++chartId))
+ };
+ const f=t('Frequency','Frekans'),g=t('Gain (dB)','Kazanç (dB)'),u=t('Voltage (V)','Gerilim (V)'),v=t('Time','Zaman'),w=t('Power (W)','Güç (W)');
+ const ticks=(a,b)=>Array.from({length:5},(_,i)=>round(a+(b-a)*i/4,2));
+ const val=(x,unit='',n=2)=>num(x,n)+' '+unit;
+ switch(s.parent){
+ case 'power':{
+  const d=A.amplifier(x),vmax=Math.ceil(10**(x.gain/20));
+  visual=chart(d.sweep,['RC'],[1,10,100,1000,10000,100000,1e6],[-100,-80,-60,-40,-20,0,20],f+' (Hz)',g,true,true,[[x.freq,d.at]])+
+   chart(d.step,[t('Step response','Basamak yanıtı')],ticks(0,6*d.tau*1e6),ticks(0,vmax),v+' (µs)',u,false,true);
+  values=[[val(d.fc,'Hz'),t('Cut-off','Kesim')],[val(d.tau*1e6,'µs'),t('Time constant','Zaman sabiti')],[val(d.at,'dB'),t('At test frequency','Sınama kazancı')]];
+  rows=[['frequency_Hz','gain_dB','phase_deg','step_time_us','step_V'],...d.sweep.map((r,i)=>[...r,...(d.step[i]||['',''])])];break
+ }
+ case 'fractional':{
+  const d=A.bode(x),lab=['α₁ = '+num(x.a),'α₂ = '+num(x.b)],xt=[.1,1,10,100,1000];
+  visual=chart(d,lab,xt,[-100,-75,-50,-25,0,10],f+' (kHz)',g,true,true)+chart(d.map(([f,,,a,b])=>[f,a,b]),lab,xt,[-150,-120,-90,-60,-30,0],f+' (kHz)',t('Phase (°)','Faz (°)'),true,true);
+  values=[[val(-45*x.a,'°'),'φ₁(f₀)'],[val(-45*x.b,'°'),'φ₂(f₀)'],[val(45*Math.abs(x.a-x.b),'°'),'|Δφ(f₀)|']];
+  rows=[['frequency_kHz','gain_1_dB','gain_2_dB','phase_1_deg','phase_2_deg'],...d];break
+ }
+ case 'biomedical':{
+  const d=A.signal(x);
+  visual=chart(d.rows,[t('Noisy','Gürültülü'),t('Filtered','Süzülmüş'),t('Clean','Temiz')],ticks(0,2),[-1,-.5,0,.5,1,1.5,2],v+' (s)',t('Relative amplitude','Bağıl genlik'));
+  values=[[val(d.before,'',3),t('Raw error','Giriş hatası')],[val(d.after,'',3),t('Filtered error','Çıkış hatası')],[val(d.before-d.after,'',3),t('Error reduction','Hata azalması')]];
+  rows=[['time_s','raw','filtered','clean'],...d.rows];break
+ }
+ case 'audio':{
+  const d=A.evolve(x);
+  visual=chart(d.track,[t('Best error','En düşük hata')],[...new Set(ticks(0,x.generations).map(Math.round))],ticks(0,Math.max(1,Math.ceil(d.track[0][1]))),t('Generation','Nesil'),t('Relative error (%)','Bağıl hata (%)'));
+  values=[[val(d.r,'kΩ'),'R'],[val(d.c,'nF'),'C'],[val(d.fc,'Hz',1),t('Error','Hata')+' · '+val(d.error,'%')]];
+  rows=[['generation','best_error_pct','R_kohm','C_nF','cutoff_Hz','middle_error_pct'],...d.track];break
+ }
+ case 'cells':{
+  const [id]=exampleImages[x.sample-1],file='cell'+String(id).padStart(4,'0')+'.png';
+  visual=`<div class="benchimg"><figure><img id="original-cell" src="${base}elpv/${file}" width="300" height="300" alt="ELPV ${file}"><figcaption>ELPV · ${file}</figcaption></figure>
+   <figure><canvas id="cell-mask" width="300" height="300" role="img" aria-label="${t('Dark pixel mask','Koyu piksel maskesi')}"></canvas><figcaption>${t('Pixels at or below','Eşik ve altı')} ${x.threshold}</figcaption></figure></div><div id="histogram"></div>`;
+  values=[[t('Loading','Yükleniyor'),'ELPV']];
+  render=()=>{
+   const image=$('#original-cell'),canvas=$('#cell-mask');
+   const process=()=>{
+    if(!image.isConnected)return;
+    const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,300,300);
+    const data=ctx.getImageData(0,0,300,300),bytes=data.data;
+    const pixels=Uint8Array.from({length:90000},(_,i)=>bytes[i*4]);
+    const result=A.segment(pixels,x.threshold);
+    result.mask.forEach((flag,i)=>{if(flag){bytes[4*i]=255;bytes[4*i+1]=133;bytes[4*i+2]=33}});
+    ctx.putImageData(data,0,0);
+    const hist=Array.from(result.hist,(n,i)=>[i,n]);
+    $('#histogram').innerHTML=chart(hist,[t('Histogram','Histogram')],[0,64,128,192,255],ticks(0,Math.max(...result.hist)),t('Intensity','Parlaklık'),t('Pixels','Piksel'),false,true,[[x.threshold,result.hist[x.threshold],1]]);
+    Object.assign(payload,{rows:[['image','intensity','pixels','in_mask','otsu'],...hist.map(([i,n])=>[file,i,n,+(i<=x.threshold),result.otsu])],otsu:result.otsu});
+    $('#lab-stats').innerHTML=stats([[num(result.dark),t('Selected pixels','Seçili piksel')],[val(result.share,'%'),t('Area fraction','Alan oranı')],[result.otsu,t('Otsu threshold','Otsu eşiği')]]);
+    $('#otsu').disabled=false;$('[data-plus-csv]').disabled=false
+   };
+   const failure=()=>{if(image.isConnected)$('#lab-stats').textContent=t('Image unavailable. Choose another cell.','Görüntü açılamadı. Başka bir hücre seçin.')};
+   if(image.complete){if(image.naturalWidth)process();else failure()}else{image.onload=process;image.onerror=failure}
+  };break
+ }
+ case 'antenna':{
+  const ant=A.array(x),spacing=(x.elements-1)*x.spacing;
+  visual=`<div class="radfield"><canvas role="img" aria-label="${t('3D array pattern','Üç boyutlu dizi ışıması')}" id="radiation" width="1200" height="644"></canvas>
+   <canvas id="fieldcut" role="img" aria-label="${t('Field section','Alan kesiti')}" width="360" height="180"></canvas></div>
+   <p class="fine">${t('Top · 3D magnitude. Below · x–z field over 20λ × 10λ. Blue is negative, amber positive. White ticks locate the sources.','Üstte üç boyutlu alan genliği, altta 20λ × 10λ boyutundaki x–z kesiti. Mavi negatif, turuncu pozitif alanı, beyaz işaretler kaynakları gösterir.')}</p>`;
+  values=[[val(spacing,'λ'),t('Aperture','Açıklık')],[val(x.steer,'°'),t('Steering angle','Yönlendirme açısı')],[val(-360*x.spacing*Math.sin(x.steer*Math.PI/180),'°',1),t('Phase increment','Faz farkı')]];
+  rows=[['angle_deg_from_z','field_norm','power_norm','field_dB_floor_minus180'],...ant.pattern];render=()=>drawRadiation(ant,x);break
+ }
+ case 'sensor':{
+  const e=A.lifetime(x);
+  visual=chart(e.rows,[t('Supply voltage','Besleme gerilimi')],[0,24,48,72,96,120,144,168],[0,1,2,3,4,5],v+t(' (h)',' (sa)'),u);
+  values=[[val(e.draw,'mW',3),t('Mean demand','Ortalama tüketim')],[e.first===null?t('None','Yok'):val(e.first,t('h','sa'),1),t('First shortfall','İlk güç açığı')],[val(e.lost/60,t('h','sa'),1),t('Time underpowered','Yetersiz besleme süresi')]];
+  rows=[['time_h','voltage_V','input_mW','load_mW','unserved_J'],...e.rows];break
+ }
+ case 'pv':{
+  const d=A.track(x),names=[t('Perturb and observe','Değiştir ve gözle'),t('Full sweep','Tam tarama'),t('Two-stage sweep','İki aşamalı tarama')];
+  visual=chart(d.points,[t('Array response','Dizi yanıtı')],[0,5,10,15,20,25,30,35,40],[0,40,80,120,160],u,w,false,true,d.runs.map((r,i)=>[...r.peak,i+1]))+
+  `<div class="benchresults">${d.runs.map(({data,peak,loss},i)=>`<div><span style="border-color:${labColors[i+1]}">${names[i]}</span><b>${val(peak[0],'V')} · ${val(peak[1],'W')}</b><small>${data.length} ${t('samples','örnek')} · ${t('loss','kayıp')} ${val(loss,'%')}</small></div>`).join('')}</div>`;
+  values=[[val(d.best[1],'W'),t('Reference peak','Referans tepe')],[val(d.best[0],'V'),t('Peak voltage','Tepe gerilimi')],[val(d.runs[0].loss,'%'),t('Local search loss','Yerel arama kaybı')]];
+  rows=[['method','sample','voltage_V','power_W','best_W','loss_pct'],...d.runs.flatMap(({data,peak,loss},k)=>data.map(([v,p],i)=>[['PO','scan','two_stage'][k],i+1,v,p,peak[1],loss]))];break
+ }}
+ const payload={visual,values,rows,render};return payload
+}
+function mountBench(){
+ const s=advancedFor(part),box=$('#lab-controls'),csv=$('[data-plus-csv]');
+ let data;
+ const draw=()=>{
+  data=compareBench(s,activeInput(s));
+  $('#plot').innerHTML=data.visual;$('#lab-stats').innerHTML=stats(data.values);csv.disabled=!data.rows.length;
+  if($('#otsu'))$('#otsu').disabled=true;
+  data.render?.()
+ };
+ $('#choose-plus').onchange=e=>{location.hash='bench/'+e.target.value};
+ box.oninput=({target})=>{
+  if(!target.dataset.var)return;
+  const key=target.dataset.var,value=+target.value;
+  cachedInput[s.id]={...activeInput(s),[key]:value};
+  const txt=readout(value,s.inputs.find(row=>row[0]===key).at(-1));
+  $('#out-'+key).textContent=txt;target.setAttribute('aria-valuetext',txt);draw()
+ };
+ box.onclick=e=>{
+  if(e.target.closest('#lab-reset')){delete cachedInput[s.id];box.innerHTML=stationControls(s);draw();$('#lab-reset').focus({preventScroll:true})}
+ };
+ if($('#otsu'))$('#otsu').onclick=()=>{const r=$('#ctl-threshold');r.value=data.otsu;r.dispatchEvent(new Event('input',{bubbles:true}))};
+ csv.onclick=()=>{
+  const x=activeInput(s),rows=data.rows.map((row,i)=>[...row,...(i?Object.values(x):Object.keys(x).map(k=>'input_'+k))]);
+  if(s.parent==='cells')rows.forEach((row,i)=>row.push(...(i?['ZAE Bayern & Sergiu Deitsch 2018','CC BY-NC-SA 4.0','https://github.com/zae-bayern/elpv-dataset']:['source','license','link'])));
+  downloadCSV(rows,s.id)
+ };
+ draw()
+}
+
+const initiatives=[
+ {id:'soil',team:['ekremaltinozen','mhsuzer','nbesli'],area:'agriculture',example:'sensor',
+ name:['Wireless microwave sensing for agriculture','Tarımda kablosuz mikrodalga algılama'],
+ q:['Can a resonator distinguish a change in water content from a temperature shift in soil?','Bir rezonatör, toprak nemindeki değişimi sıcaklık etkisinden ayırabilir mi?'],
+ pilot:['Record resonance and temperature for soil samples of known water content. Hold out an entire soil type to test transfer.','Nemi bilinen toprak örneklerinde rezonansı ve sıcaklığı kaydedin. Bir toprak türünü yalnızca son sınamada kullanın.'],
+ out:['Calibration curves, held-out error and an energy budget for wireless reporting.','Kalibrasyon eğrileri, bağımsız sınama hatası ve kablosuz iletim için enerji bütçesi.']},
+ {id:'bio',team:['kircay','fzadalar','fadilesen'],area:'analog',example:'biomedical',
+ name:['Low-power biomedical interfaces','Düşük güçlü biyomedikal algılama devreleri'],
+ q:['How much noise can be removed without shifting the timing of a pulse?','Bir nabız işaretinin zamanlaması korunarak gürültü ne kadar azaltılabilir?'],
+ pilot:['Compare two filter orders on identical synthetic inputs. Sweep the bias current and component tolerances in circuit simulation.','Aynı yapay girişler için iki süzgeç mertebesini karşılaştırın. Devre benzetiminde kutuplama akımını ve eleman toleranslarını değiştirin.'],
+ out:['Power, pulse delay and error curves at matched bandwidth.','Aynı bant genişliğinde güç, darbe gecikmesi ve hata eğrileri.']},
+ {id:'solar',team:['kircay','nbesli','ruknettin'],area:'power',example:'pv',
+ name:['Learning-assisted photovoltaic tracking','Yapay zekâ destekli fotovoltaik güç izleme'],
+ q:['Can an estimator recognise a local peak quickly enough to trigger a new voltage scan?','Bir kestirici, gerilim taramasını yenilemek için yerel tepeyi yeterince erken tanıyabilir mi?'],
+ pilot:['Train on simulated shading patterns. Compare with perturb and observe on unseen sequences using the same sampling budget.','Benzetimdeki gölgelenme örnekleriyle modeli eğitin. Görülmemiş dizilerde aynı örnekleme bütçesiyle değiştir ve gözle yöntemini karşılaştırın.'],
+ out:['Energy recovered, scan count and time to settle after a change in shade.','Kazanılan enerji, tarama sayısı ve gölgelenme sonrası yerleşme süresi.']},
+ {id:'readout',team:['ekremaltinozen','kircay','hasarikarci'],area:'rf',example:'audio',
+ name:['Analog readout for microwave sensors','Mikrodalga sensörler için analog okuma devreleri'],
+ q:['How closely can a compact analog readout track resonance shifts measured by a network analyser?','Küçük bir analog okuma devresi, ağ analizörüyle ölçülen rezonans kaymasını ne doğrulukla izleyebilir?'],
+ pilot:['Use the same resonator under stepped loading. Compare a two-frequency amplitude detector with calibrated frequency sweeps.','Aynı rezonatöre kademeli yük uygulayın. İki frekanslı genlik algılayıcısını kalibre edilmiş frekans taramalarıyla karşılaştırın.'],
+ out:['A readout schematic and an error budget versus temperature and noise.','Devre şeması ile sıcaklığa ve gürültüye bağlı hata bütçesi.']},
+ {id:'resonance',team:['ekremaltinozen','fadilesen','hasarikarci'],area:'fractional',example:'fractional',
+ name:['Fractional-order resonator models','Kesir mertebeli rezonatör ve sensör modelleri'],
+ q:['When does a fractional order improve an equivalent circuit fit outside its calibration band?','Kesirli mertebe kullanımı kalibrasyon bandı dışındaki eşdeğer devre uyumunu hangi koşullarda iyileştirir?'],
+ pilot:['Fit integer and fractional models to the same complex data, then evaluate a separate band and a second sample.','Tam ve kesir mertebeli modelleri aynı karmaşık verilere uydurun. Ayrı bir frekans bandında ve ikinci bir numunede değerlendirin.'],
+ out:['Model coefficients, phase residuals and out-of-band prediction error.','Model katsayıları, faz artıkları ve bant dışı kestirim hatası.']}
+];
+const brochure=()=>`<a class="textlink" href="${base}files/Harran-Microelectronics.pdf" download>${ico('export',18)}${t('Group brochure','Grup broşürü')} · PDF (EN)</a>`;
+const shortCV=m=>`<a class="textlink" href="${base}files/${m.id}.pdf" download>${ico('export',17)}${t('Short academic CV','Kısa akademik özgeçmiş')} · PDF (EN)</a>`;
+const compose=(mail,subject,label,body='')=>`<a class="textlink" href="mailto:${mail}?subject=${encodeURIComponent(subject)}${body?'&amp;body='+encodeURIComponent(body):''}">${ico('mail',17)}${esc(label)}</a>`;
+function ideaPanel(c){
+ return `<article class="question"><div class="kicker">${t('Proposed collaboration','İş birliği önerisi')}</div><h2>${t(...c.name)}</h2>
+ <p class="challenge-q">${t(...c.q)}</p><span class="credits">${t('Potential team','Önerilen ekip')} · ${lineUp(c.team)}</span>
+ <dl><dt>${t('First experiment','İlk deney')}</dt><dd>${t(...c.pilot)}</dd><dt>${t('Target output','Hedeflenen çıktı')}</dt><dd>${t(...c.out)}</dd></dl>
+ <div class="tools">${browse('bench/'+c.example,t('Explore the method','Yöntemi incele'))}
+ ${compose(lead,t(...c.name),t('Discuss with the group leader','Yürütücüyle görüş'),t('Dear Prof. Kırçay,\n\nI am interested in the following question.\n','Sayın Prof. Dr. Kırçay,\n\nŞu araştırma sorusuyla ilgileniyorum.\n')+t(...c.q)+'\n\n'+t('Our proposed contribution and available data','Önerdiğimiz katkı ve mevcut veriler')+'\n')}</div></article>`
+}
+function openQuestions(){
+ const select=initiatives.find(c=>c.id===part);
+ return `<div class="wrap inner"><div class="tools">${guide()}${guide('partners')}${guide('students')}</div>
+ ${intro(t('Five open questions connecting the group’s research areas. Teams and experiments are suggestions for discussion. Participation and funding have yet to be agreed.','Grubun araştırma alanlarını buluşturan beş açık araştırma sorusu. Ekipler ve deneyler görüşme için önerilmiştir. Katılım ve finansman henüz kesinleşmemiştir.'))}
+ <div class="tabs">${nav('ideas',t('All questions','Tüm sorular'),'',!select)}${initiatives.map(c=>nav('ideas/'+c.id,t(...field(c.area).name),'',select===c)).join('')}</div>
+ <div class="questiongrid${select?' single':''}">${(select?[select]:initiatives).map(ideaPanel).join('')}</div></div>`
+}
+function partnerships(){
+ const routes=[
+ [['Research visit','Araştırma ziyareti'],['Suggest dates, a host researcher and one experiment with a clear output. Indicate the equipment or data you would bring.','Tarih aralığını, görüşmek istediğiniz araştırmacıyı ve somut çıktısı olan bir deneyi belirtin. Getirebileceğiniz cihazları veya verileri yazın.']],
+ [['Postdoctoral research','Doktora sonrası araştırma'],['Share a short CV, two relevant works, a one-page plan and a possible funding route. Contact the group before naming a host.','Kısa özgeçmiş, ilgili iki çalışma, bir sayfalık plan ve olası destek kaynağını paylaşın. Ev sahibi araştırmacıyı belirtmeden önce ekiple görüşün.']],
+ [['TÜBİTAK collaboration','TÜBİTAK iş birliği'],['A possible joint study would compare a microwave soil sensor against reference moisture measurements. Partners could contribute controlled samples, reference instruments or field validation.','Olası bir ortak çalışmada mikrodalga toprak sensörü referans nem ölçümleriyle karşılaştırılabilir. Ortaklar kontrollü numune, referans cihaz ya da saha doğrulaması sağlayabilir.'],'soil','https://tubitak.gov.tr/'],
+ [['European partnerships','Avrupa Birliği ortaklıkları'],['One possible work package would compare solar tracking methods across sites. We welcome discussions with partners who can contribute field sequences, independent testing or power converters.','Önerilen iş paketinde farklı sahalardaki güneş enerjisi izleme yöntemleri karşılaştırılabilir. Saha verisi, bağımsız sınama veya güç dönüştürücüsü sağlayabilecek ekiplerle görüşebiliriz.'],'solar','https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home']
+ ];
+ return `<div class="wrap inner"><div class="tools">${guide()}${guide('ideas')}${guide('world')}${brochure()}</div>
+ ${intro(t('Explore a visit or a joint proposal with the Microelectronics Research Group in Şanlıurfa, Türkiye. These are discussion routes. Funding, formal invitations and appointments require separate approval.','Şanlıurfa’daki Mikroelektronik Araştırma Grubu ile bir ziyaret veya proje önerisi planlayabilirsiniz. Bunlar görüşme konularıdır. Finansman, resmî davet ve görevlendirme ayrıca değerlendirilir.'))}
+ <div class="questiongrid">${routes.map(([name,desc,id,url])=>`<article class="question"><h2>${t(...name)}</h2><p>${t(...desc)}</p><div class="tools">${id?browse('ideas/'+id,t('Project concept','Proje fikri')):browse('members',t('Find a researcher','Araştırmacı bul'))}
+ ${url?outlet(url,t('Official portal','Resmî portal')):''}
+ ${compose(lead,t(...name)+' · '+group(),t('Contact the PI','Yürütücüye yaz'),t('Dear Prof. Kırçay,\n\nInstitution and role\n\nResearch question\n\nContribution and dates\n\nFunding route, if known\n','Sayın Prof. Dr. Kırçay,\n\nKurum ve görev\n\nAraştırma sorusu\n\nKatkı ve tarihler\n\nVarsa destek kaynağı\n'))}</div></article>`).join('')}</div>
+ ${subhead(t('Before you contact us','İlk görüşmeden önce'),'mail')}<p>${t('Send only information you can share. The links open a draft to Prof. Dr. Ali Kırçay. Current students can start with our suggestions by study level.','Yalnızca paylaşabileceğiniz bilgileri yazın. Bağlantılar Prof. Dr. Ali Kırçay için e-posta taslağı açar. Öğrenciler, eğitim düzeylerine göre konu önerilerinden başlayabilir.')}</p><div class="tools">${guide('students')}${guide('industry')}</div></div>`
+}
+function profileExtras(m){
+ const related=initiatives.filter(a=>a.team.includes(m.id));
+ return `${m.id==='ekremaltinozen'?`<div class="tools">${outlet('https://harranemlab.github.io/','Applied Electromagnetics Lab')}${outlet('https://github.com/harranemlab','GitHub')}</div>`:''}
+ ${related.length?`<div class="minihead">${t('Potential collaborations','Olası iş birlikleri')}</div><div class="themes">${related.map(a=>browse('ideas/'+a.id,t(...a.name))).join('')}</div>`:''}`
+}
+function groupOverview(){
+ const counts=[['members',people.length,t('Researchers','Araştırmacı')],['publications?kind=articles',papers.filter(x=>x.doi).length,t('Selected articles','Seçili makale')],['publications?kind=theses',papers.filter(x=>x.degree).length,t('Theses on record','Kayıtlı tez')],['projects',projects.length,t('Project examples','Proje örneği')],['world',linksAbroad.length,t('Institutions abroad¹','Yurt dışı kurum¹')]];
+ return `<section class="wrap countband" aria-label="${t('Research in numbers','Sayılarla araştırma')}">
+ <div class="leadline"><div class="kicker">${t('Group leader','Grup yürütücüsü')} · PI</div><h2>${personLink(member('kircay'),'Prof. Dr. Ali KIRÇAY '+ico('arrow',19),'featurelink')}</h2>
+ <p>${t('We connect analog circuit design to sensing and power conversion, from component models to prototype tests.','Analog devre tasarımını algılama ve güç dönüşümüyle buluşturuyor, bileşen modelinden prototip testine kadar çalışıyoruz.')}</p>${brochure()}</div>
+ <div><div class="kicker">${t('Research in numbers','Sayılarla araştırma')}</div><div class="countrow">${counts.map(([k,n,label])=>nav(k,`<b>${n}</b><span>${label}</span>`)).join('')}</div>
+ <small>¹ ${t('Affiliations in selected co-authored papers.','Seçili ortak yayınlarda yer alan kurumlar.')}</small></div></section>`
+}
+const groupWeek=()=>Math.floor((Date.parse(today())-Date.UTC(2026,11,21))/604800000);
+const wrapIndex=(n,size)=>((n%size)+size)%size;
+const carouselItems=['sensor','cmos','bending','vlf','discharge','gain','diagram'];
+let galleryOffset=0;
+function featuredStudy(){
+ const idx=wrapIndex(groupWeek()+galleryOffset,carouselItems.length),id=carouselItems[idx],p=study(figures[id][0]);
+ const heads={sensor:['A sensor powered by sunlight','Güneş enerjisiyle çalışan sensör'],cmos:['A tunable biomedical circuit','Ayarlanabilir biyomedikal devre'],bending:['When a resonator bends','Rezonatör büküldüğünde'],vlf:['Three outputs from one input','Tek girişten üç çıkış'],discharge:['38 hours without sunlight','Güneş olmadan 38 saat'],gain:['Shifting the cut-off frequency','Kesim frekansını değiştirmek'],diagram:['Inside a soil sensor','Toprak nem sensörünün bileşenleri']};
+ const related=stations.find(s=>s.paper===p.id)||labFor(member(p.id==='vlf'?'fadilesen':'ekremaltinozen'));
+ return `<div class="framephoto">${figure(id)}</div><div class="story"><div class="kicker">${t('Research spotlight','Araştırma odağı')} · ${idx+1} / ${carouselItems.length}</div><h2>${t(...heads[id])}</h2><p>${t(...figures[id].slice(6))}</p><div class="credits">${lineUp(p.members)}</div><div class="tools">${outlet(url(p),t('Article','Makale'))}${browse('lab/'+related.id+(id==='discharge'?'?curve=measured':''),t('Related activity','İlgili uygulama'))}</div></div>`
+}
+function groupFocus(){
+ const m=people[wrapIndex(groupWeek(),people.length)],q=examples[m.id];
+ return `<section class="tint"><div class="wrap spotlight"><div class="spotleft"><div id="feature-frame" aria-live="polite">${featuredStudy()}</div>
+ <div class="slidebuttons"><button class="textlink" data-slide="-1">${ico('arrow',17)}${t('Previous','Önceki')}</button><button class="textlink" data-slide="1">${t('Next','Sonraki')}${ico('arrow',17)}</button></div></div>
+ <div class="weekly"><div class="kicker">${t('Researcher of the week','Haftanın araştırmacısı')}</div><h2>${personLink(m,display(m),'featurelink')}</h2><h3>${t(...q.question)}</h3><p>${t(...q.result)}</p>
+ <div class="tools">${labLink(m)}${shortCV(m)}</div></div></div></section>`
+}
+function milestonesHome(){
+ const a=papers.find(p=>p.doi),d=papers.find(p=>p.degree==='phd'),project=projects.filter(p=>p.type==='funded').sort((x,y)=>study(y.paper).date.localeCompare(study(x.paper).date))[0];
+ return `<section class="wrap milestonesHome">${heading('timeline',t('Research milestones','Araştırma başarıları'),'calendar')}<div class="trio">${[
+ [a,t('Latest catalogue article','Katalogdaki en yeni makale'),a.title,url(a)],
+ [study(project.paper),t('Funded research output','Destekli araştırma çıktısı'),t(...project.title),project.url],
+ [d,t('Latest recorded doctorate','Kayıtlı son doktora tezi'),d.authors+' · '+d.title,d.url]
+ ].map(([p,label,title,href])=>`<article><div class="kicker">${p.date.slice(0,4)} · ${label}</div><h3>${ex(href,esc(title),'featurelink')}</h3><div class="credits">${lineUp(p.members)}</div></article>`).join('')}</div></section>`
+}
+const technicalOffers={
+ analog:[['Sensor interface review','Sensör arayüzü incelemesi'],['Small-signal model, cut-off range and power trade-off table.','Küçük işaret modeli, kesim frekansı aralığı ve güç karşılaştırma tablosu.']],
+ fractional:[['Filter design comparison','Süzgeç tasarımı karşılaştırması'],['Gain and phase plots, target deviations and tolerance analysis.','Kazanç ve faz eğrileri, hedeften sapmalar ve tolerans çözümlemesi.']],
+ rf:[['Resonator and antenna measurements','Rezonatör ve anten ölçümleri'],['Proposed fixture, calibration plan and sample frequency response report.','Düzenek önerisi, kalibrasyon planı ve örnek frekans yanıtı raporu.']],
+ agriculture:[['Autonomous sensor feasibility','Bağımsız sensör düğümü fizibilitesi'],['Energy budget, field sampling plan and data quality criteria.','Enerji bütçesi, saha örnekleme planı ve veri kalitesi ölçütleri.']],
+ power:[['Solar conversion assessment','Güneş enerjisi dönüşüm değerlendirmesi'],['Comparison of tracking losses under agreed shade and load profiles.','Belirlenen gölge ve yük profillerinde izleme kayıplarının karşılaştırması.']],
+ signals:[['Inspection of photovoltaic cells','Fotovoltaik hücre incelemesi'],['Image quality review, labelled evaluation plan and error matrix.','Görüntü kalitesi incelemesi, etiketli değerlendirme planı ve hata matrisi.']]
+};
+function services(area){
+ const [name,output]=technicalOffers[area],id=({analog:'power',fractional:'fractional',rf:'antenna',agriculture:'sensor',power:'pv',signals:'cells'})[area];
+ return `<div class="offer"><div class="kicker">${t('Technical services · proposed scope','Teknik hizmetler · önerilen kapsam')}</div><h3>${t(...name)}</h3><p>${t(...output)}</p>
+ <div class="tools">${browse('bench/'+id,t('Teaching example','Eğitim örneği'))}${browse('facilities',t('Equipment','Cihazlar'))}${guide('partners')}</div>
+ <small>${t('Equipment access, delivery and fees require a separate agreement. These examples do not offer accredited testing.','Cihaz erişimi, teslim ve ücret ayrıca kararlaştırılır. Örnekler akredite test hizmeti taahhüdü içermez.')}</small></div>`
+}
+function equipment(){
+ const rows=[
+ ['LibreVNA · NanoVNA F2',t('Two-port frequency sweeps of antennas and resonators','Anten ve rezonatörlerde iki kapılı frekans taraması'),'S₁₁ · S₂₁',t('Applied Electromagnetics Lab','Uygulamalı Elektromanyetik Laboratuvarı')],
+ ['ADALM-PLUTO · RTL-SDR Blog V4',t('Radio signal acquisition and communication experiments','Radyo işareti kaydı ve haberleşme deneyleri'),t('I/Q samples and spectra','I/Q örnekleri ve spektrum'),t('Applied Electromagnetics Lab','Uygulamalı Elektromanyetik Laboratuvarı')],
+ ['Arduino Mini Pro · HC11',t('433 MHz telemetry, three soil probes and ambient temperature','433 MHz veri iletimi, üç toprak algılayıcısı ve ortam sıcaklığı'),t('Readings and reporting interval','Ölçümler ve iletim aralığı'),t('Published prototype','Yayımlanmış prototip')],
+ ['TPS61023 · 25 F / 5 V',t('Solar charging and discharge in darkness','Güneş enerjisiyle şarj ve karanlıkta deşarj'),t('Voltage over time','Zamana bağlı gerilim'),t('Published prototype','Yayımlanmış prototip')]
+ ];
+ const fieldClip='https://www.urfadasin.com/harran-universitesi-zirai-dronenin-test-ucusunu-yapti';
+ return `<div class="tools">${guide('industry')}${guide('partners')}</div>${subhead(t('Equipment and measurement capabilities','Cihazlar ve ölçüm olanakları'),'chip')}
+ ${intro(t('The first two entries refer to the Applied Electromagnetics Lab. The others describe components of the published field prototype. Confirm the frequency band, calibration, sample and access with the researcher before planning a test.','İlk iki kayıt Uygulamalı Elektromanyetik Laboratuvarına, diğerleri yayımlanan saha prototipine aittir. Testten önce frekans aralığı, kalibrasyon, numune ve erişim koşullarını araştırmacıyla netleştirin.'))}
+ <div class="resourceRows">${rows.map(([name,task,out,where],i)=>`<article><div><div class="kicker">${where}</div><h3>${name}</h3></div><p>${task}</p><div><b>${out}</b><div>${i<2?outlet('https://harranemlab.github.io/#capabilities',t('Laboratory','Laboratuvar')):outlet(url(study('soil')),t('Paper','Makale'))}</div></div></article>`).join('')}</div>
+ ${subhead(t('Field test and photographs','Saha deneyi ve fotoğraflar'),'wave')}
+ <div class="duo panels">${panel(t('Agricultural drone test flight','Tarımsal dronun deneme uçuşu'),t('The university team, including Mehmet Hadi Süzer and Mehmet Şenbayram, tested a spraying drone in 2022. View the flight video in the local report and the photographs in the university record.','Mehmet Hadi Süzer ve Mehmet Şenbayram’ın yer aldığı üniversite ekibi 2022’de ilaçlama dronunu sınadı. Yerel haberde uçuş videosuna, üniversite kaydında fotoğraflara ulaşabilirsiniz.'),outlet(fieldClip,t('Video · Urfadasın','Video · Urfadasın'))+outlet(projects.find(a=>a.id==='drone').demo,t('University photos','Üniversite fotoğrafları')))}
+ ${panel(t('From a prototype to a discharge curve','Prototipten boşalma eğrisine'),t('The photographs below show the enclosure and its electronics. Trace the eight reported voltage readings, or study a clouded week in a separate model.','Aşağıdaki fotoğraflar sensör kutusunu ve iç devreyi gösteriyor. Yayımlanan sekiz gerilim ölçümünü inceleyebilir veya ayrı bir modelle bulutlu bir haftayı sınayabilirsiniz.'),browse('lab/sensor?curve=measured',t('Measurements','Ölçümler'))+browse('bench/sensor',t('Week model','Haftalık model')))}</div>`
+}
+const thesaurus=[
+ ['filter','filters','filtering','filtre','filtreler','filtresi','suzgec','suzgecler','suzgeci','suzme','suzgeclerinin'],
+ ['flexible','esnek','conformal','uyumlu'],['bending','bend','bukulme','bukum','twisting','burulma','deformations','deformation','sekil degistirme'],
+ ['antenna','antennas','anten','antenler','antenin','anteni'],['sensor','sensors','sensorler','algilayici','algilayicilar','sensoru'],
+ ['sensing','algilama'],['microwave','microwaves','mikrodalga'],['solar','gunes','fotovoltaik','photovoltaic','pv'],
+ ['mppt','maksimum guc noktasi takibi','maximum power point tracking','en yuksek guc noktasi'],
+ ['partial shading','shade','golgelenme','golgelenmesi'],['fractional','kesirli','kesir','kesir mertebeli'],
+ ['soil','toprak'],['moisture','nem'],['signal','signals','isaret','sinyal','isaretler'],['image','images','goruntu','goruntuler'],
+ ['biomedical','biyomedikal'],['power','guc'],['energy','enerji'],['inverter','inverters','evirici','eviriciler'],
+ ['circuit','circuits','devre','devreler','devreleri'],['defects','defect','kusur','kusurlar'],['frequency','frekans','frequencies'],['genetic','genetik'],
+ ['machine learning','makine ogrenmesi'],['deep learning','derin ogrenme'],['chipless','cipsiz']
+];
+const keywordSets={
+ 'pv-thesis':'photovoltaic partial shading mppt',geometry:'flexible antenna bending',flexible:'esnek anten deformation',
+ audio:'filter audio bas tiz ses',shelving:'filter audio',soil:'soil moisture sensor solar supercapacitor sarj',busbar:'solar defects images',
+ 'elin-thesis':'biomedical filter',sinh:'biomedical filter',ccii:'fractional filter',resonator:'flexible microwave bending',nitrogen:'crop bugday agriculture wheat',
+ solar:'photovoltaic defects image deep learning',inverters:'renewable yenilenebilir energy inverter',genetic:'genetic optimization optimizasyon'
+};
+function searchTerms(s){
+ let plain=normalize(s).replace(/[-‐‑–—/]/g,' ').replace(/\s+/g,' ').trim(),tokens=new Set(plain.split(' '));
+ for(const group of thesaurus)if(group.some(w=>w.includes(' ')?plain.includes(w):tokens.has(w)))for(const w of group)for(const word of w.split(' '))tokens.add(word);
+ return [...tokens].join(' ')
+}
+function matchesWords(p,words){
+ const haystack=[p.title,p.authors,p.journal,p.doi,p.issue,p.date,p.url,keywordSets[p.id],...p.topics.flatMap(id=>field(id).name)].join(' ');
+ const simple=normalize(haystack),expanded=searchTerms(haystack);
+ return words.every(w=>simple.includes(w)||expanded.includes(w))
+}
+
+menus.bench=['Advanced experiments','İleri uygulamalar'];
+const views={bench:benchPage,ideas:openQuestions,partners:partnerships,home,research,members,publications,projects:projectPage,facilities,news:newsPage,join,contact,explore:discovery,lab:laboratory,impact,mentors:mentorGraph,world,open:science,industry:industryPage,timeline:milestones,students:studentPage};
 function render(){
  stopSound();
  const label=current?display(current):page==='research'&&part==='studies'?t('One study from each researcher','Her araştırmacıdan bir çalışma'):page==='research'&&field(part)?t(...field(part).name):page==='news'?t('News & Events','Haber ve Etkinlikler'):t(...menus[page]);
@@ -1067,7 +1454,7 @@ function render(){
  document.title=(page==='home'?'':label+' | ')+group()+' | '+uni();
  $('#skip').textContent=t('Skip to content','İçeriğe geç');
  $('#signature').innerHTML=`<strong>${t('Microelectronics','Mikroelektronik')}</strong><small>${t('Research Group','Araştırma Grubu')}</small>`;
- $('#links').innerHTML=['home','research','members','publications','projects','facilities','explore','news','join','contact'].map(id=>nav(id,null,'',id===page||(id==='explore'&&Object.hasOwn(extra,page)))).join('');
+ $('#links').innerHTML=['home','research','members','publications','projects','facilities','explore','news','join','contact'].map(id=>nav(id,null,'',id===page||(id==='explore'&&(Object.hasOwn(extra,page)||page==='bench')))).join('');
  $('#links').setAttribute('aria-label',t('Main menu','Ana menü'));
  for(const b of $$('[data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
  menu();
@@ -1078,7 +1465,8 @@ function render(){
   if(graphic)$('#die').replaceWith(graphic);
   else{graphic=$('#die');if(graphic.getContext('2d'))renderChip(graphic)}
  }else if(page==='publications')bindPublications();
- else if(page==='lab')bindLab();
+ else if(page==='lab'&&part)bindLab();
+ else if(page==='bench')mountBench();
  else if(page==='impact')bindImpact();
  else if(page==='world')bindWorld();
  else if(page==='open')bindScience();
@@ -1086,12 +1474,13 @@ function render(){
 }
 function route(event){
  const [path,args]=location.hash.slice(1).split('?');
- let [slug,segment='']=path.split('/');
+ let [slug,segment='']=(path||document.body.dataset.entry||'').split('/');
  if(slug==='announcements')slug='news';
  if(slug==='people')slug='members';
  page=current?'members':Object.hasOwn(menus,slug)?slug:'home';
  part=segment;
  query=new URLSearchParams(args);
+ if(page==='bench'&&args)restoreExperiment(advancedFor(part),query);
  if(page==='lab'&&args&&byID(stations,part))restoreExperiment(liveStation(),query);
  render();
  if(event)$('#main').focus({preventScroll:true});
@@ -1113,6 +1502,7 @@ document.addEventListener('click',e=>{
  if(b.id==='skip'){e.preventDefault();$('#main').focus();return}
  if(!current&&b.getAttribute('href')?.startsWith('#')&&b.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();route(e);return}
  const d=b.dataset;
+ if(d.slide&&$('#feature-frame')){galleryOffset+=Number(d.slide);$('#feature-frame').innerHTML=featuredStudy()}
  if(d.lang&&lang!==d.lang){
    const opened=$$('details[open]').map(el=>el.id).filter(Boolean);
    lang=d.lang;setStored(pref,lang);
@@ -1122,7 +1512,11 @@ document.addEventListener('click',e=>{
  if(d.bib)exportPapers([study(d.bib)],'bib');
  if(d.cite)copy(citation(study(d.cite)));
  if(d.address)copy($('#address').innerText);
- if(d.share!==undefined)copy(page==='lab'?location.href.split('#')[0]+'#lab/'+liveStation().id+'?'+experimentParams(liveStation()):location.href);
+ if(d.share!==undefined){
+  const root=new URL(base||'.',location.href).href;
+  const plus=page==='bench',experiment=plus?advancedFor(part):liveStation();
+  copy(plus||page==='lab'?root+'#'+page+'/'+(plus?experiment.parent:experiment.id)+'?'+experimentParams(experiment):location.href)
+ }
  if(d.ics)saveEvent(calendar.find(ev=>ev[0]===d.ics));
  if(d.zoom){
   const el=$('#viewer');

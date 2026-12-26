@@ -1,7 +1,7 @@
 'use strict';
 // Author order and publication years stay as on the publisher's version of record.
 function nameForExport(name){
- const words=name.trim().split(/\s+/),surname=words.splice(name.endsWith('Sonbaş Cobb')?-2:-1);
+ const words=name.trim().split(/\s+/),surname=words.splice((name.endsWith('Sonbaş Cobb')||name.endsWith('Simsek Kaya'))?-2:-1);
  return surname.join(' ')+(words.length?', '+words.join(' '):'')
 }
 function metadata(p){

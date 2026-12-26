@@ -1,0 +1,154 @@
+// Run with Node 22+ from a repository checkout. --offline skips all requests.
+// Review only. No repository writes or automated publication of new records.
+import {readFileSync, existsSync, appendFileSync} from 'node:fs';
+import {setTimeout as pause} from 'node:timers/promises';
+const here = new URL('.',import.meta.url);
+const origin = 'https://harranemlab.github.io/microelectronics/';
+const offline = process.argv.includes('--offline');
+const read = file => readFileSync(new URL(file,here),'utf8');
+const catalog = read('catalog.js');
+const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
+const people=array('people'), papers=array('papers'), news=array('news');
+const app=read('app.js');
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench'.split(' '));
+const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
+const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
+const safe=text=>String(text).replace(/[^\p{Letter}\p{Number}.,:()_ +%\/?-]/gu,' ').slice(0,180);
+function check(condition, message){if(!condition)problems.push(message)}
+const localFiles = new Set();
+function local(file){
+ if(localFiles.has(file))return;
+ localFiles.add(file);
+ check(existsSync(new URL(file,here)),'Missing file '+file);
+}
+function inspect(href,base=origin){
+ const url=new URL(href.replaceAll('&amp;','&'),base);
+ if(url.protocol==='mailto:')return;
+ if(url.href.startsWith(origin)){
+  const path=url.pathname.slice('/microelectronics/'.length);
+  local(path+(path.endsWith('/')||!path?'index.html':''));
+  const [slug,part]=url.hash.slice(1).split('?')[0].split('/');
+  if(slug&&slug!=='main')check(slugs.has(slug),'Missing route '+url.hash);
+  if((slug==='lab'||slug==='bench')&&part)check(stations.has(part),'Unknown station '+part);
+ }else if(url.host==='doi.org'){
+  check(dois.has(url.pathname.slice(1).toLowerCase()),'DOI not in catalogue '+url.href)
+ }else{
+  url.hash='';external.add(url.href)
+ }
+}
+for(const p of papers){
+ check(p.title&&p.authors&&p.date,'Incomplete record '+p.id);
+ if(p.doi){
+  const key=p.doi.toLowerCase();
+  check(!dois.has(key)&&/^10\.\d{4,9}\/\S+$/.test(key),'Invalid or duplicate DOI '+key);
+  dois.add(key)
+ }else check(p.degree&&p.url&&people.some(m=>m.id===p.supervisor),'Thesis record '+p.id);
+}
+for(const a of [people,papers])check(a.length===new Set(a.map(x=>x.id)).size,'Duplicate catalogue ID');
+for(const m of people){
+ for(const ref of [m.work,m.source,m.profile].filter(Boolean))inspect(ref);
+ local('files/'+m.id+'.pdf');
+ check(m.en&&m.tr,'Missing bilingual bio '+m.id);
+ check(papers.some(p=>m.work===(p.doi?'https://doi.org/'+p.doi:p.url)),'No linked research '+m.id)
+}
+for(const n of news)if(n.link)inspect(n.link);
+local('files/Harran-Microelectronics.pdf');
+const sitemap=read('../sitemap.xml');
+const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=>u.startsWith(origin));
+for(const path of ['',...people.map(m=>'people/'+m.id+'/'),...'members research projects facilities publications lab ideas partners industry students'.split(' ').map(k=>k+'/')]){
+ check(pages.includes(origin+path),'Not in sitemap '+path);
+}
+for(const page of pages){
+ const file=page.slice(origin.length)+'index.html';
+ local(file);
+ if(!existsSync(new URL(file,here)))continue;
+ const html=read(file);
+ check(html.includes('rel="canonical" href="'+page+'"'),'Canonical URL '+page);
+ check(!html.includes('undefined')&&!html.includes('[object Object]'),'Template residue '+page);
+ const data=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
+ check(data.url===page,'Structured data '+page);
+ for(const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g))inspect(m[1],page);
+ if(page===origin+'publications/'){
+  check(data.mainEntity.itemListElement.length===papers.length,'Rebuild publication landing page');
+  for(const p of papers)check(html.includes(p.doi||p.url),'Missing article or thesis '+p.id)
+ }
+}
+for(const id of stations)check(app.includes("'"+id+"'"),'Missing experiment '+id);
+for(const m of app.matchAll(/cell\d{4}\.png/g))local('elpv/'+m[0]);
+for(const path of localFiles){
+ if(path.endsWith('.pdf')&&existsSync(new URL(path,here)))check(readFileSync(new URL(path,here)).subarray(0,5).toString()==='%PDF-','PDF '+path);
+}
+const summary=['## Microelectronics research group',pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
+const allowed=new Set('harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.naturalearthdata.com www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
+const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
+async function crossref(path){
+ try{
+  const r=await fetch('https://api.crossref.org/works'+path,{headers:{'User-Agent':agent,Accept:'application/json'},signal:AbortSignal.timeout(12500)});
+  if(!r.ok){await r.body?.cancel();return {code:r.status}}
+  return {item:(await r.json()).message};
+ }catch{return {code:'timeout or network error'}}
+ finally{await pause(1150)}
+}
+async function verifyPapers(){
+ const normal=s=>s.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[^a-z0-9]/g,'');
+ for(const p of papers.filter(p=>p.doi)){
+  const {item,code}=await crossref('/'+encodeURIComponent(p.doi));
+  if(!item){review.push('Crossref '+p.doi+' / '+code);continue}
+  check(item.DOI?.toLowerCase()===p.doi.toLowerCase(),'Mismatched DOI '+p.doi);
+  if(normal(item.title?.[0]||'')!==normal(p.title))review.push('Review title or translated title for '+p.doi);
+  const n=item['is-referenced-by-count'];
+  citations.push([safe(p.doi),Number.isInteger(n)?n:'n/a']);
+ }
+ for(const m of people.filter(m=>m.orcid)){
+  const q=new URLSearchParams({filter:'orcid:'+m.orcid+',type:journal-article',sort:'published',order:'desc',rows:'12',select:'DOI,title'});
+  const {item,code}=await crossref('?'+q);
+  if(!item){review.push('ORCID lookup '+m.name+' / '+code);continue}
+  for(const p of item.items||[]){
+   const doi=p.DOI?.toLowerCase();
+   if(doi&&!dois.has(doi))candidates.set(doi,safe(doi)+' · '+safe(p.title?.[0]||''));
+  }
+ }
+}
+async function status(url,method){
+ try{
+  const res=await fetch(url,{method,redirect:'manual',headers:{'User-Agent':agent},signal:AbortSignal.timeout(7200)});
+  await res.body?.cancel();
+  return res.status;
+ }catch{return 0}
+}
+async function verifyLinks(){
+ const groups=new Map();
+ for(const href of external){
+  const u=new URL(href);
+  if(u.protocol!=='https:'||!allowed.has(u.host)||u.username||u.password){review.push('Check manually '+href);continue}
+  if(!groups.has(u.host))groups.set(u.host,[]);
+  groups.get(u.host).push(href)
+ }
+ const list=[...groups.values()];
+ let ok=0,redirects=0;
+ async function worker(){
+  while(list.length){
+   const group=list.shift();
+   for(const href of group){
+    let code=await status(href,'HEAD');
+    if([404,405,410,501].includes(code))code=await status(href,'GET');
+    if(code>=200&&code<300)ok++;
+    else if(code>=300&&code<400)redirects++;
+    else review.push((code||'Network error')+' / '+href);
+    if(code===429){review.push('Host rate limit. Deferred remaining links on '+new URL(href).host);break}
+    if(group.length>1)await pause(900)
+   }
+  }
+ }
+ await Promise.all(Array.from({length:4},worker));
+ summary.push('External links · '+ok+' successful responses and '+redirects+' redirects. Final destinations of redirects require manual review.');
+}
+if(!offline){
+ await Promise.all([verifyPapers(),verifyLinks()]);
+ summary.push('### Crossref · '+new Date().toISOString().slice(0,10),'DOI | Citing works','---|---:',...citations.map(row=>row.join(' | ')));
+ summary.push('### Recent ORCID matches outside the selected catalogue','Verify identity and relevance before adding a paper.',...Array.from(candidates.values(),s=>'- '+s));
+}
+summary.push('### Manual review · '+review.length,...review.map(x=>'- '+safe(x)),'### Local errors and DOI mismatches · '+problems.length,...problems.map(x=>'- '+safe(x)));
+console.log(summary.join('\n'));
+if(!offline&&process.env.GITHUB_STEP_SUMMARY)appendFileSync(process.env.GITHUB_STEP_SUMMARY,summary.join('\n')+'\n');
+if(problems.length)process.exitCode=1;

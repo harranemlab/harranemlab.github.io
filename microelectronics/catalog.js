@@ -154,12 +154,12 @@ const people = [
   },
   {
     "id": "ekremaltinozen",
-    "name": "Dr. Ekrem Altinozen",
-    "nameTR": "Dr. Ekrem Altınözen",
+    "name": "Dr. Ekrem Altınözen",
+    "nameTR": "Dr. Öğr. Üyesi Ekrem Altınözen",
     "scholar": "qvOr3aEAAAAJ",
     "rg": "Ekrem-Altinozen",
     "work": "https://doi.org/10.1109/TAP.2023.3262671",
-    "en": "Ekrem Altinozen studies microwave sensors and antennas using computational electromagnetics. He and his colleagues modelled how bending and twisting affect the performance of a [flexible antenna operating at 5–6 GHz].",
+    "en": "Ekrem Altınözen studies microwave sensors and antennas using computational electromagnetics. He and his colleagues modelled how bending and twisting affect the performance of a [flexible antenna operating at 5–6 GHz].",
     "tr": "Ekrem Altınözen, mikrodalga sensörler ve antenler üzerine çalışıyor. Hesaplamalı elektromanyetik yöntemleriyle bükülme ve burulmanın [5–6 GHz bandında çalışan esnek bir antenin] performansını nasıl etkilediğini inceledi.",
     "orcid": "0000-0003-3671-6732",
     "topics": [
@@ -179,7 +179,7 @@ const people = [
       [
         "PhD",
         "University of Nottingham",
-        ""
+        "2022"
       ]
     ],
     "source": "https://harranemlab.github.io/biography.html"
@@ -392,6 +392,32 @@ const papers = [
     "doi": "10.1016/j.egyr.2024.08.085"
   },
   {
+    "id": "pvgan",
+    "date": "2024-10",
+    "title": "An improved hybrid solar cell defect detection approach using Generative Adversarial Networks and weighted classification",
+    "authors": "Mustafa Yusuf Demirci, Nurettin Beşli, Abdülkadir Gümüşçü",
+    "journal": "Expert Systems with Applications",
+    "issue": "252, 124230",
+    "doi": "10.1016/j.eswa.2024.124230",
+    "topics": [
+      "signals",
+      "power"
+    ]
+  },
+  {
+    "id": "busbar",
+    "date": "2024-08",
+    "title": "Efficient Busbar Slip Defects Detection in Photovoltaic Cell Electroluminescence Images",
+    "authors": "Sahra Simsek Kaya, Abdülkadir Gümüşçü, Nurettin Beşli",
+    "journal": "Adıyaman Üniversitesi Mühendislik Bilimleri Dergisi",
+    "issue": "11(23), 363–377",
+    "doi": "10.54365/adyumbd.1494765",
+    "topics": [
+      "signals",
+      "power"
+    ]
+  },
+  {
     "date": "2024-03",
     "title": "MO-CCCII-Based Single-Input Multi-Output (SIMO) Current-Mode Fractional-Order Universal and Shelving Filter",
     "authors": "Fadile Şen, Ali Kırçay, Buket Sonbaş Cobb, Akif Akgül",
@@ -442,6 +468,32 @@ const papers = [
     "doi": "10.46578/humder.1210812"
   },
   {
+    "id": "shelving",
+    "date": "2023-04",
+    "title": "CCCII Kullanarak Akım Modlu Kesirli Dereceli Basamak Süzgeç Tasarımı",
+    "authors": "Betül Öncel, Ali Kırçay",
+    "journal": "Harran Üniversitesi Mühendislik Dergisi",
+    "issue": "8(1), 54–67",
+    "doi": "10.46578/humder.1240123",
+    "topics": [
+      "fractional",
+      "analog"
+    ],
+    "language": "tr"
+  },
+  {
+    "id": "geometry",
+    "date": "2022-08",
+    "title": "Systematic Generation of Arbitrary Antenna Geometries",
+    "authors": "Ekrem Altinozen, Ian Harrison, Ana Vukovic, Phillip Sewell",
+    "journal": "IEEE Transactions on Antennas and Propagation",
+    "issue": "70(8), 6377–6387",
+    "doi": "10.1109/TAP.2022.3165539",
+    "topics": [
+      "rf"
+    ]
+  },
+  {
     "id": "elin-thesis",
     "topics": [
       "analog"
@@ -454,6 +506,58 @@ const papers = [
     "supervisor": "kircay",
     "degree": "phd",
     "issue": "763701"
+  },
+  {
+    "id": "ccii",
+    "date": "2021-12",
+    "title": "CCII Kullanılarak Akım Modlu, Kesirli Dereceli Evrensel Süzgeç Tasarımı ve Gerçekleştirilmesi",
+    "authors": "Serkan Kahraman, Ali Kırçay",
+    "journal": "Harran Üniversitesi Mühendislik Dergisi",
+    "issue": "6(3), 198–211",
+    "doi": "10.46578/humder.1024913",
+    "topics": [
+      "fractional",
+      "analog"
+    ],
+    "language": "tr"
+  },
+  {
+    "id": "sinh",
+    "date": "2021-06",
+    "title": "Sinh-ortam süzgeçlerinin biyomedikal uygulama örneklerinin incelenmesi",
+    "authors": "Fatma Zuhal Adalar, Ali Kırçay",
+    "journal": "Dicle University Journal of Engineering",
+    "issue": "12(3), 499–514",
+    "doi": "10.24012/dumf.955658",
+    "topics": [
+      "analog"
+    ],
+    "language": "tr"
+  },
+  {
+    "id": "forest",
+    "date": "2020-09",
+    "title": "Uydu verilerinden karar ağaçları kullanarak orman yangını tahmini",
+    "authors": "Nurettin Beşli, Emin Tenekeci",
+    "journal": "Dicle University Journal of Engineering",
+    "issue": "11(3), 899–906",
+    "doi": "10.24012/dumf.661925",
+    "topics": [
+      "signals"
+    ],
+    "language": "tr"
+  },
+  {
+    "id": "genetic",
+    "date": "2016",
+    "title": "Speciation-based genetic algorithm in analog circuit design",
+    "authors": "Hasari Karci, Gülay Tohumoğlu, Arif Nacaroğlu",
+    "journal": "Turkish Journal of Electrical Engineering and Computer Sciences",
+    "issue": "24(3), 1022–1033",
+    "doi": "10.3906/elk-1311-259",
+    "topics": [
+      "analog"
+    ]
   },
   {
     "id": "pv-thesis",
