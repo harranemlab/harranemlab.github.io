@@ -1158,15 +1158,14 @@ nav .megaPanel a[aria-current]::after{content:none}
 .qRef small{margin:0 0 6px;color:var(--copper)}
 .qRef a,.articlePic h3 a{display:inline;overflow-wrap:anywhere;font-size:inherit;line-height:1.5}
 .qRef a svg,.articlePic h3 a svg{display:inline;vertical-align:middle;margin-inline-start:5px}
-.qWho,.profilePortrait{display:flex;gap:15px;align-items:center}
+.qWho,.profileIntro{display:flex;gap:15px;align-items:center}
 .qWho .study{font-size:1rem}
-.qWho>div:last-child,.profilePortrait .intro{min-width:0}
-.qPortrait.initials,.person.lead .qPortrait.initials{inline-size:74px;block-size:74px;overflow:hidden;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-weight:650}
-.qPortrait img{width:100%;height:100%;object-fit:cover;object-position:98% 30%;display:block}
-.qWho .qPortrait.initials{inline-size:53px;block-size:53px;font-size:.93rem}
-.profilePortrait{align-items:flex-start;margin:25px 0}
-.profilePortrait .qPortrait.initials{inline-size:106px;block-size:106px;font-size:1.4rem}
-.profilePortrait .intro{margin:0}
+.qWho>div:last-child,.profileIntro .intro{min-width:0}
+.monogram.initials,.person.lead .monogram.initials{inline-size:74px;block-size:74px;overflow:hidden;background:var(--soft);border:1px solid var(--line);color:var(--ink);font-weight:650}
+.qWho .monogram.initials{inline-size:53px;block-size:53px;font-size:.93rem}
+.profileIntro{align-items:flex-start;margin:25px 0}
+.profileIntro .monogram.initials{inline-size:106px;block-size:106px;font-size:1.4rem}
+.profileIntro .intro{margin:0}
 .profileProblem .qCard{display:grid;grid-template-columns:1fr 1.1fr;gap:15px 35px;align-items:start}
 .profileProblem .qCard>:not(details){grid-column:1}
 .profileProblem .qCard details{grid-column:2;grid-row:1/6;border:0;padding-block:0}
@@ -1247,9 +1246,9 @@ footer :focus-visible,.hero :focus-visible{outline-color:#ffe5bc!important;box-s
  #filters>label:nth-child(n){grid-column:span 1}
  #filters>label:is(.wide,:last-child,:nth-child(2),:nth-child(3)){grid-column:1/-1}
  .qCard,.papers .paper{padding:17px}
- .qPortrait.initials,.person.lead .qPortrait.initials{inline-size:54px;block-size:54px;font-size:.92rem}
- .profilePortrait{flex-direction:column}
- .profilePortrait .qPortrait.initials{inline-size:84px;block-size:84px}
+ .monogram.initials,.person.lead .monogram.initials{inline-size:54px;block-size:54px;font-size:.92rem}
+ .profileIntro{flex-direction:column}
+ .profileIntro .monogram.initials{inline-size:84px;block-size:84px}
  .qPaper .meta{display:block}
 }
 @media(max-width:380px){.evidence tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}}

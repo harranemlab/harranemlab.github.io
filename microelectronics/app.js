@@ -247,7 +247,7 @@ function resources(m,all=false){
 }
 function person(m){
  const leader=m.id==='kircay';
- return `<article class="person${leader?' lead':''}"><div class="identity">${memberPortrait(m)}<div>
+ return `<article class="person${leader?' lead':''}"><div class="identity">${memberInitials(m)}<div>
  ${leader?`<div class="kicker">${t('Group leader','Grup yürütücüsü')}</div>`:''}<h3>${personLink(m,display(m)+ico('arrow',19),'featurelink')}</h3>${email(m.id+'@harran.edu.tr')}</div></div><p>${bio(m)}</p>${intake(m)}${resources(m)}${personLink(m,t('Academic profile','Akademik profil')+ico('arrow',17),'textlink')}</article>`
 }
 function profile(m){
@@ -256,9 +256,9 @@ function profile(m){
  const education=m.degrees.map(([d,u,y])=>`<li><strong>${t(...degrees[d])}${y?' · '+y:''}</strong>${u?`<span>${u}${/University|Technology/.test(u)?'':t(' University',' Üniversitesi')}</span>`:''}</li>`).join('');
  return `<div class="wrap inner profile">${browse('members',t('All researchers','Tüm araştırmacılar'))}
  <div class="twocol"><section>${m.id==='kircay'?`<div class="kicker">${t('Group leader','Grup yürütücüsü')}</div>`:''}
- <div class="profilePortrait">${memberPortrait(m)}${intro(bio(m))}</div>${intake(m)}<div class="tools">${email(m.id+'@harran.edu.tr')}${labLink(m)}${moreLab(m)}${shortCV(m)}<button data-share>${ico('copy',16)}${t('Copy profile link','Profil bağlantısını kopyala')}</button></div>
+ <div class="profileIntro">${memberInitials(m)}${intro(bio(m))}</div>${intake(m)}<div class="tools">${email(m.id+'@harran.edu.tr')}${labLink(m)}${moreLab(m)}${shortCV(m)}<button data-share>${ico('copy',16)}${t('Copy profile link','Profil bağlantısını kopyala')}</button></div>
  ${subhead(t('Research interests','Araştırma alanları'))}${tags(m.topics)}
- ${subhead(t('Academic profiles','Akademik profiller'))}${resources(m,true)}${portraits[m.id]?'<p class="fine">'+t('Portrait','Fotoğraf')+' · '+outlet(hu+'/personel/'+m.id+'%40harran.edu.tr',uni())+'</p>':''}${profileExtras(m)}</section>
+ ${subhead(t('Academic profiles','Akademik profiller'))}${resources(m,true)}${profileExtras(m)}</section>
  <aside class="panel">${m.id==='mhsuzer'?`<h2>${t('Academic position','Akademik görev')}</h2><p class="position">${t('Assistant Professor, Department of Computer Engineering','Bilgisayar Mühendisliği Bölümü, Dr. Öğretim Üyesi')}<br>${uni()}</p><div>${outlet(hu+'/personel/mhsuzer%40harran.edu.tr',t('University record','Üniversite kaydı'))}</div>`:''}
  ${m.phdSupervisors?`<h2>${t('PhD in progress','Devam eden doktora')}</h2><p class="position">${t('Joint supervisors','Ortak danışmanlar')}</p><div class="mentor-links">${m.phdSupervisors.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${browse('members/phd',t('PhD students','Doktora öğrencileri'))}</div>`:''}
  <h2>${m.phdSupervisors?t('Completed degrees','Tamamlanan eğitim'):t('Education','Eğitim')}</h2><ul class="education">${education}</ul><div class="tools">${outlet(m.source,t('Source','Kaynak'))}${m.id==='fadilesen'?outlet(hu+'/personel/fadilesen%40harran.edu.tr/egitimbilgilerim',t('University record','Üniversite kaydı')):''}</div></aside></div>
@@ -2275,10 +2275,9 @@ const methodIndex=Object.fromEntries(Object.entries({
 }).flatMap(([key,ids])=>ids.split(' ').map(id=>[id,key])));
 const methodBadge=p=>`<span class="methodBadge ${methodIndex[p.id]||''}">${t(...(methodTypes[methodIndex[p.id]]||['Under review','İnceleniyor']))}</span>`;
 const publishedVisuals={soil:'sensor',biomedical:'cmos',resonator:'bending',vlf:'vlf'};
-const portraits={fzadalar:'fzadalar',nbesli:'nbesli'};
-function memberPortrait(m){
- const letters=bareName(m).split(' ').map(n=>n[0]).join('');
- return `<div aria-hidden="true" class="initials qPortrait">${portraits[m.id]?`<img loading="lazy" src="${base}portraits/${portraits[m.id]}.png" width="76" height="76" alt="">`:esc(letters)}</div>`
+function memberInitials(m){
+ const letters=bareName(m).trim().split(/\s+/).map(n=>n[0]).join('');
+ return `<div aria-hidden="true" class="initials monogram">${esc(letters)}</div>`
 }
 // Populate only from dated supervisor confirmations with a public record, term and expiry.
 const admissions=[];
@@ -2290,7 +2289,7 @@ function intake(m,level=''){
 function questionCard(row,expanded=false){
  const [id,ref,name,ask,gap,method,goal]=row,m=member(id),p=study(ref);
  return `<article class="qCard">
- <div class="qWho">${memberPortrait(m)}<div>${personLink(m,display(m))}${m.phdSupervisors?`<small>
+ <div class="qWho">${memberInitials(m)}<div>${personLink(m,display(m))}${m.phdSupervisors?`<small>
 ${t('PhD student · Joint supervisors','Doktora öğrencisi · Ortak danışmanlar')}<br>${lineUp(m.phdSupervisors)}</small>`:''}</div></div>
  <h3>${t(...name)}</h3><p>${t(...ask)}</p>
  <details${expanded?' open':''}><summary>${t('Research gap, approach and contribution','Araştırma boşluğu, yöntem ve katkı')}</summary>

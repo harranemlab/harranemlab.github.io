@@ -103,6 +103,11 @@ for(const page of pages){
  const html=read(file);
  check((html.match(/gtm\.js\?id=GTM-NWLN6VW2/g)||[]).length===1,'Tag count '+file);
  check(/<time datetime="\d{4}-\d\d-\d\d">/.test(html)&&html.includes('id="qualityFoot"'),'Verification date '+file);
+ if(file==='members/index.html'||/^(tr|en)\/questions\/index\.html$/.test(file)){
+  const marks=html.match(/class="initials monogram">[^<]+<\/div>/g)||[];
+  check(marks.length===people.length,'Expected initials for each researcher '+file);
+  check(!/<img\b/i.test(html),'Unexpected image in team or research question cards '+file);
+ }
  if(file==='publications/index.html'){
   check((html.match(/class="methodBadge /g)||[]).length===papers.length&&!html.includes('Under review'),'Review publication methods');
   for(const ext of ['ris','bib'])local('data/catalogue.'+ext);
