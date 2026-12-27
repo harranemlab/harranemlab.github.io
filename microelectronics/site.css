@@ -1391,3 +1391,128 @@ ul.workLines{list-style:none;padding:0;margin:12px 0}
  .papers .qPaper .tools>*{min-height:44px}
 }
 @media print{.crumbs,#links,.menu,.memberMore>summary{display:none}.personalHighlights,.activityPanel,.themeCard{break-inside:avoid}}
+
+/* Programme catalogue, search and portfolio */
+.hubIntro,.opportunityStrip,.packBar,.proHead,.pageOutline,.pageOutline summary,.partnerCard .teamNames+.tools{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.hubIntro{align-items:start;gap:4%;margin-bottom:2rem}
+.hubIntro>div:first-child{max-width:47rem}
+.hubIntro .intro{margin:0 0 .8rem}
+.hubLinks{flex:1 0 26%;display:grid;gap:11px;border-left:2px solid var(--line);padding:4px 0 4px 22px}
+.hubLinks a{width:fit-content}
+.partnerCards,.areaChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.3vw,34px);margin-block:22px 35px}
+.partnerCard,.selectionCard,.auditBox{display:flex;flex-direction:column;min-width:0;background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:clamp(20px,2.35vw,36px);overflow-wrap:anywhere;box-shadow:0 4px 16px #0d365109}
+.partnerCards>:only-child{grid-column:1/-1;max-width:54rem}
+.partnerCard h2,.selectionCard h2,.auditBox h2{font-size:clamp(1.32rem,2vw,1.68rem);line-height:1.28;letter-spacing:-.02em;margin:10px 0 13px}
+.partnerCard .proHead{font-size:.85rem;flex-wrap:wrap;gap:8px;color:var(--blue);font-weight:700;margin-bottom:7px}
+.proHead .period{padding:5px 10px;background:var(--soft);color:var(--text);border-radius:6px;font-size:.8rem}
+.proHead .current,.proHead .deadline{color:#09614f;background:#d9f6ec}
+.proHead .indicative{background:var(--tint);color:var(--copper)}
+.partnerCard p,.selectionCard p,.partnerCard dd,.auditBox p{color:var(--text);line-height:1.66}
+.partnerCard p.proDates{font-size:.93rem;margin:0 0 12px;font-weight:650;color:var(--ink)}
+.partnerCard dl{border-top:1px solid var(--line);margin:1.15rem 0}
+.partnerCard dt,.selectionCard h3{margin-top:15px;font-size:1rem;font-weight:700;color:var(--ink)}
+.partnerCard dd{margin:3px 0}
+.teamNames{margin-top:auto;font-size:.965rem}
+.partnerCard .teamNames+.tools{padding-top:15px;margin:16px 0 0;flex-wrap:wrap;border-top:1px solid var(--line)}
+.switchRow,.packBar,.opportunityStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pillChoice{display:inline-flex;align-items:center;gap:.45rem;padding:8px 15px;min-height:44px;border-radius:24px;border:1px solid var(--line);background:var(--card,#fff);font-size:.925rem;color:var(--text);font-weight:600}
+.pillChoice b{font-size:.8rem}
+.pillChoice:hover,.pillChoice:focus-visible{border-color:var(--blue);color:var(--blue)}
+.pillChoice[aria-current]{background:#075eac;color:white;border-color:transparent}
+.searchFacets{margin-top:16px}
+.resultGroup h3{margin-top:1.25em}
+.searchEverything .resultGroup>div{padding-block:10px}
+#portfolioForm fieldset{padding:0;margin:0;border:none;min-width:0}
+#portfolioForm legend{font:bold 1.35rem/1.4 var(--heading);padding:0}
+.areaChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-block:16px}
+.areaChoices label{position:relative;display:flex;min-width:0;cursor:pointer}
+.areaChoices label>span{background:var(--card,#fff);display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;min-height:124px;width:100%;padding:19px 22px;border:1px solid var(--line);border-radius:12px;font:650 1.03rem/1.45 var(--heading);color:var(--ink)}
+.areaChoices svg{color:var(--blue)}
+.areaChoices input[type=checkbox]{position:absolute;right:17px;top:17px;width:21px;height:21px;accent-color:#0967b6;cursor:pointer;margin:0;padding:0}
+.areaChoices input:checked+span{box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue);background:var(--soft)}
+.areaChoices label:hover span{border-color:var(--blue)}
+.areaChoices input:focus-visible+span{outline:3px solid var(--ring);outline-offset:3px}
+.packBar{background:var(--soft);padding:16px 20px;justify-content:flex-start;gap:12px 20px;border-radius:12px}
+.packBar button{cursor:pointer;font-weight:650}
+.packBar button:disabled{cursor:default;opacity:.58}
+#packStatus{margin-left:auto;color:var(--text);font-size:.95rem}
+.opportunityStrip{background:linear-gradient(115deg,#072644,#0a3e6d);color:white;border-radius:13px;padding:clamp(21px,3vw,38px);margin-block:8px 20px}
+.opportunityStrip h2{font-size:clamp(1.3rem,2.4vw,1.8rem);margin-top:3px;color:white}
+.opportunityStrip span{color:#96e0ff;font-weight:650;font-size:.91rem}
+.opportunityStrip .tools{margin:0;gap:12px}.opportunityStrip .btn{color:#fff}
+.opportunityStrip .btn.primary{background:#fff;color:#0b4880}
+.opportunityStrip .btn.ghost{border:1px solid #c7e4fa;background:transparent}
+.opportunityStrip .btn.ghost:hover{background:#184e7b}
+.auditBox{margin-bottom:36px}
+#auditSummary:empty{display:none}
+.pageOutline{display:flex;position:sticky;top:0;z-index:6;margin:0 0 1.4rem;padding:5px 14px;gap:4px;align-self:start;grid-column:1/-1;min-width:0;border-radius:10px;background:var(--card,#fff);box-shadow:0 2px 10px #071d3110;border:1px solid var(--line)}
+.pageOutline summary,.pageOutline>button{display:flex;align-items:center;gap:9px;font:650 .94rem/1.25 var(--body);min-height:42px;color:var(--blue);cursor:pointer}
+.pageOutline summary{list-style:none}.pageOutline summary::-webkit-details-marker{display:none}
+.pageOutline summary:after{content:"";margin:0 5px;width:7px;height:7px;transform:rotate(45deg) translate(-2px,-2px);border:solid currentColor;border-width:0 1.5px 1.5px 0}
+.pageOutline details[open] summary:after{transform:rotate(-135deg)}
+.pageOutline summary span{color:var(--text);font-weight:500;font-size:.8rem}
+.pageOutline details>div{position:absolute;top:100%;left:0;width:min(31rem,100%);display:grid;gap:2px;max-height:min(55vh,30rem);overflow:auto;background:var(--card,#fff);box-shadow:0 14px 30px #03172c2a;border-radius:8px;border:1px solid var(--line);padding:8px}
+.pageOutline details button{min-height:44px;font:500 .96rem/1.4 var(--body);color:var(--ink);cursor:pointer;padding:9px 12px;overflow-wrap:anywhere}
+.pageOutline details button:is(:hover,:focus-visible){background:var(--soft)}
+main h2{scroll-margin-top:85px}
+.standPrint{display:flex;margin-top:24px;padding-top:12px;border-top:1px solid var(--line)}
+main .spotlight{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:3%}
+main #feature-frame{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:4%}
+main .framephoto .illustration img{height:clamp(211px,18vw,280px)}
+main .framephoto .illustration,.illustration .enlarge{background:#fff;border-radius:9px}
+main .framephoto .illustration{background:transparent}
+main .framephoto .enlarge img{padding:7px}
+main .themeGrid,main .qGrid{gap:clamp(18px,2.2vw,32px)}
+main .themeCard,main .qCard,main .papers .paper{padding:clamp(21px,2.4vw,36px)}
+main .illustration img,#viewer img{background:white;object-fit:contain}
+#viewer[open]{max-width:min(95vw,1350px)}
+#viewer img{width:auto;min-width:min(74vw,900px);max-width:100%;max-height:73vh}
+@media screen and (min-width:1320px){.wrap.inner:has(.partnerCards,.qGrid,.themeGrid,.papers,.visualGrid){width:min(90%,1320px)}}
+@media screen and (max-width:1050px){
+ main .spotlight{grid-template-columns:1fr;gap:22px}
+ main .weekly{padding:20px 0 0;border:0;border-top:1px solid var(--line)}
+ .areaChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:760px){
+ .pocket{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .partnerCards,.hubIntro{display:grid;grid-template-columns:1fr;gap:14px}
+ .hubLinks{border:none;padding:0;display:flex;gap:10px 18px;flex-wrap:wrap}
+ .pageOutline{padding:3px 10px}
+ .pageOutline summary,.pageOutline>button{font-size:.88rem;gap:6px}
+ .switchRow{gap:7px}.pillChoice{font-size:.86rem;padding:7px 12px}
+ main #feature-frame{grid-template-columns:1fr;gap:14px}
+ main .framephoto .illustration img{height:auto;max-height:275px}
+ .packBar{gap:10px 17px;padding:15px}
+ .packBar button{min-height:44px}
+ #packStatus{margin:0}
+ .opportunityStrip .tools,.opportunityStrip .btn{width:100%}
+ .opportunityStrip .btn{justify-content:center}
+}
+@media screen and (max-width:540px){
+ .areaChoices{grid-template-columns:1fr;gap:9px}
+ .areaChoices label>span{flex-direction:row;align-items:center;font-size:.94rem;min-height:60px;gap:10px;padding:12px 48px 12px 12px}
+ .areaChoices label>span svg{flex:none;width:18px}
+ .areaChoices input[type=checkbox]{top:calc(50% - 10px);right:14px}
+ .pageOutline summary span,.pageOutline>button svg{display:none}
+}
+@media print{
+ @page{size:A4;margin:15mm}
+ :root{color-scheme:light!important;--card:#fff!important;--ink:#092545!important;--text:#203348!important;--soft:#fff!important;--line:#bcccdc!important;--blue:#004c83!important;--copper:#893900!important}
+ html,body{background:white!important;color:#102643!important;font-size:10.5pt!important;padding:0!important}
+ header,footer,.pageOutline,.standPrint,.crumbs,.quickbar,.slidebuttons,.hero canvas,.pocket,main button:not(.enlarge),main form,.tools,.switchRow,.opportunityStrip,.homeFoot,.hubIntro,.tabs,dialog,.interestList{display:none!important}
+ .wrap,.wrap.inner,main .wrap.inner{width:100%!important;max-width:none!important;padding:0!important}
+ main:before{content:"Harran University  /  Microelectronics Research Group";display:block;color:#0a4771;font-size:10pt;font-weight:bold;border-bottom:2px solid #e27c32;padding-bottom:8pt;margin-bottom:16pt}
+ html[lang=tr] main:before{content:"Harran Üniversitesi  /  Mikroelektronik Araştırma Grubu"}
+ .banner,.hero,.tint,article,.panel,figure,.qCard,.partnerCard,.card,.selectionCard{background:#fff!important;color:#102643!important;box-shadow:none!important}
+ .banner,.hero{padding:0 0 14pt!important;min-height:0!important}
+ main h1,.hero h1 span{font-size:20pt!important;color:#092545!important}
+ main h2{font-size:15pt!important}main h3{font-size:12pt!important}
+ .partnerCards,.qGrid,.themeGrid,.personalHighlights,.visualGrid,.duo,.recordLayout,.qPaper,.spotlight{display:block!important}
+ .partnerCard,.themeCard,.selectionCard,.qCard,.paper,.person,.natItem,.illustration,main figure{break-inside:avoid;margin-bottom:12pt!important;padding:12pt!important}
+ .enlarge{display:block!important;border:0!important}main img,.illustration img{max-width:100%!important;height:auto!important;max-height:62mm!important}
+ h1,h2,h3,dt{break-after:avoid}
+ .selectionCard+.selectionCard{break-before:page}
+ #selectionPreview:empty:after{content:"Select an area before printing."}
+ html[lang=tr] #selectionPreview:empty:after{content:"Yazdırmadan önce bir alan seçin."}
+ .citationData dd,.fine,.paper,.workLines{overflow-wrap:anywhere}
+}

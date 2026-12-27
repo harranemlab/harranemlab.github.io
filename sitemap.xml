@@ -1,30 +1,204 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://harranemlab.github.io/</loc></url>
-  <url><loc>https://harranemlab.github.io/biography.html</loc></url>
-  <url><loc>https://harranemlab.github.io/research/microwave-resonant-sensing.html</loc></url>
-  <url><loc>https://harranemlab.github.io/research/chipless-rfid-structural-sensing.html</loc></url>
-  <url><loc>https://harranemlab.github.io/research/terahertz-metasurfaces.html</loc></url>
-  <url><loc>https://harranemlab.github.io/research/flexible-conformal-rf.html</loc></url>
-  <url><loc>https://harranemlab.github.io/research/material-characterization.html</loc></url>
-  <url><loc>https://harranemlab.github.io/research/computational-em-inference.html</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/kircay/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/fadilesen/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/fzadalar/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/hasarikarci/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/nbesli/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/ekremaltinozen/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/mhsuzer/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/people/ruknettin/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/research/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/publications/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/members/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/projects/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/facilities/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/lab/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/ideas/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/partners/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/industry/</loc></url>
-  <url><loc>https://harranemlab.github.io/microelectronics/students/</loc></url>
+<url><loc>https://harranemlab.github.io/</loc></url>
+<url><loc>https://harranemlab.github.io/biography.html</loc></url>
+<url><loc>https://harranemlab.github.io/research/microwave-resonant-sensing.html</loc></url>
+<url><loc>https://harranemlab.github.io/research/chipless-rfid-structural-sensing.html</loc></url>
+<url><loc>https://harranemlab.github.io/research/terahertz-metasurfaces.html</loc></url>
+<url><loc>https://harranemlab.github.io/research/flexible-conformal-rf.html</loc></url>
+<url><loc>https://harranemlab.github.io/research/material-characterization.html</loc></url>
+<url><loc>https://harranemlab.github.io/research/computational-em-inference.html</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/apply/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/archive/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/briefs/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/cases/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/agri/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/bio/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/computing/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/em/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/energy/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/ic/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/clusters/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/data/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/ecosystem/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/expertise/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/feeds/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/find/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/finder/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/funding/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/gallery/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/highlights/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/impact/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/international/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/inventory/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/national/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/portfolio/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/projects/bap-19087/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/projects/conformal/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/projects/drone/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/projects/wheat/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/audio/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/biomedical/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/busbar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/ccii/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/cheby/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/drawings/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/elin-thesis/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/flexible/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/forest/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/genetic/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/geometry/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/graphene/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/inverters/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/khn/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/mos2/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/multi/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/nitrogen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/pv-thesis/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/pvgan/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/resonator/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/shelving/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/sinh/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/soil/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/solar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/universal/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/vlf-thesis/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/publications/vlf/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/questions/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/report/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/roadmap/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/seminars/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/software/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/stories/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/ekremaltinozen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/fadilesen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/fzadalar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/hasarikarci/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/kircay/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/mhsuzer/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/nbesli/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/msc/ruknettin/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/ekremaltinozen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/fadilesen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/fzadalar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/hasarikarci/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/kircay/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/mhsuzer/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/nbesli/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/students/phd/ruknettin/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/technical/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/timeline/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/updates/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/visits/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/en/world/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/facilities/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/ideas/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/industry/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/lab/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/members/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/partners/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/ekremaltinozen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/fadilesen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/fzadalar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/hasarikarci/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/kircay/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/mhsuzer/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/nbesli/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/people/ruknettin/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/projects/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/publications/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/research/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/students/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/apply/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/archive/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/briefs/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/cases/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/agri/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/bio/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/computing/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/em/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/energy/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/ic/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/clusters/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/data/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/ecosystem/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/expertise/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/feeds/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/find/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/finder/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/funding/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/gallery/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/highlights/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/impact/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/international/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/inventory/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/national/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/portfolio/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/projects/bap-19087/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/projects/conformal/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/projects/drone/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/projects/wheat/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/audio/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/biomedical/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/busbar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/ccii/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/cheby/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/drawings/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/elin-thesis/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/flexible/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/forest/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/genetic/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/geometry/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/graphene/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/inverters/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/khn/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/mos2/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/multi/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/nitrogen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/pv-thesis/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/pvgan/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/resonator/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/shelving/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/sinh/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/soil/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/solar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/universal/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/vlf-thesis/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/publications/vlf/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/questions/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/report/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/roadmap/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/seminars/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/software/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/stories/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/ekremaltinozen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/fadilesen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/fzadalar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/hasarikarci/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/kircay/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/mhsuzer/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/nbesli/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/msc/ruknettin/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/ekremaltinozen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/fadilesen/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/fzadalar/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/hasarikarci/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/kircay/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/mhsuzer/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/nbesli/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/students/phd/ruknettin/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/technical/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/timeline/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/updates/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/visits/</loc></url>
+<url><loc>https://harranemlab.github.io/microelectronics/tr/world/</loc></url>
 </urlset>

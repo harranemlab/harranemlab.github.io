@@ -9,10 +9,10 @@ const read = file => readFileSync(new URL(file,here),'utf8');
 const catalog = read('catalog.js');
 const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
 const people=array('people'), papers=array('papers'), news=array('news');
-const app=read('app.js');
+const app=read('app.js')+'\n'+['study','evidence','experiments','outreach','scholarship','team','search'].map(x=>read('modules/'+x+'.js')).join('\n');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs'.split(' '));
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio'.split(' '));
 const inspectedData=JSON.parse(read('data/manifest.json'));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
@@ -65,12 +65,19 @@ for(const r of JSON.parse(read('data/reviewed.json'))){
  knownDOIs.add(key)
 }
 const sitemap=read('sitemap.xml');
+const parentMap=read('../sitemap.xml');
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=>u.startsWith(origin));
 for(const path of ['',...people.map(m=>'people/'+m.id+'/'),...'members research projects facilities publications lab ideas partners industry students'.split(' ').map(k=>k+'/')]){
  check(pages.includes(origin+path),'Not in sitemap '+path);
 }
+for(const url of pages)check(parentMap.includes('<loc>'+url+'</loc>'),'Absent from root sitemap '+url);
 for(const language of ['tr','en']){
- for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/','clusters/','publications/','briefs/','feeds/','technical/','software/']){
+ const pack=JSON.parse(read('data/portfolio-'+language+'.json'));
+ check(pack.lang===language&&Object.keys(pack.pages).length===6,'Portfolio language or areas '+language);
+ for(const page of Object.values(pack.pages))check(page.deps.includes(page.ref)&&page.deps.every(n=>pack.parts[n]),'Portfolio resources '+language);
+ local('files/Portfolio-'+language+'.pdf');
+
+ for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/','clusters/','publications/','briefs/','feeds/','technical/','software/','portfolio/','international/']){
   const url=origin+language+'/'+name;
   check(pages.includes(url),'Missing localised URL '+url);
  }
@@ -163,7 +170,7 @@ for(const f of inspectedData.files){
 check((read('data/catalogue.bib').match(/^@/gm)||[]).length===papers.length,'BibTeX count');
 check((read('data/catalogue.ris').match(/^ER  -/gm)||[]).length===papers.length,'RIS count');
 const summary=['## Microelectronics research group',pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
-const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de'.split(' '));
+const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de marie-sklodowska-curie-actions.ec.europa.eu erasmus-plus.ec.europa.eu research-and-innovation.ec.europa.eu'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
 async function crossref(path){
  try{
@@ -201,9 +208,16 @@ async function status(url,method){
  }catch{return 0}
 }
 async function verifyLinks(){
- const groups=new Map();
+ const groups=new Map(),byHost=new Map(),redirectList=[];
+ const record=(key,field)=>{
+  if(!byHost.has(key))byHost.set(key,{ok:0,redirect:0,blocked:0,network:0,broken:0,retried:0,deferred:0});
+  byHost.get(key)[field]++
+ };
  for(const href of external){
   const u=new URL(href);
+  // Crossref works are checked via the structured DOI requests in verifyPapers.
+  if(u.host==='api.crossref.org'&&u.pathname.startsWith('/works/')&&dois.has(decodeURIComponent(u.pathname.slice(7)).toLowerCase()))continue;
+  if(u.host==='www.googletagmanager.com'&&u.pathname==='/gtm.js')continue;
   if(u.protocol!=='https:'||!allowed.has(u.host)||u.username||u.password){review.push('Check manually '+href);continue}
   if(!groups.has(u.host))groups.set(u.host,[]);
   groups.get(u.host).push(href)
@@ -214,18 +228,29 @@ async function verifyLinks(){
   while(list.length){
    const group=list.shift();
    for(const href of group){
+    const host=new URL(href).host;
     let code=await status(href,'HEAD');
     if([404,405,410,501].includes(code))code=await status(href,'GET');
-    if(code>=200&&code<300)ok++;
-    else if(code>=300&&code<400)redirects++;
-    else if(code===404||code===410)problems.push('Broken link '+code+' / '+href);
-    else review.push((code||'Network error')+' / '+href);
-    if(code===429){review.push('Host rate limit. Deferred remaining links on '+new URL(href).host);break}
+    else if(!code||[408,500,502,503,504].includes(code)){
+     record(host,'retried');await pause(1300);code=await status(href,'GET');
+    }
+    if(code>=200&&code<300){ok++;record(host,'ok')}
+    else if(code>=300&&code<400){redirects++;record(host,'redirect');redirectList.push(href)}
+    else if(code===404||code===410){record(host,'broken');problems.push('Broken link '+code+' / '+href)}
+    else{record(host,code>=400&&code<500?'blocked':'network');review.push((code||'Network error')+' / '+href)}
+    if(code===429){
+     for(const deferred of group.slice(group.indexOf(href)+1)){record(host,'deferred');review.push('Deferred after rate limit / '+deferred)}
+     break
+    }
     if(group.length>1)await pause(900)
    }
   }
  }
  await Promise.all(Array.from({length:4},worker));
+ summary.push('### Link health by host','A retry is attempted once for a timeout or temporary server error. Access refusals and rate limits are reported separately.',
+ 'Host | OK | Redirect | Other 4xx | Server or network | 404/410 | Retried | Deferred','---|---:|---:|---:|---:|---:|---:|---:',
+ ...Array.from(byHost,([host,n])=>[safe(host),n.ok,n.redirect,n.blocked,n.network,n.broken,n.retried,n.deferred].join(' | ')).sort(),'',
+ ...redirectList.map(x=>'- Redirect · '+safe(x)),'');
  summary.push('External links · '+ok+' successful responses and '+redirects+' redirects. Final destinations of redirects require manual review.');
 }
 if(!offline){
