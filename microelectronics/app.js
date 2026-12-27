@@ -76,7 +76,8 @@ let lang='en',page,part,query,graphic;
 const pref='hu.microelectronics.language';
 const forcedLang=new URLSearchParams(location.search||'').get('lang');
 lang=['tr','en'].includes(forcedLang)?forcedLang:document.body.dataset.language||(getStored(pref)==='tr'?'tr':'en');
-const pageRoot=()=>document.body.dataset.app==='entry'?'':base+(document.body.dataset.language?lang+'/':'');
+let keepLanguage=!!document.body.dataset.language||['tr','en'].includes(forcedLang);
+const pageRoot=()=>!base||document.body.dataset.app==='entry'?'':base+(keepLanguage?lang+'/':'');
 const languageUrl=route=>new URL(base+lang+'/#'+route,location.href).href;
 const menus={home:['Home','Ana Sayfa'],research:['Research','Araştırma'],members:['People','Ekip'],publications:['Publications','Yayınlar'],projects:['Projects','Projeler'],facilities:['Facilities','Altyapı'],news:['News','Haberler'],join:['Join Us','Bize Katılın'],contact:['Contact','İletişim']};
 Object.assign(icons,{
@@ -86,7 +87,7 @@ Object.assign(icons,{
  export:'M5 13v6h14v-6M12 3v12m-5-5 5 5 5-5',network:'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M23 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M10 8l-5 7m9-7 5 7M7 18h10'
 });
 const nav=(route,label,cl='',active=false)=>`<a href="${pageRoot()}#${esc(route)}" class="${cl}"${active?' aria-current="page"':''}>${label||t(...menus[route])}</a>`;
-const personLink=(m,label,cl='study')=>`<a class="${cl}" href="${base}people/${m.id}/${document.body.dataset.language?'?lang='+lang:''}">${label||display(m)}</a>`;
+const personLink=(m,label,cl='study')=>`<a class="${cl}" href="${base}people/${m.id}/${keepLanguage?'?lang='+lang:''}">${label||display(m)}</a>`;
 const lineUp=list=>list.map(id=>personLink(member(id))).join(' · ');
 const researchLink=(f,label,cl='textlink')=>nav('research/'+f.id,label||t(...f.name),cl);
 const listLink=(params,label,cl='textlink')=>nav('publications?'+new URLSearchParams(params),label,cl);
@@ -2698,7 +2699,7 @@ document.addEventListener('click',e=>{
  if(d.lang&&lang!==d.lang){
    const opened=$$('details[open]').map(el=>el.id).filter(Boolean);
    const saved=page==='apply'?new FormData($('#applyForm')):null;
-   lang=d.lang;setStored(pref,lang);const here=new URL(location.href);if(document.body.dataset.language){here.pathname=here.pathname.replace(/\/(tr|en)\//,'/'+lang+'/');document.body.dataset.language=lang;here.searchParams.delete('lang')}else here.searchParams.set('lang',lang);history.replaceState(null,'',here.href);
+   lang=d.lang;keepLanguage=true;setStored(pref,lang);const here=new URL(location.href);if(document.body.dataset.language){here.pathname=here.pathname.replace(/\/(tr|en)\//,'/'+lang+'/');document.body.dataset.language=lang;here.searchParams.delete('lang')}else here.searchParams.set('lang',lang);history.replaceState(null,'',here.href);
    render();if(saved)for(const [key,value] of saved)$('#applyForm').elements[key].value=value;for(const id of opened)if($('#'+id))$('#'+id).open=true;
  }
  if(d.ris)exportPapers([study(d.ris)],'ris');
