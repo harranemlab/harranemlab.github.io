@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+const models=require('./models.js');
+const advanced=require('./advanced.js');
+const frequency=1e6/(2*Math.PI*10*10);
+const input=advanced.amplifier({r:10,c:10,gain:0,freq:frequency});
+const db=-10*Math.log10(2);
+assert.ok(Math.abs(input.at-db)<1e-9);
+assert.ok(Math.abs(models.butterworth(frequency,frequency)-db)<1e-9);
+const store=models.storeEnergy({cap:25,load:2,harvest:0,night:12});
+assert.equal(store.capacity,25*(5**2-.5**2)/2);
+assert.ok(Math.abs(store.hours-store.capacity/(2e-3*3600))<1e-9);
+console.log({cutoff_Hz:frequency,cutoff_dB:input.at,usable_energy_J:store.capacity,ideal_discharge_h:store.hours});

@@ -12,7 +12,7 @@ const people=array('people'), papers=array('papers'), news=array('news');
 const app=read('app.js');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive'.split(' '));
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs'.split(' '));
 const inspectedData=JSON.parse(read('data/manifest.json'));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
@@ -64,15 +64,34 @@ for(const r of JSON.parse(read('data/reviewed.json'))){
   ['authors','title','year','journal'].every(k=>typeof r[k]==='string'&&r[k].trim()&&r[k].length<2000)&&/^\d{4}$/.test(r.year),'Invalid or repeated reviewed record');
  knownDOIs.add(key)
 }
-const sitemap=read('../sitemap.xml');
+const sitemap=read('sitemap.xml');
 const pages=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]).filter(u=>u.startsWith(origin));
 for(const path of ['',...people.map(m=>'people/'+m.id+'/'),...'members research projects facilities publications lab ideas partners industry students'.split(' ').map(k=>k+'/')]){
  check(pages.includes(origin+path),'Not in sitemap '+path);
 }
 for(const language of ['tr','en']){
- for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/']){
+ for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/','clusters/','publications/','briefs/','feeds/','technical/','software/']){
   const url=origin+language+'/'+name;
-  if(!pages.includes(url))pages.push(url);
+  check(pages.includes(url),'Missing localised URL '+url);
+ }
+ for (const p of papers) {
+  const path=language+'/publications/'+p.id+'/';
+  check(pages.includes(origin+path),'Missing publication record '+path);
+  local(path+'index.html');
+  if(!existsSync(new URL(path+'index.html',here)))continue;
+  const html=read(path+'index.html');
+  const meta=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)?.[1]||'{}');
+  check(meta.url===origin+path&&meta.name===p.title&&meta['@type']===(p.degree?'Thesis':'ScholarlyArticle'),'Invalid structured data '+path);
+  check(html.includes('name="citation_title"')&&html.includes('name="citation_author"')&&
+   (p.degree?html.includes('name="citation_dissertation_institution"'):html.includes('name="citation_doi" content="'+p.doi+'"')),'Academic metadata '+path);
+ }
+ for (const type of ['publications','projects']){
+  const file='feeds/'+type+'-'+language+'.xml';
+  local(file);
+  const rss=read(file);
+  const links=[...rss.matchAll(/<item>.*?<link>([^<]+)<\/link>/g)].map(r=>r[1]);
+  check(links.length>0&&links.length===new Set(links).size&&links.every(x=>pages.includes(x)),'Check RSS item URLs '+file);
+  if(type==='publications')check(links.length===papers.length,'RSS coverage '+file);
  }
  for(const degree of ['msc','phd']){
   const path=language+'/students/'+degree+'/';
@@ -107,6 +126,11 @@ for(const page of pages){
   const marks=html.match(/class="initials monogram">[^<]+<\/div>/g)||[];
   check(marks.length===people.length,'Expected initials for each researcher '+file);
   check(!/<img\b/i.test(html),'Unexpected image in team or research question cards '+file);
+ }
+ if(file.startsWith('people/')){
+  check(html.includes('class="personalHighlights"')&&html.includes('class="activityLink"'),'Missing profile research or chart '+file);
+  const imgs=[...html.matchAll(/<img\b[^>]*src="([^"]+)"/g)];
+  check(imgs.every(row=>/^\.\.\/\.\.\/(?:qr|figures)\//.test(row[1])),'Unexpected profile graphic '+file);
  }
  if(file==='publications/index.html'){
   check((html.match(/class="methodBadge /g)||[]).length===papers.length&&!html.includes('Under review'),'Review publication methods');
