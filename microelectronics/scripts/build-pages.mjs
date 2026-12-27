@@ -1,0 +1,86 @@
+// Run from the repository with Node 22+. Uses the checked-in views for both languages.
+// Pass --date=YYYY-MM-DD to reproduce a particular rotation and calendar snapshot.
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {renderer,read} from '../tests/render.mjs';
+const root=new URL('../',import.meta.url),origin='https://harranemlab.github.io/microelectronics/';
+const date=process.argv.find(v=>v.startsWith('--date='))?.slice(7);
+if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Use an ISO date');
+const version='20261227g';
+const descriptions={
+ explorer:['Follow the links between six fields, researchers, publications, projects and thesis topics.','Altı araştırma alanı ile araştırmacılar, yayınlar, projeler ve tez konuları arasındaki bağlantıları inceleyin.'],
+ challenges:['Explore joint research proposals, methods, resources and expected outcomes across disciplines.','Disiplinler arası araştırma önerilerini, yöntemleri, gerekli kaynakları ve beklenen çıktıları inceleyin.'],
+ methods:['Compare research methods through published examples and independent validation ideas.','Araştırma yöntemlerini yayımlanmış örnekler ve bağımsız sınama önerileriyle karşılaştırın.'],
+ glossary:['Browse Turkish and English engineering terms, abbreviations and examples from the research catalogue.','Mühendislik terimlerini, Türkçe ve İngilizce karşılıklarını ve yayınlardaki örnekleri inceleyin.'],
+ science:['Reproduce a published chart, examine measurement data and download teaching models.','Yayımlanmış bir grafiği yeniden üretin, ölçüm verilerini inceleyin ve eğitim modellerini indirin.'],
+ review:['Explore publications and theses by year and download a group report for offline use.','Yayınları ve tezleri yıllara göre inceleyin ve grubun faaliyet raporunu çevrimdışı kullanım için indirin.'],
+ compare:['Compare the methods, skills, resources and expected duration of up to three thesis topics.','Üç tez konusuna kadar yöntem, beceri, kaynak ve tahmini araştırma sürelerini karşılaştırın.'],
+ faq:['Guidance for international students on research topics, language, supervision and formal applications.','Uluslararası öğrenciler için araştırma konuları, eğitim dili, danışmanlık ve resmî başvurular hakkında bilgi.'],
+ activities:['Consult records of conference papers, university seminars, graduate research and awards.','Konferans bildirileri, üniversite seminerleri, mezun çalışmaları ve ödül kayıtlarını inceleyin.'],
+ members:['Meet the research team and explore selected work and research topics.','Araştırma ekibini tanıyın, seçili çalışmaları ve araştırma konularını inceleyin.'],
+ students:['Find research topics by degree, method, equipment and time commitment.','Program, yöntem, donanım ve süreye göre araştırma konusu bulun.'],
+ projects:['Explore funded research, technology transfer and laboratory projects with their sources.','Destekli araştırmalar, teknoloji transferi ve laboratuvar projelerini kaynaklarıyla inceleyin.']
+};
+const write=(path,text)=>{
+ const file=new URL(path,root);
+ mkdirSync(new URL('.',file),{recursive:true});
+ writeFileSync(file,text)
+};
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+function makeLanding(lang,key,view){
+ const shell=read(lang+'/finder/index.html');
+ const [title,descr]=[view.label+' | '+view.title,descriptions[key][lang==='tr'?1:0]];
+ const url=origin+lang+'/'+key+'/';
+ const structured={'@context':'https://schema.org','@type':'CollectionPage',url,name:title,description:descr,inLanguage:lang,isPartOf:{'@type':'WebSite',url:origin,name:'Microelectronics Research Group'}};
+ return shell.replaceAll('/finder/','/'+key+'/').replace('data-entry="finder"','data-entry="'+key+'"')
+ .replace(/<title>.*?<\/title>/,'<title>'+escape(title)+'</title>')
+ .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*"/g,'$1'+escape(descr)+'"')
+ .replace(/(<meta property="og:title" content=")[^"]*"/,'$1'+escape(title)+'"')
+ .replace(/(<script type="application\/ld\+json">).*?(<\/script>)/,'$1'+JSON.stringify(structured)+'$2')
+ .replace('modules/team.js','modules/'+view.module+'.js')
+}
+function expand(html,dataset,language,view,engine){
+ const target=dataset.entry?.split('/')[0]||'home';
+ const prefix=dataset.root??(dataset.member?'../../':dataset.entry?'../':'');
+ if(view){
+  let content=view.body;
+  if(target==='publications'&&dataset.entry==='publications'){
+   content=content.replace('id="results"></section>',()=> 'id="results">'+engine.get("papers.map(p=>paper(p)).join('')")+'</section>')
+  }
+  html=html.replace(/(<main id="main" tabindex="-1">)[\s\S]*?<\/main>/,(_,a)=>a+content+'</main>')
+ }
+ const key=engine.get('moduleStyles[pageModules['+JSON.stringify(target)+']]');
+ const styles=['site','group',...(key?[key]:[])].map(style=>'<link rel="stylesheet" '+(style===key?'data-section="'+key+'" ':'')+'href="'+prefix+style+'.css?v='+version+'">').join('\n');
+ return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:connections|group|science|study)\.css[^"]*">\n/g,'')
+  .replace(/<link rel="stylesheet" href="[^"]*site\.css[^"]*">/,styles)
+  .replace(/((?:app|catalog|research|modules\/[a-z]+)\.js\?v=)\w+/g,'$1'+version)
+  .replace('id="skip">Skip to content','id="skip">'+(language==='tr'?'İçeriğe geç':'Skip to content'))
+  .replace(/<span id="signature">[\s\S]*?<\/span>/,'<span id="signature">'+(language==='tr'?'<strong>Mikroelektronik</strong><small>Araştırma Grubu</small>':'<strong>Microelectronics</strong><small>Research Group</small>')+'</span>')
+}
+for(const lang of ['en','tr']){
+ const engine=renderer({root:'../../',language:lang,entry:'finder'},date);
+ for(const key of Object.keys(descriptions)){
+  const v=engine.render(key,lang);
+  write(lang+'/'+key+'/index.html',makeLanding(lang,key,v))
+ }
+}
+const newEntries=Object.keys(descriptions).flatMap(k=>['tr','en'].map(l=>origin+l+'/'+k+'/'));
+for(const map of ['sitemap.xml','../sitemap.xml']){
+ const text=read(map),added=newEntries.filter(u=>!text.includes('<loc>'+u+'</loc>'));
+ if(added.length)write(map,text.replace('</urlset>',added.sort().map(u=>'<url><loc>'+u+'</loc></url>').join('\n')+'\n</urlset>'))
+}
+const paths=[...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(x=>x[1]).filter(u=>u.startsWith(origin)).map(u=>u.slice(origin.length)+'index.html');
+const engines=new Map();
+for(const path of paths){
+ const html=read(path);
+ const dataset=Object.fromEntries([...html.match(/<body[^>]*>/)[0].matchAll(/data-([a-z]+)="([^"]*)"/g)].map(m=>[m[1],m[2]]));
+ const lang=dataset.language||'en';
+ const key=JSON.stringify(dataset);
+ if(!engines.has(key))engines.set(key,renderer(dataset,date));
+ const engine=engines.get(key);
+ const slug=dataset.member?'members':dataset.entry||'home';
+ const rebuild=(dataset.member||/^(home|members|students|finder|projects|publications|international|visits|find|report|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
+ const view=rebuild?engine.render(slug,lang):null;
+ const next=expand(html,dataset,lang,view,engine).replace(/[ \t]+$/gm,'');
+ if(next!==html)write(path,next)
+}
+console.log('Generated landing pages and refreshed assets across '+paths.length+' pages.');

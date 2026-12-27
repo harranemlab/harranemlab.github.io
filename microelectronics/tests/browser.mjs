@@ -1,0 +1,145 @@
+// Requires Node 22+, Playwright and its Chromium runtime. From the repository root:
+// node microelectronics/tests/browser.mjs
+// All navigation is fulfilled from the local static files. There is no server, analytics or external I/O.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {resolve,sep} from 'node:path';
+import {readFile} from 'node:fs/promises';
+
+const {chromium}=createRequire(import.meta.url)('playwright');
+const root=fileURLToPath(new URL('../',import.meta.url));
+const origin='https://local.invalid';
+const prefix='/microelectronics/';
+const browser=await chromium.launch();
+try {
+ for(const lang of ['tr','en']){
+  for(const width of [390,1440])await run(lang,width)
+ }
+} finally {
+ await browser.close()
+}
+
+async function run(lang,width){
+ const context=await browser.newContext({
+  viewport:{width,height:width===390?844:950},locale:lang,serviceWorkers:'block',
+  reducedMotion:'reduce',colorScheme:'light'
+ });
+ const errors=[];
+ await context.route('**/*',async route=>{
+  const url=new URL(route.request().url());
+  if(url.origin!==origin)return route.abort();
+  const name=decodeURIComponent(url.pathname.slice(prefix.length));
+  const path=resolve(root,name,url.pathname.endsWith('/')?'index.html':'');
+  if(!url.pathname.startsWith(prefix)||!path.startsWith(root.endsWith(sep)?root:root+sep)){
+   return route.abort()
+  }
+  try{await route.fulfill({path})}
+  catch(error){errors.push(error.message);await route.abort()}
+ });
+ const page=await context.newPage();
+ page.setDefaultTimeout(8000);
+ page.on('pageerror',e=>errors.push(e.message));
+ const el=selector=>page.locator(selector);
+ const wait=selector=>el(selector).first().waitFor({state:'visible'});
+ const click=selector=>el(selector).click();
+ async function layout(){
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  assert.ok(overflow<=1,`Overflow ${overflow}px at ${width}px on ${page.url()}`);
+  assert.deepEqual(errors,[],page.url())
+ }
+ async function visit(path,marker){
+  await page.goto(origin+prefix+lang+'/'+path);
+  await wait('#main:not([aria-busy]) '+marker);
+  assert.equal(await el('html').getAttribute('lang'),lang);
+  await layout()
+ }
+ try {
+  await visit('','.fieldTile');
+  assert.equal(await el('.fieldTile').count(),6);
+  const studies=new Set();
+  for(let i=0;i<8;i++){
+   studies.add(await el('#feature-frame .studyPrompt a').getAttribute('href'));
+   await click('[data-slide="1"]')
+  }
+  assert.equal(studies.size,8);
+  assert.equal(await el('#feature-frame .studyPrompt a').getAttribute('href'),[...studies][0]);
+  await click('#theme-switch');
+  assert.equal(await el('html').getAttribute('data-theme'),'dark');
+  await click('#theme-switch');
+
+  if(await el('#menubtn').isVisible())await click('#menubtn');
+  const menu=el('#links .subMenu').filter({has:el('a[href*="/explorer/"]')});
+  await menu.locator('summary').press('Enter');
+  await menu.locator('a[href*="/explorer/"]').click();
+  await wait('.rgDiagram');
+  assert.equal(await el('.rgNode').count(),14);
+  await click('[data-network="analog"]');
+  await click('[data-network="tab-topics"]');
+  await wait('.rgList article');
+  await layout();
+  await click('[data-network="reset"]');
+  assert.equal(await el('.rgList article').count(),27);
+
+  await visit('#members','.teamRoster');
+  assert.equal(await el('.teamRoster .person').count(),8);
+  const widths=await el('.teamRoster .person').evaluateAll(cards=>cards.map(c=>c.getBoundingClientRect().width));
+  assert.ok(Math.max(...widths)-Math.min(...widths)<1);
+  await visit('finder/','.natCards');
+  await el('.natCards a[href*="apply/joint"]').first().click();
+  await wait('#applyForm');
+  assert.equal(await el('#applyForm [name=kind]').inputValue(),'joint');
+
+  await visit('students/','[data-thesis-pick]');
+  const picks=el('[data-thesis-pick]');
+  assert.equal(await picks.count(),16);
+  for(const i of [0,8,1])await picks.nth(i).check();
+  assert.equal(await picks.nth(2).isDisabled(),true);
+  await click('.thesisTray a');
+  await wait('.thesisMatrix');
+  assert.equal(await el('.compareMark').count(),3);
+  await layout();
+  await page.reload();
+  await wait('.thesisMatrix');
+  const other=lang==='en'?'tr':'en';
+  await click('[data-lang="'+other+'"]');
+  assert.equal(await el('html').getAttribute('lang'),other);
+  assert.equal(await el('.compareMark').count(),3);
+  await click('[data-lang="'+lang+'"]');
+  await click('#resetTopics');
+  assert.equal(await el('#shareTopics').isDisabled(),true);
+  await visit('faq/','.studentFAQ');
+  await click('#applicant-2 summary');
+  await wait('#applicant-2 p');
+
+  await visit('challenges/','.rgTaskGrid');
+  assert.equal(await el('.rgTaskGrid article').count(),6);
+  await el('.rgTaskGrid summary').first().click();
+  await wait('.rgTaskGrid details[open] dl');
+  await visit('activities/','.natCards');
+  await visit('methods/','.scMethod');
+  await visit('glossary/','.scTerm');
+  await el('#scSearch input').fill('MPPT');
+  await click('#scSearch button');
+  await wait('.scResults a');
+  assert.match(await el('.scTermPair').first().innerText(),/MPPT/i);
+  await visit('science/','#scPlot');
+  await click('[data-point="7"]');
+  assert.equal(await el('[data-point="7"]').getAttribute('aria-pressed'),'true');
+  await visit('review/','#scReportDownload');
+  const download=page.waitForEvent('download');
+  await click('#scReportDownload');
+  const file=await download;
+  assert.ok(file.suggestedFilename().endsWith('-'+lang+'.html'));
+  assert.doesNotMatch(await readFile(await file.path(),'utf8'),/<script\b/i);
+
+  await visit('publications/','#q');
+  await el('#q').fill('https://doi.org/10.46578/humder.1741743');
+  await wait('#results .paper');
+  assert.equal(await el('#results .paper').count(),1);
+  await layout();
+  console.log('PASS',lang,width)
+ } finally {
+  await context.close()
+ }
+}

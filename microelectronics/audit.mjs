@@ -2,6 +2,7 @@
 // Review only. No repository writes or automated publication of new records.
 import {readFileSync, existsSync, appendFileSync} from 'node:fs';
 import {setTimeout as pause} from 'node:timers/promises';
+import {auditPortal} from './tests/portal.mjs';
 const here = new URL('.',import.meta.url);
 const origin = 'https://harranemlab.github.io/microelectronics/';
 const offline = process.argv.includes('--offline');
@@ -9,10 +10,10 @@ const read = file => readFileSync(new URL(file,here),'utf8');
 const catalog = read('catalog.js');
 const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
 const people=array('people'), papers=array('papers'), news=array('news');
-const app=read('app.js')+'\n'+['study','evidence','experiments','outreach','scholarship','team','search'].map(x=>read('modules/'+x+'.js')).join('\n');
+const app=read('app.js')+'\n'+['study','evidence','experiments','outreach','scholarship','team','search','connections','science'].map(x=>read('modules/'+x+'.js')).join('\n');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio'.split(' '));
+const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio explorer compare methods glossary faq activities science challenges review'.split(' '));
 const inspectedData=JSON.parse(read('data/manifest.json'));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
@@ -48,7 +49,14 @@ for(const p of papers){
  }else check(p.degree&&p.url&&people.some(m=>m.id===p.supervisor),'Thesis record '+p.id);
 }
 for(const a of [people,papers])check(a.length===new Set(a.map(x=>x.id)).size,'Duplicate catalogue ID');
+const orcids=new Set();
 for(const m of people){
+ if(m.orcid){
+  const id=m.orcid.replaceAll('-','');
+  const sum=[...id.slice(0,15)].reduce((n,v)=>(n+Number(v))*2,0);
+  check(/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(m.orcid)&&'0123456789X'[(12-sum%11)%11]===id.at(-1)&&!orcids.has(id),'Invalid or repeated ORCID '+m.id);
+  orcids.add(id);
+ }
  for(const ref of [m.work,m.source,m.profile].filter(Boolean))inspect(ref);
  local('files/'+m.id+'.pdf');
  check(m.en&&m.tr,'Missing bilingual bio '+m.id);
@@ -77,7 +85,7 @@ for(const language of ['tr','en']){
  for(const page of Object.values(pack.pages))check(page.deps.includes(page.ref)&&page.deps.every(n=>pack.parts[n]),'Portfolio resources '+language);
  local('files/Portfolio-'+language+'.pdf');
 
- for(const name of ['','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/','clusters/','publications/','briefs/','feeds/','technical/','software/','portfolio/','international/']){
+ for(const name of ['','explorer/','methods/','glossary/','compare/','faq/','activities/','science/','challenges/','review/','members/','students/','projects/','students/msc/','students/phd/','national/','highlights/','gallery/','report/','data/','roadmap/','finder/','seminars/','apply/','find/','funding/','ecosystem/','cases/','inventory/','stories/','world/','impact/','timeline/','updates/','questions/','expertise/','visits/','archive/','clusters/','publications/','briefs/','feeds/','technical/','software/','portfolio/','international/']){
   const url=origin+language+'/'+name;
   check(pages.includes(url),'Missing localised URL '+url);
  }
@@ -152,6 +160,10 @@ for(const page of pages){
  check(!html.includes('undefined')&&!html.includes('[object Object]'),'Template residue '+page);
  const data=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
  check(data.url===page,'Structured data '+page);
+ for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261227g'),'Stale style '+file);
+ check(html.includes('app.js?v=20261227g')&&html.includes('research.js?v=20261227g')&&html.includes('catalog.js?v=20261227g'),'Stale runtime '+file);
+ const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+ check(ids.length===new Set(ids).size,'Repeated HTML id '+file);
  for(const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g))inspect(m[1],page);
  if(page===origin+'publications/'){
   check(data.mainEntity.itemListElement.length===papers.length,'Rebuild publication landing page');
@@ -169,7 +181,7 @@ for(const f of inspectedData.files){
 }
 check((read('data/catalogue.bib').match(/^@/gm)||[]).length===papers.length,'BibTeX count');
 check((read('data/catalogue.ris').match(/^ER  -/gm)||[]).length===papers.length,'RIS count');
-const summary=['## Microelectronics research group',pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
+const summary=['## Microelectronics research group',auditPortal(),pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
 const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de marie-sklodowska-curie-actions.ec.europa.eu erasmus-plus.ec.europa.eu research-and-innovation.ec.europa.eu'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
 async function crossref(path){

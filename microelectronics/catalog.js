@@ -577,6 +577,7 @@ const papers = [
 
 const news = [
   {
+    "id": "graduate-2027-spring",
     "date": "2026-12-09",
     "en": "Spring 2027 graduate applications",
     "tr": "2026–2027 bahar yarıyılı lisansüstü başvuruları",
@@ -587,6 +588,7 @@ const news = [
     "until": "2026-12-30"
   },
   {
+    "id": "qualifying-2026-fall",
     "date": "2026-11-10",
     "en": "Doctoral qualifying exam schedule",
     "tr": "Doktora yeterlik sınavı takvimi",
@@ -597,6 +599,7 @@ const news = [
     "until": "2026-11-27"
   },
   {
+    "id": "tubitak-2209-2026",
     "date": "2026-11-01",
     "en": "TÜBİTAK 2209 project seminar",
     "tr": "TÜBİTAK 2209 proje semineri",
@@ -607,6 +610,7 @@ const news = [
     "until": "2026-11-02"
   },
   {
+    "id": "vlf-filters-2026",
     "date": "2026-10-09",
     "en": "New paper on very low frequency filters",
     "tr": "Çok düşük frekanslı süzgeçler üzerine yeni yayın",
@@ -616,6 +620,7 @@ const news = [
     "category": "publication"
   },
   {
+    "id": "drone-2023",
     "date": "2023-01-11",
     "en": "Precision agriculture at Harran Teknokent",
     "tr": "Harran Teknokent’ten tarımsal ilaçlama dronu",

@@ -13,6 +13,7 @@ function findPage(){
  const topics=term?topicRecords.filter(r=>termMatch(r.corpus,term)):[];
  const results=[
   ...(term?allSearchResources(matching):[]),
+  ['challenges',term?groupChallenges.filter(c=>matching([...c.title,...c.question,...c.test,...c.areas.flatMap(id=>field(id).name)].join(' '))).map(c=>browse('challenges/'+c.id,t(...c.title))):[]],
   ['clusters',term?themes.filter(row=>matching([...row[2],...row[5],...row[6],...row[3].map(id=>member(id).name)].join(' '))).map(r=>themeLink(r)):[]],
   ['questions',term?researchQuestions.filter(r=>matching([member(r[0]).name,...r.slice(2).flat()].join(' '))).map(([key,ref,name])=>browse('questions/'+key,t(...name))):[]],
   ['students',topics.map(topicResult)],
@@ -24,10 +25,11 @@ function findPage(){
   ['explore',pages.map(k=>browse(k,titleFor(k)))]
  ];
  const found=results.some(a=>a[1].length);
- return `<div class="wrap inner searchEverything"><form id="siteSearch"><label for="domainQ">${t('Search publications, researchers, topics, partnerships, datasets and software','Yayınlarda, araştırmacılarda, tez konularında, ortaklıklarda, verilerde ve yazılımlarda arayın')}</label><div><input required type="search" name="q" value="${esc(term)}" id="domainQ" maxlength="120" placeholder="${t('Try a title, DOI or topic','Başlık, DOI veya konu girin')}"><button class="btn primary">${t('Search','Ara')}</button></div></form>
+ return `<div class="wrap inner searchEverything"><form id="siteSearch"><label for="domainQ">${t('Search publications, researchers, topics, partnerships, datasets and software','Yayınlarda, araştırmacılarda, tez konularında, ortaklıklarda, verilerde ve yazılımlarda arayın')}</label><div><input required type="search" name="q" value="${esc(term)}" id="domainQ" maxlength="120" placeholder="${t('Title, DOI link or topic','Başlık, DOI bağlantısı veya konu')}"><button class="btn primary">${t('Search','Ara')}</button></div></form>
  <div class="tools">${['S₁₁','PV','MPPT',t('Low power','Düşük güç'),t('Inverse problem','Ters problem'),t('Fractional order','Kesir mertebeli'),'MSCA','CSV'].map(v=>browse('find?q='+encodeURIComponent(v),v)).join('')}</div>
  ${term?`<h2>${esc(term)}</h2>${found?'':intro(t('No matches. Try a shorter term, surname or identifier.','Sonuç bulunamadı. Daha kısa bir terim, soyadı veya yayın numarası deneyin.'))}`:''}
- ${groupedSearch(results,term,q)}</div>`
+ ${groupedSearch(results,term,q)}
+ <div class="tools">${browse('methods'+(term?'?q='+q:''),titleFor('methods'))}${browse('glossary'+(term?'?q='+q:''),titleFor('glossary'))}${fixedPage('explorer')}</div></div>`
 }
 
 function allSearchResources(matching){

@@ -4,7 +4,7 @@ function publications(){
  const select=(id,label,items)=>`<label>${label}<select name="${id}" id="${id}">${values(id,items)}</select></label>`;
  const years=Array.from(new Set(papers.map(p=>p.date.slice(0,4)))).sort().reverse();
  return `<div class="wrap inner">
- <div class="tools relation">${topicLinks(['highlights','impact','feeds'])}</div>
+ <div class="tools relation">${topicLinks(['methods','review','highlights','impact','feeds'])}</div>
  <form id="filters" class="find"><label class="wide">${ico('search',20)}<input name="q" id="q" type="search" maxlength="200" aria-label="${t('Search publications','Yayınlarda ara')}" placeholder="${t('Search by topic, title, author, journal or DOI','Konu, başlık, yazar, dergi veya DOI ara')}" value="${esc(param('q'))}"></label>
  ${select('member',t('Researcher','Araştırmacı'),[['',t('All researchers','Tüm araştırmacılar')],...people.map(m=>[m.id,display(m)])])}
  ${select('area',t('Research area','Araştırma alanı'),[['',t('All areas','Tüm alanlar')],...fields.map(f=>[f.id,t(...f.name)])])}
@@ -71,7 +71,7 @@ function publicationRecord(p){
  <dl class="citationData">${facts.map(([k,v])=>`<dt>${t(...k)}</dt><dd>${v}</dd>`).join('')}</dl>
  ${tags(p.topics)}<div class="tools"><button data-record="${p.id}">${ico('link',16)}${t('Copy page link','Sayfa bağlantısını kopyala')}</button><button data-cite="${p.id}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button><button data-bib="${p.id}">${ico('export',15)}BibTeX</button><button data-ris="${p.id}">${ico('export',15)}RIS / EndNote</button></div>
  <p class="fine">${esc(citation(p))}</p></div>${imageID?figure(imageID):''}</article>
- <div class="tools">${fixedPage('publications',t('All records','Tüm yayınlar'))}${p.members.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${proj.map(a=>browse('projects/'+a.id,t(...a.title))).join('')}${related.map(r=>themeLink(r)).join('')}</div></div>`
+ <div class="tools">${fixedPage('publications',t('All records','Tüm yayınlar'))}${browse('explorer?record='+p.id,titleFor('explorer'))}${p.id==='soil'?fixedPage('science'):''}${topicRecords.filter(r=>r.row[1]===p.id).map(r=>topicResult(r)).join(' ')}${p.members.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${proj.map(a=>browse('projects/'+a.id,t(...a.title))).join('')}${related.map(r=>themeLink(r)).join('')}</div></div>`
 }
 
 function citationBlock(){
@@ -139,7 +139,7 @@ function milestones(){
 function science(){
  const openIds=['ccii','shelving','sinh','busbar','forest','genetic','multi','universal','vlf','biomedical','soil','resonator','nitrogen','inverters','khn','drawings'];
  const openPapers=papers.filter(p=>openIds.includes(p.id));
- return `<div class="wrap inner">${upLink()}<div class="tools">${topicLinks(['data','report'])}</div>${intro(t('Reuse the teaching examples, inspect original measurements and follow the source of each dataset. The model outputs are separate from the published experiments.','Öğretici modelleri deneyin, ölçüm noktalarını inceleyin ve veri kaynaklarına ulaşın. Model çıktıları ve yayımlanan deney verileri ayrı sunuluyor.'))}
+ return `<div class="wrap inner">${upLink()}<div class="tools">${topicLinks(['science','data','review','report'])}</div>${intro(t('Reuse the teaching examples, inspect original measurements and follow the source of each dataset. The model outputs are separate from the published experiments.','Öğretici modelleri deneyin, ölçüm noktalarını inceleyin ve veri kaynaklarına ulaşın. Model çıktıları ve yayımlanan deney verileri ayrı sunuluyor.'))}
  <div class="duo panels">
  ${panel(t('Numerical models','Sayısal modeller'),t('Use models.js for the basic calculations. Download both files into one folder for the advanced models. The scripts document units and assumptions.','Temel hesaplamalar için models.js dosyasını kullanın. İleri uygulamalar için iki dosyayı aynı klasöre indirin. Birimler ve varsayımlar kodda açıklanıyor.'),sourceLab()+`<a class="textlink" href="${base}advanced.js" download>${ico('export',16)}advanced.js</a>`+guide('lab'))}
  ${panel(t('Simulation data','Benzetim verileri'),t('Download a table of default settings and calculated values for the seven models. Each experiment can also export your own settings.','Yedi modelin başlangıç ayarlarını ve hesaplanan değerleri tablo olarak indirin. Her uygulama içinden kendi ayarlarınızla da veri alabilirsiniz.'),`<button data-simulations>${ico('export',17)}${t('Default outputs','Başlangıç değerleri')} (.csv)</button>`)}
@@ -175,7 +175,7 @@ function bindScience(){
 }
 
 function annualArchive(){
- return `<div class="wrap inner">${intro(t('The archive lists annual reports issued for the group’s selected research catalogue. Earlier publications are available separately by year.','Arşiv, grubun seçili çalışmalarını içeren yıllık raporları listeler. Önceki yılların yayınlarını yıl seçerek ayrıca inceleyebilirsiniz.'))}
+ return `<div class="wrap inner"><div class="tools">${fixedPage('review')}${fixedPage('activities')}</div>${intro(t('The archive lists annual reports issued for the group’s selected research catalogue. Earlier publications are available separately by year.','Arşiv, grubun seçili çalışmalarını içeren yıllık raporları listeler. Önceki yılların yayınlarını yıl seçerek ayrıca inceleyebilirsiniz.'))}
  ${reportYears.map(y=>`<section class="panel"><div class="kicker">${t('Through 26 December 2026','26 Aralık 2026 itibarıyla')}</div>
  <h2>${y} · ${t('Scientific activity report','Bilimsel faaliyet raporu')}</h2>
  <p>${t('This report covers six selected articles, their subjects and the group members who contributed.','Rapor, seçili altı makaleyi, araştırma konularını ve katkıda bulunan grup üyelerini kapsıyor.')}</p><div class="tools">

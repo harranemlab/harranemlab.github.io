@@ -67,11 +67,11 @@ const projects=[
  url:'https://harranemlab.github.io/research/flexible-conformal-rf.html'}
 ];
 const calendar=[
- ['apply','2026-12-20','2026-12-30',0,'Graduate applications','Lisansüstü başvuruları'],
- ['assessment','2027-01-26','2027-01-26',0,'Assessment or interview where required','Gerekli programlarda bilim sınavı veya mülakat'],
- ['results','2027-01-29','2027-01-29',0,'Placement results','Yerleştirme sonuçları'],
- ['registration','2027-02-01','2027-02-05',0,'Registration for admitted candidates','Asıl adayların kesin kayıtları'],
- ['reserve','2027-02-08','2027-02-12',0,'Registration for reserve candidates','Yedek adayların kesin kayıtları'],
- ['qualifying','2026-11-02','2026-11-27',1,'Doctoral qualifying exam applications','Doktora yeterlik sınavı başvuruları'],
- ['seminar','2026-11-02','2026-11-02',2,'TÜBİTAK 2209 proposal seminar','TÜBİTAK 2209 proje semineri']
+ ['apply','2026-12-20','2026-12-30','graduate-2027-spring','Graduate applications','Lisansüstü başvuruları'],
+ ['assessment','2027-01-26','2027-01-26','graduate-2027-spring','Assessment or interview where required','Gerekli programlarda bilim sınavı veya mülakat'],
+ ['results','2027-01-29','2027-01-29','graduate-2027-spring','Placement results','Yerleştirme sonuçları'],
+ ['registration','2027-02-01','2027-02-05','graduate-2027-spring','Registration for admitted candidates','Asıl adayların kesin kayıtları'],
+ ['reserve','2027-02-08','2027-02-12','graduate-2027-spring','Registration for reserve candidates','Yedek adayların kesin kayıtları'],
+ ['qualifying','2026-11-02','2026-11-27','qualifying-2026-fall','Doctoral qualifying exam applications','Doktora yeterlik sınavı başvuruları'],
+ ['seminar','2026-11-02','2026-11-02','tubitak-2209-2026','TÜBİTAK 2209 proposal seminar','TÜBİTAK 2209 proje semineri']
 ];

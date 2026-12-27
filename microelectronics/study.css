@@ -1,0 +1,94 @@
+/* Graduate topics, the shortlist and visitor information. */
+.thesisTop,.thesisTray,.compareActions,.thesisPick{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.thesisTop{width:100%;justify-content:space-between}
+.thesisPick{gap:8px;color:var(--accent);font-size:.94rem;font-weight:650;min-height:40px;cursor:pointer}
+.thesisPick input{width:19px;height:19px;margin:0;accent-color:var(--blue)}
+.thesisPick:has(input:disabled){color:var(--text);cursor:default}
+.thesisIdea:has(.thesisPick input:checked){border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.thesisTray{margin-top:-9px;position:sticky;top:0;z-index:3;isolation:isolate;padding:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 5px 18px #082e5210}
+.thesisTray [hidden]{display:none}
+.thesisTray .btn,.compareActions .btn{padding:10px 16px;min-height:44px}
+#thesisCount,#compareStatus{margin-right:auto;font-size:.95rem;font-weight:600;line-height:1.45}
+.topicsPage :is(a,input,select,button,summary,h2){scroll-margin-top:108px}
+.thesisDraft,.callSchedule{display:grid;justify-items:start;gap:7px}
+.thesisDraft button,.callSchedule button{min-height:36px;line-height:1.4}
+.thesisDraft small,.callSchedule small{color:var(--text);font-size:.88rem}
+.callSchedule{margin:0 0 17px;padding:8px 13px 13px;background:var(--pale);border-radius:8px}
+#compareTopics{margin:24px 0 16px;border:1px solid var(--line);border-radius:13px;background:var(--pale);padding:clamp(14px,2vw,25px)}
+.compareSelectors,.visitSteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.compareSelectors label{display:grid;min-width:0;gap:7px;font-size:.96rem;font-weight:650}
+.compareSelectors select{min-height:45px;min-width:0;width:100%;padding:8px 10px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:7px;font:400 1rem/1.35 var(--body);text-overflow:ellipsis}
+.compareActions{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.compareEmpty{display:flex;align-items:center;gap:14px;padding:26px 0;border-top:1px solid var(--line);margin-top:24px}
+.compareEmpty svg{color:var(--blue)}
+.thesisMatrix{margin-top:30px}
+.thesisMatrix table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;line-height:1.52;font-size:.98rem;overflow-wrap:anywhere}
+.thesisMatrix caption{font-size:clamp(1.19rem,2vw,1.56rem);line-height:1.26;font-weight:700;text-align:left;margin-bottom:16px;letter-spacing:-.023em}
+.thesisMatrix th,.thesisMatrix td{vertical-align:top;border:1px solid var(--line);padding:clamp(12px,1.6vw,19px)}
+.thesisMatrix th:first-child{width:18%;text-align:left}
+.thesisMatrix thead th{background:var(--soft);border-top:3px solid var(--blue)}
+.thesisMatrix tbody th{background:var(--pale);font-size:.94rem}
+.thesisMatrix td{color:var(--text)}
+.thesisMatrix td b{color:var(--ink)}
+.thesisMatrix meter{display:block;width:100%;min-height:15px;margin-top:6px;accent-color:var(--blue);border:0;background:none}
+.thesisMatrix meter::-webkit-meter-bar{background:var(--line);border:none;border-radius:4px}
+.thesisMatrix meter::-webkit-meter-optimum-value{background:var(--blue)}
+.thesisMatrix meter::-moz-meter-bar{background:var(--blue)}
+.thesisMatrix .admission{margin:0;padding:0;border:0;background:none}
+.thesisMatrix .admission strong{display:none}
+.thesisMatrix .admission{font-size:inherit}
+.thesisMatrix .admission::first-letter{font-size:0}
+.thesisMatrix small{display:block;font-size:.9em;margin-top:5px}
+.compareMark,.compareCell{display:block;font-size:.83rem;font-weight:700;color:var(--copper);margin-bottom:7px}
+.compareCell{display:none}
+.compareNext{display:grid;gap:12px}
+.compareNext a{font-size:.95rem;line-height:1.36}
+.faqLayout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(23px,4vw,58px);align-items:start;margin-top:30px}
+.faqLayout details{border-top:1px solid var(--line)}
+.faqLayout details:last-child{border-bottom:1px solid var(--line)}
+.faqLayout summary{position:relative;padding:20px 40px 20px 0;cursor:pointer;color:var(--ink);font-size:clamp(1.03rem,1.6vw,1.2rem);font-weight:650;letter-spacing:-.016em;line-height:1.42;list-style:none}
+.faqLayout summary::-webkit-details-marker{display:none}
+.faqLayout summary::after{position:absolute;right:9px;top:20px;content:"";width:10px;height:10px;border:solid var(--blue);border-width:0 2px 2px 0;transform:translateY(4px) rotate(45deg)}
+.faqLayout [open] summary::after{transform:translateY(9px) rotate(225deg)}
+.faqLayout [open] summary,.faqLayout summary:hover{color:var(--accent)}
+.faqLayout details .tools{margin:12px 0 21px}
+.faqLayout aside{padding:clamp(18px,2.3vw,32px);border-left:3px solid var(--accent);background:var(--pale);border-radius:0 10px 10px 0}
+.faqLayout aside h2{font-size:1.27rem}
+.faqLayout aside p,.visitSteps p{margin:12px 0 15px}
+.visitSteps{margin-block:21px 30px;gap:clamp(17px,2vw,32px)}
+.visitSteps article{display:flex;flex-direction:column;align-items:start;border-top:2px solid var(--accent);padding-top:17px}
+.visitSteps article a{margin-top:auto}
+@media screen and (max-width:870px){
+ .compareSelectors,.visitSteps,.faqLayout{grid-template-columns:minmax(0,1fr)}
+ .thesisMatrix table,.thesisMatrix tbody,.thesisMatrix thead,.thesisMatrix tr,.thesisMatrix th,.thesisMatrix td{display:block;width:100%}
+ .thesisMatrix caption{display:block}
+ .thesisMatrix th:first-child{width:100%;background:var(--soft);padding:12px 15px;font-size:1rem;border:0}
+ .thesisMatrix thead th:not(:first-child),.thesisMatrix td{border:0;padding:13px 15px;background:var(--card)}
+ .thesisMatrix tr{margin-bottom:16px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+ .thesisMatrix td+td,.thesisMatrix thead th+th{border-top:1px solid var(--line)}
+ .compareCell{display:block}
+ .compareNext{display:flex;flex-wrap:wrap}
+ .thesisTray{gap:6px 14px}
+ .topicsPage :is(a,input,select,button,summary,h2){scroll-margin-top:150px}
+}
+@media screen and (max-width:560px){
+ .compareActions .btn,.thesisTray .btn{width:100%;font-size:.95rem}
+ .thesisTray{padding:10px 12px}
+ .thesisTray #thesisCount,.thesisTray button{font-size:.88rem}
+ .thesisTop{gap:4px 10px}
+ .thesisPick{min-height:44px}
+}
+@media screen and (max-height:520px){.thesisTray{position:static}}
+@media print{
+ .thesisPick,.thesisTray,.thesisTop a,.callSchedule,.compareEmpty{display:none!important}
+ .thesisMatrix table,.thesisMatrix tbody th,.compareNext a,.thesisMatrix .study{font-size:9pt;line-height:1.35}
+ .thesisMatrix :is(th,td){padding:5pt}
+ .thesisMatrix tr,.faqLayout details,.visitSteps article{break-inside:avoid}
+ .thesisMatrix thead{display:table-header-group}
+ .faqLayout{display:block}
+ .faqLayout summary{padding:9pt 0 4pt}
+ .faqLayout details>*{display:block!important}
+ .faqLayout details::details-content{display:block;content-visibility:visible}
+ .faqLayout summary::after{display:none}
+ .faqLayout aside{margin-top:14pt}
+}

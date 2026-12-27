@@ -1,0 +1,99 @@
+/* Home page. Match the existing chip graphic with six equal drawing panels. */
+.fieldIndex{padding-block:clamp(30px,3.5vw,52px)}
+.fieldList,.teamRoster{display:grid;gap:clamp(16px,1.7vw,26px);margin-top:24px}
+.fieldList{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr}
+.fieldTile,.teamRoster .person{
+ min-width:0;border:1px solid var(--line);border-radius:13px;background:var(--card);
+ box-shadow:0 4px 15px #06172e08;overflow-wrap:anywhere
+}
+.fieldTile{display:flex;flex-direction:column}
+.fieldPlate{
+ display:grid;place-items:center;position:relative;
+ background:radial-gradient(#86cbff30 .8px,transparent 1px) center/13px 13px,
+ radial-gradient(ellipse at 48% 35%,#124575,#092c52 66%,#061f3e);
+ border-radius:12px 12px 0 0;border-bottom:1px solid var(--line);padding-block:12px
+}
+.fieldPlate::before,.fieldPlate::after{
+ content:"";position:absolute;width:10px;height:10px;border:solid #79bcdb8a;
+ border-width:1px 0 0 1px;left:12px;top:12px
+}
+.fieldPlate::after{transform:rotate(180deg);inset:auto 12px 12px auto}
+.areaDrawing{display:block;inline-size:min(88%,300px);block-size:clamp(96px,8.1vw,118px)}
+.fieldWords{padding:clamp(17px,1.6vw,25px)}
+.fieldWords h3{
+ display:flex;justify-content:space-between;align-items:baseline;gap:10px;line-height:1.29;
+ font-size:clamp(1.14rem,1.48vw,1.36rem);text-wrap:balance;min-height:2.58em
+}
+.fieldWords h3 svg{color:var(--blue);align-self:flex-start;margin-top:3px}
+.fieldWords p{line-height:1.52;font-size:.98rem;margin-top:10px;text-wrap:pretty}
+.fieldTile:is(:hover,:focus-visible){border-color:var(--blue)}
+.fieldTile:focus-visible{outline-offset:3px;border-radius:13px}
+.studyBand{padding-block:clamp(25px,3vw,45px);border-block:1px solid var(--line);background:var(--pale)}
+.studyBand #feature-frame{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:5%;align-items:start}
+.studyBand h2{font-size:clamp(1.37rem,2.1vw,1.85rem);line-height:1.23;margin:10px 0 12px;text-wrap:balance}
+.studyPrompt .textlink,.rosterHead .textlink,.teamRoster .person>.textlink{
+ display:inline-flex;gap:8px;align-items:center;min-height:38px
+}
+.studyAnswer p{font-size:1.045rem;line-height:1.64;text-wrap:pretty}
+.studyFoot,.rosterHead{display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.studyFoot{padding-top:12px;margin-top:20px;border-top:1px solid var(--line)}
+.studyFoot .tools,.studyFoot .slidebuttons{margin:0}
+.studyFoot .textlink{min-height:44px}
+.studyBand .tools a{min-height:35px}
+.countband .leadline p+p{margin-top:12px}
+.teamRoster{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr}
+.teamRoster:has(details[open]){grid-auto-rows:auto}
+.teamRoster .person{padding:clamp(18px,2.2vw,34px);gap:12px}
+.teamRoster .identity{align-self:stretch}
+.teamRoster .person .kicker{margin:0 0 4px}
+.teamRoster .person .focusLine,.teamRoster .person .admission{margin:0}
+.teamRoster .admission,.teamRoster .memberMore{width:100%}
+.teamRoster .person .focusLine{margin-top:6px}
+.teamRoster .memberMore{margin:auto 0 0}
+.teamRoster .person>.textlink{min-height:40px}
+.teamRoster .memberMore .resources{margin-top:12px}
+@media (prefers-reduced-motion:no-preference){
+ .fieldTile h3 svg{transition:transform .18s ease}
+ .fieldTile:is(:hover,:focus-visible) h3 svg{transform:translateX(3px)}
+}
+@media (max-width:1000px){
+ .fieldList{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fieldWords h3{font-size:1.16rem}
+}
+@media (max-width:780px){
+ .teamRoster,.studyBand #feature-frame{grid-template-columns:minmax(0,1fr)}
+ .studyBand #feature-frame{gap:14px}
+ .studyFoot{align-items:flex-start;justify-content:flex-start}
+ .studyBand .tools,.studyFoot .slidebuttons{gap:6px 18px}
+ .studyBand .tools a,.teamRoster .person>.textlink,.studyPrompt .textlink,.rosterHead .textlink{min-height:44px}
+ .studyFoot .slidebuttons{justify-content:space-between;width:100%}
+ .studyAnswer p{font-size:1rem}
+}
+@media (max-width:600px){
+ .fieldList{grid-template-columns:minmax(0,1fr);gap:14px}
+ .fieldPlate{padding-block:7px}
+ .fieldWords h3{min-height:0;text-wrap:pretty}
+ .fieldWords p{margin-top:7px}
+ .teamRoster .identity{gap:12px}
+ .teamRoster .monogram.initials{inline-size:50px;block-size:50px;font-size:.9rem}
+ .teamRoster .person .identity a.textlink{font-size:.89rem}
+}
+@media (max-width:400px){
+ .teamRoster .identity{flex-wrap:wrap;align-items:flex-start}
+ .teamRoster .identity>div:last-child{flex:1 1 185px}
+ .teamRoster .person .identity a.textlink{font-size:.84rem}
+ .teamRoster .monogram.initials{inline-size:43px;block-size:43px;font-size:.8rem}
+}
+@media (forced-colors:active){
+ .fieldPlate{display:none}
+ .fieldTile,.teamRoster .person{border-color:CanvasText}
+}
+@media print{
+ .fieldList,.teamRoster{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto}
+ .fieldPlate,.studyFoot{display:none}
+ .fieldTile,.studyBand{break-inside:avoid;box-shadow:none}
+ .fieldWords h3{font-size:12pt;min-height:0}
+ .fieldWords p{font-size:10pt}
+ .studyBand{padding:10pt 0}
+ .teamRoster .person{margin:0!important}
+}

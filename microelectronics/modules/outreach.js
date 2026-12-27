@@ -11,13 +11,59 @@ function internationalPage(){
 
 function cooperationCard(r){
  const status=dateWindow(r),names={past:['Closed period','Süre sona erdi'],guide:['Check the programme','Program koşullarına bakın'],current:['Within the call period','Çağrı dönemi'],deadline:['Check today’s cutoff','Son saati kontrol edin'],indicative:['Provisional dates','Geçici takvim'],future:['Upcoming','Yaklaşan çağrı']};
- const windowLabel=r.end?`<p class="proDates">${fullDate(r.start)} – ${fullDate(r.end)}</p>`:'';
+ const windowLabel=r.end?`<p class="proDates">${fullDate(r.start)} – ${fullDate(r.end)}</p>
+ ${status==='past'?'':`<div class="callSchedule"><button type="button" data-call-calendar="${r.id}" class="textlink">${ico('calendar',18)}${t('Add deadline to calendar','Son günü takvime ekle')} · ICS<span class="forAT"> · ${t(...r.name)}</span></button>
+ <small>${t('All-day entry. Check the exact closing time with the programme.','Tüm gün etkinliği. Son başvuru saatini kurumdan doğrulayın.')} ${callReminderText(r)}</small></div>`}`:'';
  const q='apply/'+(r.kind==='mobility'?'visit':r.id==='postdoc'?'postdoc':'joint')+'?person='+r.team[0]+'&programme='+r.id;
  return `<article class="partnerCard" id="route-${r.id}"><div class="proHead"><span>${t(...partnershipKinds[r.kind])}</span><span class="period ${status}">${t(...names[status])}</span></div>
  <h2>${t(...r.name)}</h2>${windowLabel}<p>${t(...r.goal)}</p>
  <dl><dt>${t('Our proposed contribution','Önerdiğimiz katkı')}</dt><dd>${t(...r.offer)}</dd>
  <dt>${t('Partner sought','Aradığımız ortak')}</dt><dd>${t(...r.need)}</dd></dl>
  <div class="teamNames">${lineUp(r.team)}</div><div class="tools">${outlet(r.official,t('Official source','Resmî kaynak'))}${status==='past'?'':browse(q,t('Draft an enquiry','Görüşme talebi hazırla'))}</div></article>`
+}
+
+function callReminderDays(r,day=today()){
+ const remaining=(Date.parse(r.end)-Date.parse(day))/86400000;
+ return [7,1].filter(days=>days<remaining)
+}
+function callReminderText(r){
+ const days=callReminderDays(r).join(t(' and ',' ve '));
+ if(!days)return '';
+ return t('Reminder '+days+(days==='1'?' day':' days')+' before the deadline.', 'Son günden '+days+' gün önce anımsatma.')
+}
+function callCalendar(r,day=today()){
+ // End is a calendar date only. Never infer a closing hour or local time zone.
+ if(!r?.end||day>r.end)return '';
+ const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+ const date=r.end.replaceAll('-','');
+ const next=new Date(Date.parse(r.end)+86400000).toISOString().slice(0,10).replaceAll('-','');
+ const safe=s=>s.replace(/[\\;,]/g,'\\$&').replace(/\r\n?|\n/g,'\\n');
+ const label=safe(t(...r.name)+' · '+(r.provisional?t('Provisional deadline','Geçici son başvuru tarihi'):t('Deadline','Son başvuru tarihi')));
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Harran Microelectronics//International Calls//EN','CALSCALE:GREGORIAN',
+  'BEGIN:VEVENT','UID:call-'+r.id+'-'+date+'@harranemlab.github.io','DTSTAMP:'+stamp,
+  'DTSTART;VALUE=DATE:'+date,'DTEND;VALUE=DATE:'+next,'SUMMARY:'+label,
+  'DESCRIPTION:'+safe(t('Check the date, exact closing time and eligibility at the official source.','Tarihi, son başvuru saatini ve uygunluk koşullarını resmî kaynaktan doğrulayın.')),
+  'URL:'+r.official,'TRANSP:TRANSPARENT','STATUS:'+(r.provisional?'TENTATIVE':'CONFIRMED')];
+ for(const days of callReminderDays(r,day))lines.push('BEGIN:VALARM','TRIGGER:-P'+days+'D','ACTION:DISPLAY','DESCRIPTION:'+label,'END:VALARM');
+ lines.push('END:VEVENT','END:VCALENDAR','');
+ const encoder=new TextEncoder();
+ const fold=line=>{
+  let width=0,out='';
+  for(const ch of line){
+   const bytes=encoder.encode(ch).length;
+   if(width+bytes>75){out+='\r\n ';width=1}
+   width+=bytes;out+=ch
+  }
+  return out
+ };
+ return lines.map(fold).join('\r\n')
+}
+function bindCallCalendar(){
+ for(const button of $$('[data-call-calendar]'))button.onclick=()=>{
+  const route=byID(partnerRoutes,button.dataset.callCalendar),ics=callCalendar(route);
+  if(ics)downloadFile(ics,'Harran-'+route.id+'-'+lang+'.ics','text/calendar');
+  else{button.disabled=true;button.textContent=t('Period closed','Süre sona erdi')}
+ }
 }
 
 function portfolioPage(){
@@ -194,15 +240,22 @@ function visitingPage(){
  [['Short research visit','Kısa araştırma ziyareti'],['Choose a host and a joint experiment. List the necessary equipment, sample access and the test result you would compare.','Bir ev sahibi ve ortak deney belirleyin. Gerekli donanımı, numunelere erişim koşullarını ve karşılaştırılacak ölçüm sonucunu yazın.']],
  [['Research exchange','Araştırma değişimi'],['Propose milestones, complementary responsibilities and a shared output such as a protocol or dataset.','Takvimi, tarafların görevlerini ve ölçüm protokolü ya da veri kümesi gibi ortak çıktıları önerin.']]];
  return `<div class="wrap inner">${intro(t('Plan a visit with a prospective host. Confirm dates, access and funding with both institutions before booking travel. A request carries no guarantee of acceptance or financial support.','Olası ev sahibiyle ziyaretinizi planlayın. Seyahat öncesinde tarihleri, erişim koşullarını ve bütçeyi her iki kurumla doğrulayın. Ziyaret talebi kabul veya maddi destek garantisi vermez.'))}
- <div class="tools">${topicLinks(['expertise','questions','ideas'])}</div>
+ <div class="tools">${topicLinks(['expertise','questions','ideas','faq'])}</div>
  <div class="qGrid three">${formats.map(([name,description],i)=>`<article class="qCard"><h3>${t(...name)}</h3><p>${t(...description)}</p>
  ${browse('apply/visit?format='+i,t('Draft a visit request','Ziyaret talebi hazırla'))}</article>`).join('')}</div>
  ${subhead(t('Before the visit','Ziyaret öncesi'),'calendar')}
  <ol class="howTo"><li>${t('Select a researcher and send a short plan with your role, dates and funding route.','Bir araştırmacı seçin. Görevinizi, tarihleri ve bütçe kaynağını içeren kısa bir plan paylaşın.')}</li>
  <li>${t('Agree on laboratory access, data permissions, safety requirements and the proposed output.','Laboratuvar erişimini, veri kullanım izinlerini, güvenlik koşullarını ve beklenen çıktıyı birlikte belirleyin.')}</li>
  <li>${t('Ask the host and your institution for written confirmation. Plan a closing presentation and agree how results can be shared.','Ev sahibinden ve kurumunuzdan yazılı teyit alın. Sonuçların nasıl paylaşılacağını belirleyip bir kapanış sunumu planlayın.')}</li></ol>
+ ${subhead(t('Working with your host','Ev sahibiyle çalışma planı'))}
+ <div class="visitSteps">
+ ${[
+  [t('Before you travel','Yola çıkmadan önce'),t('Ask both institutions who issues the invitation and how they record dates, expenses and responsibilities. Confirm your meeting point on the Osmanbey campus with your host.','Davet yazısını kimin düzenleyeceğini, tarihleri, masrafları ve görevleri nasıl kayda alacağınızı iki kurumla görüşün. Osmanbey Yerleşkesi’ndeki buluşma yerini ev sahibinizle netleştirin.'),browse('contact',t('Campus address','Yerleşke adresi'))],
+  [t('On arrival','İlk gün'),t('Review the work plan and arrange the required inductions. Agree on file formats, test conditions and a shared record of changes.','Çalışma planını gözden geçirin, gerekli eğitimleri planlayın. Dosya biçimlerini ve deney koşullarını belirleyin. Değişiklikler için ortak bir kayıt tutun.'),browse('inventory',t('Discuss equipment needs','Donanım gereksinimlerini incele'))],
+  [t('Before departure','Ayrılmadan önce'),t('Review results with the host. Agree who will keep the files, which findings can be shared and when to meet again.','Sonuçları ev sahibiyle değerlendirin. Dosyaları kimin saklayacağını, hangi bulguların paylaşılabileceğini ve sonraki görüşmenin tarihini belirleyin.'),browse('data',t('Data and sources','Veriler ve kaynaklar'))]
+ ].map(([name,description,link])=>`<article><h3>${name}</h3><p>${description}</p>${link}</article>`).join('')}</div>
  ${subhead(t('Funding and mobility information','Destek ve hareketlilik bilgileri'))}
- <div class="tools">${supportRoutes.filter(r=>r[0]==='visit').map(r=>outlet(r[4],t(...r[2]))).join('')}${topicLinks(['funding','national','world'])}</div></div>`
+ <div class="tools">${supportRoutes.filter(r=>r[0]==='visit').map(r=>outlet(r[4],t(...r[2]))).join('')}${topicLinks(['international','funding','national','world'])}</div></div>`
 }
 
 function funding(){
@@ -219,6 +272,7 @@ function funding(){
 
 function proposalForm(){
  const author=member(param('question'));
+ const topic=topicInfo(part,param('topic'));
  const m=member(param('person'))||(author&&!author.phdSupervisors?author:people[0]);
  const kind=Object.hasOwn(applicationKinds,part)?part:'visit';
  const input=(id,label,limit,large=false)=>`<label>${label}${large?`<textarea rows="4" name="${id}" maxlength="${limit}" required></textarea>`:`<input type="text" name="${id}" maxlength="${limit}" required>`}</label>`;
@@ -228,7 +282,9 @@ function proposalForm(){
  <label>${t('Purpose','Başvuru türü')}<select name="kind">${Object.entries(applicationKinds).map(([key,words])=>`<option value="${key}" ${kind===key?'selected':''}>${t(...words)}</option>`).join('')}</select></label>
  <label>${t('Recipient','Alıcı')}<select name="who">${people.map(p=>`<option value="${p.id}" ${p===m?'selected':''}>${display(p)}${p.id==='kircay'?' · PI':''}</option>`).join('')}</select></label>
  ${input('fullname',t('Full name','Ad ve soyad'),65)}${input('institution',t('Institution and current role','Kurum ve mevcut görev'),96)}
- ${input('goal',t('Research question and proposed method','Araştırma sorusu ve yöntem'),465,true)}
+ ${input('goal',t('Research question and proposed method','Araştırma sorusu ve yöntem'),topic?900:465,true)}
+ ${topic?`<div class="thesisDraft"><button id="addThesisPlan" type="button" class="textlink">${ico('plus',17)}${t('Add the proposed question and method','Önerilen soruyu ve yöntemi ekle')}</button>
+ <small role="status" id="planNote">${t('Edit the text to describe your own contribution.','Metni kendi katkınızı da açıklayacak şekilde düzenleyin.')}</small></div>`:''}
  ${input('time',t('Preferred dates and duration','Tarih aralığı ve süre'),70)}
  <div class="tools"><button class="btn primary" type="submit">${t('Prepare draft','Taslağı hazırla')}</button><button class="textlink" type="reset">${t('Clear','Temizle')}</button></div></form>
  <aside><h2>${t('Before sending','Göndermeden önce')}</h2><p>${t('Explain the expected output and how you would contribute. For a visit, mention any funding arrangements. Do not include identity numbers or confidential data.','Beklediğiniz çıktıyı ve katkınızı açıklayın. Ziyaret için varsa finansman planını belirtin. Kimlik numarası veya gizli bilgi girmeyin.')}</p>
@@ -255,7 +311,26 @@ function bindProposal(){
  const area=field(param('area'));if(area)form.elements.goal.value=t(...area.name)+'\n'+t(...area.proposal)+'\n';
  const chosen=Object.hasOwn(thesisTopics,part)&&thesisTopics[part].find(r=>r[0]===param('topic'));
  const pilot=casebook.find(r=>r[1]===param('case'));if(pilot)form.elements.goal.value=t(...pilot[4])+'\n'+t(...pilot[5]);
- if(chosen)form.elements.goal.value=t(...chosen[2])+'\n';
+ if(chosen){
+  const goal=form.elements.goal;
+  goal.value=t(...chosen[2])+'\n';
+  $('#addThesisPlan').onclick=()=>{
+   const extra=[t(...chosen[3]),t(...chosen[4])].filter(line=>!goal.value.includes(line));
+   const next=[goal.value.trim(),...extra].filter(Boolean).join('\n')+'\n';
+   const note=$('#planNote');
+   if(next.length>goal.maxLength){
+    note.textContent=t('Shorten the draft before adding the question and method.','Soruyu ve yöntemi eklemek için önce taslağı kısaltın.');
+    return
+   }
+   goal.value=next;
+   clear();
+   note.textContent=t('Question and method included. Add your own contribution.','Soru ve yöntem eklendi. Kendi katkınızı açıklayın.');
+   goal.focus();
+   goal.setSelectionRange(next.length,next.length)
+  }
+ }
+ const challenge=byID(groupChallenges,param('challenge'));
+ if(challenge)form.elements.goal.value=t(...challenge.title)+'\n'+t(...challenge.question)+'\n';
  const clear=()=>{pane.hidden=true;$('#draftText').textContent='';$('#draftMail').removeAttribute('href');$('#draftWho').textContent=''};
  form.oninput=clear;form.onreset=clear;
  form.onsubmit=e=>{

@@ -1,6 +1,11 @@
 'use strict';
+function byFamilyName(a,b){
+ const family=m=>bareName(m).trim().split(/\s+/).at(-1);
+ return family(a).localeCompare(family(b),'tr')||bareName(a).localeCompare(bareName(b),'tr')
+}
+
 function members(){
- const items={'':['Faculty','Akademik ekip'],phd:['PhD students','Doktora öğrencileri'],msc:['MSc students','Yüksek lisans öğrencileri'],alumni:['Alumni','Mezunlar'],network:['Co-authorship','Ortak yazarlık']};
+ const items={'':['Research team','Araştırma ekibi'],phd:['PhD students','Doktora öğrencileri'],msc:['MSc students','Yüksek lisans öğrencileri'],alumni:['Alumni','Mezunlar'],network:['Co-authorship','Ortak yazarlık']};
  const section=Object.hasOwn(items,part)?part:'';
  let body;
  if(section==='alumni')body=subhead(t('Completed degrees','Tamamlanan tezler'),'cap')+intro(t('These public records document degrees supervised at Harran University by members of the research group.','Bu listede, grup üyelerinin danışmanlığında Harran Üniversitesinde tamamlanan ve tez kaydı yayımlanan çalışmalar yer alıyor.'))+papers.filter(p=>p.degree).map(thesisRow).join('');
@@ -8,8 +13,9 @@ function members(){
  else if(section==='phd')body=doctoralRoster();
  else if(section)body=subhead(t(...items[section]),'cap')+intro(t('There are no published names on the current student roster. For supervision enquiries, contact the group leader or explore the completed theses below.','Bu program için güncel öğrenci listesi yayımlanmadı. Danışmanlık hakkında grup yürütücüsüne yazabilir, aşağıda tamamlanmış tezleri inceleyebilirsiniz.'))+
  `<div class="tools">${email(lead)}${browse('join',t('Explore thesis ideas','Tez fikirlerini incele'))}</div>`+subhead(t('Previous theses','Tamamlanmış tezler'))+papers.filter(p=>p.degree===section).map(thesisRow).join('');
- else body=`${subhead(t('Academic staff','Akademik ekip'),'users')}${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}${person(people[0])}<div class="duo">${people.slice(1).map(person).join('')}</div>`;
- return `<div class="wrap inner">${tabs(items,'members',section)}<div class="tools relation">${topicLinks(['clusters','expertise','finder'])}</div>${body}</div>`
+ else body=`${subhead(t('Research team','Araştırma ekibi'),'users')}<div class="rosterHead"><p>${t('Listed alphabetically by surname.','Soyadına göre alfabetik sırayla listelenmiştir.')}</p>${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
+ <div class="teamRoster">${[...people].sort(byFamilyName).map(person).join('')}</div>`;
+ return `<div class="wrap inner">${tabs(items,'members',section)}<div class="tools relation">${topicLinks(['explorer','clusters','expertise','finder'])}</div>${body}</div>`
 }
 
 function profile(m){
@@ -40,16 +46,16 @@ function profile(m){
 }
 
 function memberHighlights(m){
- const [refs,,tech]=focusNotes[m.id],list=refs.map(study),mine=list.filter(p=>p.members.includes(m.id)),other=list.filter(p=>!mine.includes(p));
+ const [refs,,tech]=focusNotes[m.id];
  const topic=researchQuestions.find(q=>q[0]===m.id),related=themes.filter(a=>a[3].includes(m.id));
- const e=examples[m.id],ref=study(e.paper);
+ const e=examples[m.id],ref=study(e.paper),other=refs.filter(id=>id!==e.paper).map(study);
  return `<section class="personalHighlights"><div class="featureText"><div class="kicker">${t('Research focus','Araştırma odağı')}</div>
  <h2>${profileTitle(m)}</h2><h3>${t('Contribution of the selected work','Seçili çalışmanın bilimsel katkısı')}</h3>
  <p>${t(...e.result)}</p>${recordLink(ref,t('View the source record','Dayanak kaydı incele')+ico('arrow',16),'textlink')}
  <h3>${t('Methods','Yöntemler')}</h3><p>${t(...tech)}</p>
  <h3>${t('Future direction · proposal','Gelecek araştırma yönü · öneri')}</h3><p>${t(...topic[3])}</p></div>
  <div class="profileReading"><h2>${t('Selected work','Öne çıkan çalışmalar')}</h2>
- <ul class="workLines">${mine.map(compactWork).join('')}</ul>${other.length?`<h3>${t('Related reading by other authors','Diğer yazarlardan ilgili okumalar')}</h3><ul class="workLines">${other.map(compactWork).join('')}</ul>`:''}
+ <ul class="workLines">${compactWork(ref)}</ul>${other.length?`<h3>${t('Further reading','İlgili diğer çalışmalar')}</h3><ul class="workLines">${other.map(compactWork).join('')}</ul>`:''}
  <h3>${t('Related research themes','İlgili araştırma kümeleri')}</h3><div class="themeTags">${related.map(a=>themeLink(a)).join('')}</div></div></section>
  ${activityChart(m)}`
 }
@@ -67,7 +73,7 @@ function activityChart(m){
 
 function expertisePage(){
  const names=[['Analog','Analog'],['Fractional order','Kesir mertebesi'],['RF / microwave','RF / mikrodalga'],['Smart farming','Akıllı tarım'],['Power','Güç'],['Signal / image','İşaret / görüntü']];
- const rows=people.map(m=>[m,fields.map(f=>papers.filter(p=>p.members.includes(m.id)&&p.topics.includes(f.id)).length)]);
+ const rows=[...people].sort(byFamilyName).map(m=>[m,fields.map(f=>papers.filter(p=>p.members.includes(m.id)&&p.topics.includes(f.id)).length)]);
  return `<div class="wrap inner">${intro(t('Select a number to see the articles and theses behind it. A work can appear in several columns. A dash means this catalogue has no matching record.','Bir sayı seçerek ilgili makaleleri ve tezleri açın. Bir çalışma birden fazla sütunda yer alabilir. Çizgi, katalogda eşleşen kayıt bulunmadığını gösterir.'))}
  <div class="tools">${topicLinks(['questions','finder','members'])}</div>
  <table class="evidence"><caption>${t('Selected works by researcher and subject','Araştırmacı ve alana göre seçili çalışmalar')}</caption>
@@ -76,21 +82,37 @@ function expertisePage(){
  <p>${t('Each cell counts authorship, including the student author of a thesis. Supervising a thesis alone does not add an authorship credit.','Her hücre yazarlık kayıtlarını sayar. Tezlerde öğrencinin yazarlığı dikkate alınır. Yalnızca danışmanlık yapan kişi yazar olarak sayılmaz.')}</p></div>`
 }
 
+// Rotate each tie separately so a two-way tie alternates every week, even in a larger roster.
+function finderResults(picked,week){
+ const bins=new Map();
+ for(const m of [...people].sort(byFamilyName)){
+  const matches=picked.filter(a=>a[2].includes(m.id)),score=matches.length;
+  if(picked.length&&!score)continue;
+  if(!bins.has(score))bins.set(score,[]);
+  bins.get(score).push([m,matches])
+ }
+ return [...bins.keys()].sort((a,b)=>b-a).flatMap(score=>{
+  const rows=bins.get(score),offset=wrapIndex(week,rows.length);
+  return rows.slice(offset).concat(rows.slice(0,offset))
+ })
+}
 function finder(){
  const picked=interests.filter(a=>param('focus').split(',').includes(a[0]));
  const toggle=id=>{
   let ids=picked.map(a=>a[0]);ids=ids.includes(id)?ids.filter(i=>i!==id):ids.concat(id);
   return 'finder'+(ids.length?'?focus='+ids.join(','):'')
  };
- const items=people.map(m=>[m,picked.filter(a=>a[2].includes(m.id))]).filter(a=>!picked.length||a[1].length).sort((a,b)=>b[1].length-a[1].length);
+ const items=finderResults(picked,groupWeek());
+ const topicLinksFor=m=>['msc','phd'].filter(d=>topicInfo(d,m.id)).map(d=>`<a class="textlink" href="${base+topicSlug(d,m.id)}">${d==='msc'?t('MSc topic','Yüksek lisans konusu'):t('PhD topic','Doktora konusu')}${ico('arrow',16)}</a>`).join('');
  return `<div class="wrap inner">
- ${intro(t('Select one or more topics to find researchers with related work. Names are ordered by the number of matching topics. Follow the publication before contacting an author.','İlgili çalışmaları bulmak için bir veya birkaç konu seçin. İsimler eşleşen konu sayısına göre sıralanır. Yazara ulaşmadan önce ilgili yayını inceleyebilirsiniz.'))}
+ ${intro(t('Choose one or more topics. Researchers with more matches appear first. Those with the same number of matches rotate weekly.','Bir veya birkaç konu seçin. En çok konuyla eşleşen araştırmacılar önce gösterilir. Eşleşme sayısı aynı olanların sırası her hafta değişir.'))}
  <div class="interestList">${interests.map(a=>nav(toggle(a[0]),(picked.includes(a)?'✓ ':'')+t(...a[1]),'choice',picked.includes(a))).join('')}</div>
  <div class="tools">${picked.length?browse('finder',t('Clear selection','Seçimi temizle')):''}${topicLinks(['national','roadmap','apply'])}</div>
  <div class="natCards">${items.map(([m,matches])=>`<article class="natItem"><div class="kicker">${matches.length?matches.length+' / '+picked.length+' · '+t('Matching topics','Konu eşleşmesi'):t('Researcher','Araştırmacı')}</div><h3>${personLink(m)}</h3>
+ ${m.phdSupervisors?`<small>${t('PhD student · Joint supervisors','Doktora öğrencisi · Ortak danışmanlar')} · ${lineUp(m.phdSupervisors)}</small>`:''}
  <p>${(matches.length?matches:interests.filter(a=>a[2].includes(m.id))).map(a=>t(...a[1])).join(' · ')}</p>
- ${rankedWorks(m,matches).map(p=>`<div class="matchWork">${ex(url(p),esc(p.title),'study')}</div>`).slice(0,2).join('')}
- <div class="tools">${listLink({member:m.id},t('All selected work','Seçili çalışmaların tümü'))}${browse('apply?person='+m.id,t('Discuss a proposal','Öneri hazırla'))}${natOf(m).length?browse('national?author='+m.id,t('National co-authors','Ulusal ortak yazarlar')):''}</div></article>`).join('')}</div></div>`
+ ${rankedWorks(m,matches).slice(0,1).map(p=>`<div class="matchWork">${ex(url(p),esc(p.title),'study')}</div>`).join('')}
+ <div class="tools">${topicLinksFor(m)}${browse('apply/joint?person='+m.id,t('Discuss a joint project','Ortak proje öner'))}${listLink({member:m.id},t('All selected work','Seçili çalışmaların tümü'))}${natOf(m).length?browse('national?author='+m.id,t('National co-authors','Ulusal ortak yazarlar')):''}</div></article>`).join('')}</div></div>`
 }
 
 function mentorGraph(){
@@ -113,7 +135,7 @@ function mentorGraph(){
 }
 
 function graduateStories(){
- return `<div class="wrap inner"><div class="tools">${topicLinks(['mentors','members','students','timeline'])}</div>
+ return `<div class="wrap inner"><div class="tools">${topicLinks(['activities','mentors','members','students','timeline'])}</div>
  ${intro(t('These public records trace completed theses and later research. A related article shares an author and a research area. It may be an independent study.','Bu kayıtlar tamamlanmış tezleri ve sonraki çalışmaları gösterir. İlgili makaleler tez yazarıyla aynı alandaki çalışmalarından seçildi. Makale bağımsız bir çalışmanın ürünü olabilir.'))}
  <div class="journey">${pathwaysAfter.map(([id,later,name])=>{
  const thesis=study(id),m=member(thesis.members[0]),next=study(later);

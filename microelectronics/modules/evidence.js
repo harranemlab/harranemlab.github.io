@@ -2,13 +2,13 @@
 function research(){
  if(part==='studies')return studyCollection();
  const f=field(part);
- if(!f)return `<div class="wrap inner">${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}
+ if(!f)return `<div class="wrap inner"><div class="tools">${topicLinks(['explorer','challenges','methods','glossary'])}</div>${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}
  <div class="tools">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}${guide('highlights')}${guide('national')}${guide('lab')}${guide('world')}${guide('timeline')}${guide('ideas')}${guide('partners')}</div>
  ${subhead(t('Six studies from the group','Gruptan altı çalışma'),'wave')}
  <div class="focuses">${fields.map(a=>`<article>${highlight(a)}${researchLink(a,t('Explore this area','Alanı incele')+ico('arrow',16))}</article>`).join('')}</div>
  ${network()}</div>${joinBand()}`;
  const list=papers.filter(p=>p.topics.includes(f.id)),related=projects.filter(a=>a.area===f.id);
- return `<div class="wrap inner">${browse('research',t('All research areas','Tüm araştırma alanları'))}${intro(t(...f.intro))}
+ return `<div class="wrap inner"><div class="tools">${browse('research',t('All research areas','Tüm araştırma alanları'))}${browse('explorer?area='+f.id,titleFor('explorer'))}${browse('methods?area='+f.id,titleFor('methods'))}${browse('challenges?area='+f.id,titleFor('challenges'))}</div>${intro(t(...f.intro))}
  <div class="credits">${lineUp(f.members)}</div><div class="detail${f.figs.length?'':' single'}">${highlight(f)}${f.figs.length?`<div>${figures[f.figs[0]][0]!==f.study?`<p class="related">${t('From a related paper','İlgili başka bir makaleden')} · ${ex(url(study(figures[f.figs[0]][0])),esc(t(figures[f.figs[0]][6],figures[f.figs[0]][7])),'study')}</p>`:''}${figure(f.figs[0])}</div>`:''}</div>
  ${f.figs.length>1?`<div class="trio extra">${f.figs.slice(1).map(id=>figure(id)).join('')}</div>`:''}
  ${subhead(t('Selected work','Seçili çalışmalar'),'book')}${list.slice(0,3).map(p=>paper(p,true)).join('')}
@@ -47,7 +47,7 @@ function facilities(){
  <div class="trio">${['vlf','gain','bending'].map(id=>figure(id)).join('')}</div>
  ${subhead(t('Research facilities at Harran University','Harran Üniversitesinde araştırma olanakları'),'grid')}
  <div class="duo panels">${panel(faculty(),t('The faculty lists electronics laboratories for circuit design, communications and control. Computing facilities support software development and data analysis.','Fakültenin elektronik laboratuvarlarında devre tasarımı, haberleşme ve kontrol çalışmaları yürütülüyor. Bilgisayar laboratuvarları yazılım geliştirme ve veri analizini destekliyor.'),outlet(hu+'/akademik/fakulteler/muhendislik-fakultesi/bolumler/arastirma-olanaklari',t('Faculty facilities','Fakültenin araştırma olanakları'))+outlet(hu+'/akademik/fakulteler/muhendislik-fakultesi/bolumler/laboratuvar-olanaklari',t('Laboratory directory','Laboratuvar olanakları')))}
- ${panel(t('Applied Electromagnetics Lab','Uygulamalı Elektromanyetik Laboratuvarı'),t('Work at the related laboratory includes electromagnetic modelling and measurements of the frequency response of microwave resonators. Contact the researchers to discuss the needs of a specific experiment.','İlgili laboratuvarda elektromanyetik modelleme ve mikrodalga rezonatörlerinin frekans yanıtı ölçümleri yapılıyor. Deneyinizin gereksinimlerini görüşmek için araştırmacılarla iletişime geçebilirsiniz.'),outlet('https://harranemlab.github.io/research/microwave-resonant-sensing.html',t('Resonant sensing','Rezonatörle algılama'))+browse('contact',t(...menus.contact)))}</div></div>`
+ ${panel(t('Applied Electromagnetics Lab','Uygulamalı Elektromanyetik Laboratuvarı'),t('Work at the related laboratory includes electromagnetic modelling and measurements of the frequency response of microwave resonators. Contact the researchers to discuss the needs of a specific experiment.','İlgili laboratuvarda elektromanyetik modelleme ve mikrodalga rezonatörlerinin frekans yanıtı ölçümleri yapılıyor. Deneyinizin gereksinimlerini görüşmek için araştırmacılarla iletişime geçebilirsiniz.'),outlet('https://harranemlab.github.io/research/microwave-resonant-sensing.html',t('Resonant sensing','Rezonatörle algılama'))+outlet(emHome,t('Lab website','Laboratuvar sitesi'))+outlet('https://github.com/harranemlab','GitHub')+browse('contact',t(...menus.contact)))}</div></div>`
 }
 
 function equipment(){
@@ -76,7 +76,7 @@ function discovery(){
   world:['See the institutions and publications behind international co-authorship.','Uluslararası ortak yayınları ve bu yayınlarda yer alan kurumları inceleyin.'],
   students:['Find a starting question, suggested methods and a concrete deliverable.','Seviyenize uygun bir soru, önerilen yöntemler ve beklenen çıktıları bulun.']
  };
- return `<div class="wrap inner"><div class="tools">${topicLinks(['clusters','technical','briefs','software','feeds','questions','expertise','visits','archive','national','finder','highlights','find','apply','roadmap','gallery','data','report','seminars','ecosystem','funding','stories','inventory','cases','international','portfolio'])}</div><div class="discovery">${Object.keys(extra).map(k=>nav(k,`<div>${ico(extra[k][2],26)}${ico('arrow',18)}</div><h2>${sectionLabel(k)}</h2><p>${t(...notes[k])}</p>`,'discover')).join('')}</div></div>`
+ return `<div class="wrap inner"><div class="tools">${topicLinks(['explorer','challenges','methods','compare','faq','review','science','glossary','activities','clusters','technical','briefs','software','feeds','questions','expertise','visits','archive','national','finder','highlights','find','apply','roadmap','gallery','data','report','seminars','ecosystem','funding','stories','inventory','cases','international','portfolio'])}</div><div class="discovery">${Object.keys(extra).map(k=>nav(k,`<div>${ico(extra[k][2],26)}${ico('arrow',18)}</div><h2>${sectionLabel(k)}</h2><p>${t(...notes[k])}</p>`,'discover')).join('')}</div></div>`
 }
 
 function national(){
@@ -167,7 +167,7 @@ function reportPage(){
  const list=reportSet(),authors=new Set(list.flatMap(p=>p.members)),n=Object.values(crossrefSnapshot).reduce((a,b)=>a+b,0);
  return `<div class="wrap inner"><div class="tools">
  ${downloadLink('files/Research-2026-'+lang+'.pdf',t('Download English report','Türkçe raporu indir')+' · PDF')}
- ${topicLinks(['archive','impact','timeline','data'])}</div>
+ ${topicLinks(['review','archive','impact','timeline','data'])}</div>
  ${intro(t('A snapshot of selected records through 26 December 2026. Counts refer only to the works indexed by the group.','26 Aralık 2026 tarihine kadar kaydedilen seçili çalışmaların özeti. Sayılar grubun kataloğuyla sınırlıdır.'))}
  <div class="stats">${stats([[list.length,t('Articles dated 2026','2026 tarihli makale')],[authors.size,t('Group authors of those articles','Bu yayınlarda yer alan grup üyesi')],[universitiesTR.length,t('Universities in the national index, all years','Ulusal dizindeki üniversite, tüm yıllar')]])}</div>
  ${subhead(t('2026 articles by area','2026 makalelerinin alanlara dağılımı'))}

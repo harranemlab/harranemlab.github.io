@@ -1,0 +1,59 @@
+/* Two parallel lists keep all links keyboard-accessible. Node centres anchor the paths. */
+.rgLayout,.rgTaskGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.2vw,32px);margin-block:24px}
+.rgResults,.rgTaskGrid article,.rgBoard{min-width:0;overflow-wrap:anywhere;padding:clamp(16px,1.7vw,28px);border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.rgBoard{background:var(--pale);display:flex;flex-direction:column;justify-content:center}
+.rgTop,.rgBoard .tools{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.rgTop{font-size:.9rem;color:var(--text);font-weight:650;margin-bottom:9px}
+.rgDiagram{display:grid;grid-template-columns:38% 23% 39%;align-items:stretch;--height:448px}
+.rgDiagram>svg{align-self:stretch;width:100%;height:100%;min-height:0;position:absolute;inset:0;pointer-events:none}
+.rgDiagram{position:relative}
+.rgDiagram>svg{left:38%;width:23%;overflow:visible}
+.rgDiagram>svg path{stroke:var(--line);stroke-width:1.2;fill:none}
+.rgDiagram>svg .lit{stroke:var(--blue);stroke-width:1.8;opacity:.72}
+.rgNodes{display:grid;grid-auto-rows:1fr;min-height:var(--height);min-width:0}
+.rgNodes:last-child{grid-column:3}
+.rgNode{align-self:stretch;margin-block:4px;display:flex;gap:8px;align-items:center;line-height:1.28;font-size:.93rem;padding:8px 10px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:8px;position:relative}
+.rgNode.is-linked{font-weight:650;color:var(--ink);border-color:var(--blue)}
+.rgNode.is-linked:after{content:"";position:absolute;right:-4px;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+.rgNodes:last-child .rgNode:after{left:-4px;right:auto}
+.rgNode:is([aria-current],:hover){background:#075ca6;color:#fff;border-color:#075ca6}
+.rgBoard .tools{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rgResults h2{font-size:clamp(1.2rem,1.8vw,1.65rem)}
+.rgResults .tools{margin:8px 0 14px}
+.rgChoices{display:flex;gap:6px;flex-wrap:wrap;margin-block:10px 15px}
+.rgChoice{font-weight:600;border-radius:6px;font-size:.91rem;line-height:1.45;padding:9px 12px;background:var(--soft);color:var(--blue)}
+.rgChoice b{margin-left:.2rem;font-variant-numeric:tabular-nums}
+.rgChoice[aria-current]{color:white;background:#075ca6}
+.rgList{overflow:auto;max-height:410px;scrollbar-gutter:stable;padding-right:10px}
+.rgList article{padding:14px 0;border-top:1px solid var(--line)}
+.rgList article>span{font-size:.83rem;color:var(--text)}
+.rgList article h3{font-size:1.08rem;margin:5px 0 6px}
+.rgList article p{font-size:.95rem}
+.rgList .tools{margin-bottom:0}
+.rgTaskGrid.rgSingle{grid-template-columns:minmax(0,1fr)}
+.rgTaskGrid article{display:flex;flex-direction:column;align-items:start;gap:14px}
+.rgPair{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--blue);font-weight:650;font-size:.94rem}
+.rgPair a{display:inline-flex;align-items:center;gap:6px}
+.rgTaskGrid h2{font-size:1.42rem;line-height:1.26}
+.rgTaskGrid h2 a:hover,.rgPair a:hover{text-decoration:underline}
+.rgTaskGrid details{width:100%;border-block:1px solid var(--line);padding-block:13px}
+.rgTaskGrid summary{cursor:pointer;color:var(--blue);font-weight:600}
+.rgTaskGrid dt{font-weight:700;margin-top:15px}
+.rgTaskGrid dd{margin:3px 0;color:var(--text)}
+.rgTaskGrid .tools{margin:auto 0 0}
+@media(max-width:1100px){.rgNode{font-size:.88rem;padding:7px}.rgNodes .rgNode>svg{display:none}}
+@media(max-width:940px){.rgLayout{grid-template-columns:minmax(0,1fr)}.rgList{max-height:none;overflow:visible;padding:0}.rgResults{scroll-margin:16px}.rgNode{font-size:1rem}}
+@media(max-width:760px){.rgTaskGrid{grid-template-columns:minmax(0,1fr)}.rgBoard .tools{gap:4px 16px}.rgBoard .tools>*{min-height:44px}.rgNode{font-size:.91rem}}
+@media(max-width:540px){
+ .rgDiagram{grid-template-columns:42% 15% 43%;--height:500px}
+ .rgDiagram>svg{left:42%;width:15%}
+ .rgNode{margin-block:3px;font-size:.835rem;padding:6px 7px}
+ .rgTop{font-size:.78rem}.rgResults,.rgBoard{padding:12px}
+ .rgChoice{font-size:.85rem;min-height:44px;padding:10px}
+}
+@media print{
+ .rgLayout,.rgTaskGrid{display:block}
+ .rgBoard,.rgTaskGrid article,.rgList article{break-inside:avoid}
+ .rgList{max-height:none;overflow:visible}
+ .rgBoard .tools,.rgChoice:not([aria-current]){display:none}
+}
