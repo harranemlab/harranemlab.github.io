@@ -1,7 +1,11 @@
 // Run with Node 22+ from a repository checkout. --offline skips all requests.
 // Review only. No repository writes or automated publication of new records.
 import {readFileSync, existsSync, appendFileSync} from 'node:fs';
+import {renderer} from './tests/render.mjs';
+import {discover,provider} from './scripts/publication-review.mjs';
+import {linkGuide} from './scripts/link-review.mjs';
 import {setTimeout as pause} from 'node:timers/promises';
+import {auditInteractive} from './tests/interactive.mjs';
 import {auditPortal} from './tests/portal.mjs';
 const here = new URL('.',import.meta.url);
 const origin = 'https://harranemlab.github.io/microelectronics/';
@@ -10,13 +14,15 @@ const read = file => readFileSync(new URL(file,here),'utf8');
 const catalog = read('catalog.js');
 const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
 const people=array('people'), papers=array('papers'), news=array('news');
-const app=read('app.js')+'\n'+['study','evidence','experiments','outreach','scholarship','team','search','connections','science'].map(x=>read('modules/'+x+'.js')).join('\n');
+const app=read('app.js')+'\n'+['study','evidence','experiments','outreach','scholarship','team','search','connections','science','workbench'].map(x=>read('modules/'+x+'.js')).join('\n');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio explorer compare methods glossary faq activities science challenges review'.split(' '));
+const slugs=new Set('workbench planner matrix home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio explorer compare methods glossary faq activities science challenges review'.split(' '));
 const inspectedData=JSON.parse(read('data/manifest.json'));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
-const external=new Set(), dois=new Set(), problems=[], review=[], candidates=new Map(), citations=[];
+const external=new Set(), dois=new Set(), problems=[], review=[], citations=[], linkAlerts=[];
+const {get}=renderer();
+const guidance=linkGuide({origin,people,papers,coauthors,projects:get('projects'),linksAbroad:get('linksAbroad')});
 const safe=text=>String(text).replace(/[^\p{Letter}\p{Number}.,:()_ +%\/?-]/gu,' ').slice(0,180);
 function check(condition, message){if(!condition)problems.push(message)}
 const localFiles = new Set();
@@ -37,7 +43,7 @@ function inspect(href,base=origin){
  }else if(url.host==='doi.org'){
   check(dois.has(url.pathname.slice(1).toLowerCase())||extraDOIs.has(url.pathname.slice(1).toLowerCase()),'DOI not in catalogue '+url.href)
  }else{
-  url.hash='';external.add(url.href)
+  url.hash='';external.add(url.href);guidance.remember(url.href,base)
  }
 }
 for(const p of papers){
@@ -65,6 +71,7 @@ for(const m of people){
 for(const n of news)if(n.link)inspect(n.link);
 local('files/Harran-Microelectronics.pdf');
 local('data/reviewed.json');
+for(const name of ['review-tools.js','publication-review.md','publication-review.mjs','link-review.mjs'])local('scripts/'+name);
 const knownDOIs=new Set(dois);
 for(const r of JSON.parse(read('data/reviewed.json'))){
  const key=typeof r?.doi==='string'?r.doi.toLowerCase():'';
@@ -160,8 +167,8 @@ for(const page of pages){
  check(!html.includes('undefined')&&!html.includes('[object Object]'),'Template residue '+page);
  const data=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
  check(data.url===page,'Structured data '+page);
- for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261227g'),'Stale style '+file);
- check(html.includes('app.js?v=20261227g')&&html.includes('research.js?v=20261227g')&&html.includes('catalog.js?v=20261227g'),'Stale runtime '+file);
+ for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261228a'),'Stale style '+file);
+ check(html.includes('app.js?v=20261228a')&&html.includes('research.js?v=20261228a')&&html.includes('catalog.js?v=20261228a'),'Stale runtime '+file);
  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
  check(ids.length===new Set(ids).size,'Repeated HTML id '+file);
  for(const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g))inspect(m[1],page);
@@ -181,16 +188,14 @@ for(const f of inspectedData.files){
 }
 check((read('data/catalogue.bib').match(/^@/gm)||[]).length===papers.length,'BibTeX count');
 check((read('data/catalogue.ris').match(/^ER  -/gm)||[]).length===papers.length,'RIS count');
-const summary=['## Microelectronics research group',auditPortal(),pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
+const summary=['## Microelectronics research group',auditPortal(),auditInteractive(),pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
 const allowed=new Set('www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de marie-sklodowska-curie-actions.ec.europa.eu erasmus-plus.ec.europa.eu research-and-innovation.ec.europa.eu'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
+const crossReq=provider('api.crossref.org',agent);
+const openalex=provider('api.openalex.org',agent);
 async function crossref(path){
- try{
-  const r=await fetch('https://api.crossref.org/works'+path,{headers:{'User-Agent':agent,Accept:'application/json'},signal:AbortSignal.timeout(12500)});
-  if(!r.ok){await r.body?.cancel();return {code:r.status}}
-  return {item:(await r.json()).message};
- }catch{return {code:'timeout or network error'}}
- finally{await pause(1150)}
+ const {data,code}=await crossReq('/works'+path);
+ return {item:data?.message,code:code||'invalid response'}
 }
 async function verifyPapers(){
  const normal=s=>s.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[^a-z0-9]/g,'');
@@ -202,15 +207,7 @@ async function verifyPapers(){
   const n=item['is-referenced-by-count'];
   citations.push([safe(p.doi),Number.isInteger(n)?n:'n/a']);
  }
- for(const m of people.filter(m=>m.orcid)){
-  const q=new URLSearchParams({filter:'orcid:'+m.orcid+',type:journal-article',sort:'published',order:'desc',rows:'12',select:'DOI,title'});
-  const {item,code}=await crossref('?'+q);
-  if(!item){review.push('ORCID lookup '+m.name+' / '+code);continue}
-  for(const p of item.items||[]){
-   const doi=p.DOI?.toLowerCase();
-   if(doi&&!knownDOIs.has(doi))candidates.set(doi,safe(doi)+' · '+safe(p.title?.[0]||''));
-  }
- }
+ return discover({people,known:knownDOIs,crossref,openalex,review})
 }
 async function status(url,method){
  try{
@@ -220,7 +217,8 @@ async function status(url,method){
  }catch{return 0}
 }
 async function verifyLinks(){
- const groups=new Map(),byHost=new Map(),redirectList=[];
+ const groups=new Map(),byHost=new Map();
+ const alert=(href,reason)=>linkAlerts.push(guidance.format(href,reason));
  const record=(key,field)=>{
   if(!byHost.has(key))byHost.set(key,{ok:0,redirect:0,blocked:0,network:0,broken:0,retried:0,deferred:0});
   byHost.get(key)[field]++
@@ -247,11 +245,11 @@ async function verifyLinks(){
      record(host,'retried');await pause(1300);code=await status(href,'GET');
     }
     if(code>=200&&code<300){ok++;record(host,'ok')}
-    else if(code>=300&&code<400){redirects++;record(host,'redirect');redirectList.push(href)}
-    else if(code===404||code===410){record(host,'broken');problems.push('Broken link '+code+' / '+href)}
-    else{record(host,code>=400&&code<500?'blocked':'network');review.push((code||'Network error')+' / '+href)}
+    else if(code>=300&&code<400){redirects++;record(host,'redirect');alert(href,'Redirect '+code)}
+    else if(code===404||code===410){record(host,'broken');problems.push('Broken link '+code+' / '+href);alert(href,'Broken '+code)}
+    else{record(host,code>=400&&code<500?'blocked':'network');review.push((code||'Network error')+' / '+href);alert(href,code||'Network error')}
     if(code===429){
-     for(const deferred of group.slice(group.indexOf(href)+1)){record(host,'deferred');review.push('Deferred after rate limit / '+deferred)}
+     for(const deferred of group.slice(group.indexOf(href)+1)){record(host,'deferred');review.push('Deferred after rate limit / '+deferred);alert(deferred,'Deferred after rate limit')}
      break
     }
     if(group.length>1)await pause(900)
@@ -262,13 +260,15 @@ async function verifyLinks(){
  summary.push('### Link health by host','A retry is attempted once for a timeout or temporary server error. Access refusals and rate limits are reported separately.',
  'Host | OK | Redirect | Other 4xx | Server or network | 404/410 | Retried | Deferred','---|---:|---:|---:|---:|---:|---:|---:',
  ...Array.from(byHost,([host,n])=>[safe(host),n.ok,n.redirect,n.blocked,n.network,n.broken,n.retried,n.deferred].join(' | ')).sort(),'',
- ...redirectList.map(x=>'- Redirect · '+safe(x)),'');
+ '### Review links and alternatives · Bağlantılar ve alternatifler',
+ 'Check the original destination before editing. Group profiles, CVs and DOIs provide context when the original is unavailable.',
+ ...linkAlerts.sort(),'');
  summary.push('External links · '+ok+' successful responses and '+redirects+' redirects. Final destinations of redirects require manual review.');
 }
 if(!offline){
- await Promise.all([verifyPapers(),verifyLinks()]);
+ const [publicationSummary]=await Promise.all([verifyPapers(),verifyLinks()]);
+ summary.push(...publicationSummary);
  summary.push('### Crossref · '+new Date().toISOString().slice(0,10),'DOI | Citing works','---|---:',...citations.map(row=>row.join(' | ')));
- summary.push('### Recent ORCID matches outside the selected catalogue','Verify identity and relevance before adding a paper.',...Array.from(candidates.values(),s=>'- '+s));
 }
 summary.push('### Manual review · '+review.length,...review.map(x=>'- '+safe(x)),'### Local errors, broken links and DOI mismatches · '+problems.length,...problems.map(x=>'- '+safe(x)));
 console.log(summary.join('\n'));

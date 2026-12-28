@@ -10,13 +10,16 @@ function findPage(){
  const persons=term?people.filter(m=>matching(m.name+' '+m.en+' '+m.tr+' '+(m.orcid||''))||works.some(p=>p.members.includes(m.id))||institutes.some(p=>p.people.includes(m.id))||abroad.some(a=>study(a[4]).members.includes(m.id))):[];
  const grant=term?projects.filter(a=>matching([...a.title,...a.text,a.grant,...a.members.map(id=>member(id).name)].join(' '))):[];
  const pages=term?libraryGroups.flatMap(x=>x[1]).filter(k=>k!=='find'&&matching(menus[k].slice(0,2).join(' '))):[];
- const topics=term?topicRecords.filter(r=>termMatch(r.corpus,term)):[];
+ const topics=term?topicRecords.filter(r=>matching(r.corpus)).map(topicResult):[];
+ if(term)for(const r of undergraduateTopics.filter(item=>matching(item.corpus))){
+  topics.push(browse(undergraduateRoute(r.m),t('Undergraduate','Lisans')+' · '+esc(t(...r.title)))+' <small> · '+display(r.m)+'</small>')
+ }
  const results=[
   ...(term?allSearchResources(matching):[]),
   ['challenges',term?groupChallenges.filter(c=>matching([...c.title,...c.question,...c.test,...c.areas.flatMap(id=>field(id).name)].join(' '))).map(c=>browse('challenges/'+c.id,t(...c.title))):[]],
   ['clusters',term?themes.filter(row=>matching([...row[2],...row[5],...row[6],...row[3].map(id=>member(id).name)].join(' '))).map(r=>themeLink(r)):[]],
   ['questions',term?researchQuestions.filter(r=>matching([member(r[0]).name,...r.slice(2).flat()].join(' '))).map(([key,ref,name])=>browse('questions/'+key,t(...name))):[]],
-  ['students',topics.map(topicResult)],
+  ['students',topics],
   ['members',persons.map(m=>personLink(m))],
   ['national',institutes.map(a=>browse('national/'+a.u,t(...institutionFor(a.u).name)+' · '+t(...a.topic)))],
   ['world',abroad.map(a=>browse('world/'+a[0],a[1]+' · '+countryName(a[3])))],

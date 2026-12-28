@@ -2,14 +2,16 @@
 function research(){
  if(part==='studies')return studyCollection();
  const f=field(part);
- if(!f)return `<div class="wrap inner"><div class="tools">${topicLinks(['explorer','challenges','methods','glossary'])}</div>${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}
+ if(!f)return `<div class="wrap inner"><div class="tools">${topicLinks(['explorer','workbench','challenges','methods','glossary'])}</div>${subhead(t('Research Areas','Araştırma Alanları'),'grid')}${areas()}
  <div class="tools">${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}${guide('highlights')}${guide('national')}${guide('lab')}${guide('world')}${guide('timeline')}${guide('ideas')}${guide('partners')}</div>
  ${subhead(t('Six studies from the group','Gruptan altı çalışma'),'wave')}
  <div class="focuses">${fields.map(a=>`<article>${highlight(a)}${researchLink(a,t('Explore this area','Alanı incele')+ico('arrow',16))}</article>`).join('')}</div>
  ${network()}</div>${joinBand()}`;
  const list=papers.filter(p=>p.topics.includes(f.id)),related=projects.filter(a=>a.area===f.id);
  return `<div class="wrap inner"><div class="tools">${browse('research',t('All research areas','Tüm araştırma alanları'))}${browse('explorer?area='+f.id,titleFor('explorer'))}${browse('methods?area='+f.id,titleFor('methods'))}${browse('challenges?area='+f.id,titleFor('challenges'))}</div>${intro(t(...f.intro))}
- <div class="credits">${lineUp(f.members)}</div><div class="detail${f.figs.length?'':' single'}">${highlight(f)}${f.figs.length?`<div>${figures[f.figs[0]][0]!==f.study?`<p class="related">${t('From a related paper','İlgili başka bir makaleden')} · ${ex(url(study(figures[f.figs[0]][0])),esc(t(figures[f.figs[0]][6],figures[f.figs[0]][7])),'study')}</p>`:''}${figure(f.figs[0])}</div>`:''}</div>
+ <div class="credits fieldRoster">${t('Research interests','Bu alanla ilgilenen araştırmacılar')} · ${lineUp(f.members)}</div>
+ <div class="detail">${highlight(f)}${f.figs.length?`<div>${figures[f.figs[0]][0]!==f.study?`<p class="related">${t('From a related paper','İlgili başka bir makaleden')} · ${ex(url(study(figures[f.figs[0]][0])),esc(t(figures[f.figs[0]][6],figures[f.figs[0]][7])),'study')}</p>`:''}${figure(f.figs[0])}</div>`:visualSummary(study(f.study))}</div>
+ <div class="tools">${browse('workbench/'+f.id,t('Try an interactive model','Etkileşimli modeli dene'))}${browse('planner?area='+f.id,t('Plan a student project','Öğrenci projesi planla'))}</div>
  ${f.figs.length>1?`<div class="trio extra">${f.figs.slice(1).map(id=>figure(id)).join('')}</div>`:''}
  ${subhead(t('Selected work','Seçili çalışmalar'),'book')}${list.slice(0,3).map(p=>paper(p,true)).join('')}
  ${listLink({area:f.id},t('Browse and export all','Tümünü incele ve dışa aktar')+` (${list.length}) `+ico('arrow',17))}

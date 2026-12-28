@@ -59,6 +59,7 @@ function publicationView(){
 function publicationRecord(p){
  const detail=p.degree?degreeLabel(p.degree):t('Journal article','Dergi makalesi');
  const imageID=publishedVisuals[p.id];
+ const visual=imageID?figure(imageID):visualSummary(p);
  const facts=[
  [['Authors','Yazarlar'],authorLine(p)],
  [p.degree?['University','Üniversite']:['Journal','Dergi'],esc(p.journal)],
@@ -66,11 +67,11 @@ function publicationRecord(p){
  [p.degree?['Thesis record','Tez kaydı']:['DOI','DOI'],outlet(url(p),esc(p.doi||p.issue))]];
  if(p.supervisor)facts.push([['Supervisor','Danışman'],personLink(member(p.supervisor))]);
  const proj=projects.filter(a=>a.paper===p.id),related=themes.filter(r=>r[4].includes(p.id));
- return `<div class="wrap inner"><article class="recordLayout${imageID?' imageRecord':''}"><div><div class="recordType">${detail} · ${esc(p.date)} ${methodBadge(p)}</div>
+ return `<div class="wrap inner"><article class="recordLayout${visual?' imageRecord':''}"><div><div class="recordType">${detail} · ${esc(p.date)} ${methodBadge(p)}</div>
  <h2 lang="${p.degree||p.id==='soil'||p.language==='tr'?'tr':'en'}">${esc(p.title)}</h2>
  <dl class="citationData">${facts.map(([k,v])=>`<dt>${t(...k)}</dt><dd>${v}</dd>`).join('')}</dl>
  ${tags(p.topics)}<div class="tools"><button data-record="${p.id}">${ico('link',16)}${t('Copy page link','Sayfa bağlantısını kopyala')}</button><button data-cite="${p.id}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button><button data-bib="${p.id}">${ico('export',15)}BibTeX</button><button data-ris="${p.id}">${ico('export',15)}RIS / EndNote</button></div>
- <p class="fine">${esc(citation(p))}</p></div>${imageID?figure(imageID):''}</article>
+ <p class="fine">${esc(citation(p))}</p></div>${visual}</article>
  <div class="tools">${fixedPage('publications',t('All records','Tüm yayınlar'))}${browse('explorer?record='+p.id,titleFor('explorer'))}${p.id==='soil'?fixedPage('science'):''}${topicRecords.filter(r=>r.row[1]===p.id).map(r=>topicResult(r)).join(' ')}${p.members.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${proj.map(a=>browse('projects/'+a.id,t(...a.title))).join('')}${related.map(r=>themeLink(r)).join('')}</div></div>`
 }
 
@@ -233,13 +234,36 @@ async function bindAdditions(){
 }
 
 function updatesPage(){
- return `<div class="wrap inner">${editorPanel()}<h2>${t("Publication review","Yayın doğrulama")}</h2><div class="tools">${topicLinks(['publications','impact'])}${outlet('https://github.com/harranemlab/harranemlab.github.io/actions/workflows/microelectronics-audit.yml',t('Scheduled checks','Zamanlanmış denetimler'))}</div>
- ${intro(t('Review recent journal records by ORCID, or check a specific DOI. The scheduled catalogue check also lists potential additions for the editors.','Güncel makaleleri ORCID ile tarayın veya belirli bir DOI kaydını inceleyin. Zamanlanmış katalog denetimi de editörlere olası yeni yayınları listeler.'))}
- <form id="candidateLookup" class="topicFilters"><div class="filterStart"><label>${t('Researcher','Araştırmacı')}<select name="owner">${people.map(m=>`<option value="${m.id}">${display(m)}${m.orcid?'':' · DOI'}</option>`).join('')}</select></label>
- <label>${t('DOI, optional with ORCID','DOI, ORCID varsa isteğe bağlı')}<input name="doi" placeholder="10.…/…" type="text" maxlength="235"></label><button class="btn primary">${t('Check Crossref','Crossref’te ara')}</button></div>
- <p class="fine">${t('The search sends the public identifier to Crossref. Existing DOIs are skipped. Check the author, affiliation, year and source before selecting a record.','Arama sırasında genel tanımlayıcı Crossref’e iletilir. Var olan DOI kayıtları atlanır. Seçimden önce yazarı, kurumu, yılı ve kaynağı kontrol edin.')}</p></form>
+ const guide=base+'scripts/publication-review.md';
+ return `<div class="wrap inner">${editorPanel()}<h2>${t('Publication review','Yayın doğrulama')}</h2>
+ <div class="tools">${topicLinks(['publications','impact'])}<a class="textlink" href="${guide}">${t('Publication review guide','Yayın inceleme rehberi')} · TR / EN</a>
+ ${outlet(auditLink,t('Weekly candidates and links','Haftalık adaylar ve bağlantılar'))}</div>
+ ${intro(t('The weekly report checks all profiles against Crossref and OpenAlex. It uses ORCID where available and flags exact name matches for manual review otherwise. Check the author, affiliation, journal and date before selecting a paper.',
+ 'Haftalık rapor tüm profilleri Crossref ve OpenAlex üzerinden tarar. ORCID yoksa tam ad eşleşmelerini inceleme için işaretler. Makaleyi seçmeden önce yazarı, kurumu, dergiyi ve tarihi doğrulayın.'))}
+ <form id="candidateLookup" class="topicFilters"><div class="filterStart">
+ <label>${t('Researcher','Araştırmacı')}<select name="owner" required><option value="">${t('Select a researcher','Araştırmacı seçin')}</option>${[...people].sort(byFamilyName).map(m=>`<option value="${m.id}">${display(m)}${m.orcid?'':' · DOI'}</option>`).join('')}</select></label>
+ <label>${t('DOI, optional with ORCID','DOI, ORCID varsa isteğe bağlı')}<input name="doi" placeholder="10.…/…" type="text" maxlength="235"></label>
+ <label>${t('Sources','Kaynaklar')}<select name="source"><option value="cr">Crossref</option><option value="oa">${t('Crossref + OpenAlex (open access)','Crossref + OpenAlex (açık erişim)')}</option></select></label>
+ <button class="btn primary">${t('Check records','Kayıtları ara')}</button></div>
+ <p class="fine">${t('Search sends the public ORCID or DOI to Crossref. Only the second option sends article DOIs to OpenAlex. Suggested areas use title keywords. Check access and licence separately. Only new records can be exported.',
+ 'Arama, genel ORCID veya DOI bilgisini Crossref’e iletir. Yalnızca ikinci seçenek makale DOI’lerini OpenAlex’e gönderir. Alan önerileri başlıktaki sözcüklere dayanır. Erişimi ve lisansı ayrıca kontrol edin. Yalnızca yeni kayıtlar dışa aktarılabilir.')}</p></form>
  <p id="reviewStatus" role="status"></p><div id="reviewCandidates"></div><div class="tools"><button class="btn primary" id="reviewExport" disabled>${t('Export reviewed list','Doğrulanan listeyi indir')}</button></div>
  <p class="fine">${t('Selections are local. A repository maintainer must check the exported file and commit it as','Seçimler bu tarayıcıda kalır. Site sorumlusu dışa aktarılan dosyayı kontrol edip şu yola kaydetmelidir')} <code>microelectronics/data/reviewed.json</code>. ${t('The publications page lists these additions separately from the dated catalogue.','Yeni kayıtlar yayın sayfasında tarihli katalogdan ayrı listelenir.')}</p></div>`
+}
+
+async function accessPreview(rows,tools){
+ const ids=rows.map(r=>tools.doiKey(r.doi)).filter(id=>/^[a-z0-9./_()-]+$/i.test(id));
+ const links=new Map();
+ if(ids.length){
+  const query=new URLSearchParams({filter:'doi:'+ids.join('|'),per_page:ids.length,select:'doi,open_access,best_oa_location'});
+  const response=await fetch('https://api.openalex.org/works?'+query,{signal:AbortSignal.timeout(9500),credentials:'omit',redirect:'error'});
+  if(!response.ok)throw Error('OpenAlex unavailable');
+  for(const work of (await response.json()).results){
+   const id=tools.doiKey(work.doi);
+   if(ids.includes(id))links.set(id,tools.openURL(work))
+  }
+ }
+ return links
 }
 
 function bindUpdates(){
@@ -252,19 +276,36 @@ function bindUpdates(){
  form.onsubmit=async e=>{
   e.preventDefault();if(busy)return;clear();
   const m=member(form.elements.owner.value),id=form.elements.doi.value.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'');
-  if(!id&&!m.orcid||id&&!doiOK(id)){report.textContent=t('Enter a valid DOI for this researcher.','Bu araştırmacı için geçerli bir DOI girin.');return}
-  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  const askOA=form.elements.source.value==='oa';
+  if(!m||!id&&!m.orcid||id&&!doiOK(id)){report.textContent=t('Enter a valid DOI for this researcher.','Bu araştırmacı için geçerli bir DOI girin.');return}
   busy=true;for(const el of form.elements)el.disabled=true;
   try{
    report.textContent=t('Checking Crossref…','Crossref taranıyor…');
    const request=id?'/'+encodeURIComponent(id):'?'+new URLSearchParams({filter:'orcid:'+m.orcid+',type:journal-article',sort:'published',order:'desc',rows:'15',select:'DOI,title,author,published,container-title,type'});
-   const [approved,response]=await Promise.all([readReviewed(),fetch('https://api.crossref.org/works'+request,{signal:controller.signal,credentials:'omit'})]);
+   const [approved,response,tools]=await Promise.all([readReviewed(),fetch('https://api.crossref.org/works'+request,{signal:AbortSignal.timeout(15000),credentials:'omit'}),import(new URL(base+'scripts/review-tools.js?v=20261228a',document.baseURI).href)]);
    if(!response.ok)throw Error('Crossref unavailable');
-   old=approved;const {message}=await response.json();ready=crossrefRows(id?[message]:message.items,m.id,approved);
-   report.textContent=ready.length?`${t('Records to review','İncelenecek kayıtlar')} · ${ready.length}`:t('No new complete journal record was found.','Eklenecek eksiksiz yeni makale kaydı bulunamadı.');
-   results.innerHTML=ready.map((v,i)=>`<div class="reviewRow">${verifiedEntry(v)}<label><input type="checkbox" value="${i}"> ${t('I verified this work and its authorship','Yayını ve yazarlığı doğruladım')} · ${display(m)}</label></div>`).join('');
-  }catch{report.textContent=t('Could not retrieve all records. Please try again later. The published list is unchanged.','Kayıtlar alınamadı. Daha sonra tekrar deneyin. Yayındaki liste değişmedi.')}
-  finally{clearTimeout(timer);for(const el of form.elements)el.disabled=false;busy=false}
+   const {message}=await response.json();
+   if(id&&(!tools.doiKey(id)||tools.doiKey(message.DOI)!==tools.doiKey(id)))throw Error('Incorrect DOI');
+   old=approved;ready=crossrefRows(id?[message]:message.items,m.id,approved);
+   const existing=id&&[...papers,...approved].find(v=>v.doi?.toLowerCase()===id.toLowerCase());
+   const rows=existing?[{doi:existing.doi,title:existing.title,journal:existing.journal,authors:existing.authors,year:existing.year||existing.date?.slice(0,4)}]:ready;
+   let links=new Map(),unavailable=false;
+   if(askOA&&rows.length){
+    report.textContent=t('Checking open access…','Açık erişim kontrol ediliyor…');
+    try{links=await accessPreview(rows,tools)}catch{unavailable=true}
+   }
+   report.textContent=existing?t('Already in the catalogue. Preview only.','Kayıt zaten katalogda. Yalnızca ön izleme.'):
+    ready.length?`${t('Records to review','İncelenecek kayıtlar')} · ${ready.length}`:t('No new complete journal record was found.','Eklenecek eksiksiz yeni makale kaydı bulunamadı.');
+   if(unavailable)report.textContent+=' '+t('OpenAlex is unavailable. Crossref results are shown.','OpenAlex’e ulaşılamadı. Crossref sonuçları gösteriliyor.');
+   results.innerHTML=rows.map((v,i)=>{
+    const areas=tools.topics(v.title).map(k=>t(...field(k).name));
+    const link=links.get(tools.doiKey(v.doi));
+    const access=link?outlet(link,t('Open access candidate','Açık erişim adayı')+' · '+esc(new URL(link).hostname)):askOA&&!unavailable?t('No open link confirmed','Açık bağlantı doğrulanamadı'):'';
+    return `<div class="reviewRow">${verifiedEntry(v)}<p>${t('Suggested areas','Önerilen alanlar')} · ${areas.join(' · ')||t('Check manually','Elle inceleyin')}</p>${access}
+    ${existing?'':`<label><input type="checkbox" value="${i}"> ${t('I verified this work and its authorship','Yayını ve yazarlığı doğruladım')} · ${display(m)}</label>`}</div>`
+   }).join('');
+  }catch{report.textContent=t('Could not verify the records. Please try again later. The published list is unchanged.','Kayıtlar doğrulanamadı. Daha sonra tekrar deneyin. Yayındaki liste değişmedi.')}
+  finally{for(const el of form.elements)el.disabled=false;busy=false}
  }
 }
 

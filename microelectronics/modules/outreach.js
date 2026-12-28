@@ -204,24 +204,38 @@ function industryPage(){
  <section><h2>${t(...c.title)}</h2><div class="credits">${lineUp(f.members)}</div>
  <h3>${t('What to bring','Görüşme için gerekli bilgiler')}</h3><p>${t(...c.need)}</p><h3>${t('A possible first study','Olası ilk çalışma')}</h3>
  <p>${t(...c.plan)}</p><div class="tools">${researchLink(f,t('Research area','Araştırma alanı'))}${outlet(url(p),t('Relevant publication','İlgili yayın'))}</div>
- ${services(c.area)}<div class="brief-form"><label for="brief">${t('Describe your objective in a sentence','Hedefinizi bir cümleyle anlatın')}</label>
+ ${services(c.area)}<div class="brief-form">
+ <label for="recipient">${t('Who should receive your enquiry?','İletinizi kime yöneltmek istersiniz?')}</label>
+ <select id="recipient"><option value="">${t('Select a recipient','Alıcı seçin')}</option>
+ <optgroup label="${t('Researchers in this area','Bu alandaki araştırmacılar')}">${f.members.map(id=>`<option value="${id}">${display(member(id))}</option>`).join('')}</optgroup>
+ <option value="coordination">${t('General coordination','Genel koordinasyon')} · ${display(member('kircay'))}</option></select>
+ <label for="brief">${t('Describe your objective in a sentence','Hedefinizi bir cümleyle anlatın')}</label>
  <textarea id="brief" maxlength="550" rows="3" placeholder="${t('Omit confidential information.','Gizli bilgileri paylaşmayın.')}"></textarea>
  <label for="deliverable">${t('Desired first outcome','İlk aşamada beklenen çıktı')}</label>
  <select id="deliverable">${[t('Feasibility discussion','Yapılabilirlik görüşmesi'),t('Joint research proposal','Ortak araştırma önerisi'),t('Measurement plan','Ölçüm planı'),t('Student project','Öğrenci projesi')].map(a=>`<option>${a}</option>`).join('')}</select>
- <div class="actions"><a class="btn primary" id="draft" href="mailto:${lead}">${ico('mail',18)}${t('Open email draft','E-posta taslağını aç')}</a><button class="textlink" id="briefcopy">${ico('copy',17)}${t('Copy brief','Metni kopyala')}</button></div>
- <p class="fine">${t('The site keeps your text in this form only. Review the draft in your email app before sending it to','Metin yalnızca bu formda tutulur. Göndermeden önce taslağı e-posta uygulamanızda inceleyin. Alıcı')} ${lead}.</p></div>
+ <div class="actions"><a class="btn primary" id="draft" aria-disabled="true">${ico('mail',18)}${t('Open email draft','E-posta taslağını aç')}</a><button class="textlink" id="briefcopy" disabled>${ico('copy',17)}${t('Copy brief','Metni kopyala')}</button></div>
+ <p class="fine">${t('The site keeps your text in this form only. Review the draft in your email app before sending it to','Metin yalnızca bu formda tutulur. Göndermeden önce taslağı e-posta uygulamanızda inceleyin. Alıcı')} <span id="recipient-address" role="status">—</span>.</p></div>
  </section></div></div>`
 }
 
 function bindIndustry(){
  const c=currentCase(),title=t(...c.title);
  function prepare(){
-  const lines=[t('Dear Prof. Kırçay,','Sayın Prof. Dr. Kırçay,'),'',t('We would like to discuss a potential collaboration in the following area.','Aşağıdaki konuda bir iş birliği olasılığını görüşmek istiyoruz.'),title,$('#deliverable').value,$('#brief').value.trim(),'',t('Kind regards,','Saygılarımla,')];
+  const id=$('#recipient').value;
+  const person=id==='coordination'?member('kircay'):field(c.area).members.includes(id)?member(id):null;
+  const address=person?person.id+'@harran.edu.tr':'';
+  $('#recipient-address').textContent=address||'—';
+  $('#briefcopy').disabled=!address;
+  const link=$('#draft');
+  link.setAttribute('aria-disabled',String(!address));
+  if(!address){link.removeAttribute('href');return ''}
+  const name=display(person);
+  const lines=[t('Dear '+name+',','Sayın '+name+','),'',t('We would like to discuss a potential collaboration in the following area.','Aşağıdaki konuda bir iş birliği olasılığını görüşmek istiyoruz.'),title,$('#deliverable').value,$('#brief').value.trim(),'',t('Kind regards,','Saygılarımla,')];
   const text=lines.join('\n');
-  $('#draft').href='mailto:'+lead+'?subject='+encodeURIComponent(t('Collaboration','İş birliği')+' — '+title)+'&body='+encodeURIComponent(text);
+  link.href='mailto:'+address+'?subject='+encodeURIComponent(t('Collaboration','İş birliği')+' — '+title)+'&body='+encodeURIComponent(text);
   return text
  }
- $('#brief').oninput=prepare;$('#deliverable').onchange=prepare;
+ $('#recipient').onchange=prepare;$('#brief').oninput=prepare;$('#deliverable').onchange=prepare;
  $('#briefcopy').onclick=()=>copy(prepare());prepare()
 }
 

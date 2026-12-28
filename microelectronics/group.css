@@ -97,3 +97,39 @@
  .studyBand{padding:10pt 0}
  .teamRoster .person{margin:0!important}
 }
+
+/* Single study and equal-size overview use the same eight source records. */
+.seriesHead{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-bottom:18px}
+.seriesHead>span{font-weight:700;font-size:1.16rem;color:var(--ink)}
+.seriesHead .textlink{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.studyBand [hidden]{display:none!important}
+#study-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.studyTile{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:18px;overflow-wrap:anywhere}
+.studyTile h3{font-size:1.08rem;line-height:1.34;text-wrap:pretty}
+.studyTile>div{font-size:.96rem;color:var(--text);margin-bottom:auto}
+.studyTile .textlink,.methodSummary a{display:inline-flex;align-items:center;gap:6px;min-height:38px}
+.methodSummary{border:1px solid var(--line);border-radius:11px;background:var(--card);min-width:0;align-self:center}
+.methodSummary figcaption{padding:6px 14px;font-size:.92rem;color:var(--text)}
+.methodSummary .summaryArt{overflow-wrap:anywhere}
+.fieldRoster{margin-bottom:20px}
+#draft[aria-disabled="true"],#briefcopy:disabled{background:var(--pale);color:var(--text);cursor:not-allowed;box-shadow:none}
+#recipient-address{overflow-wrap:anywhere}
+@media (max-width:1060px){#study-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:610px){
+ #study-grid{grid-template-columns:minmax(0,1fr)}
+ .seriesHead{gap:0;margin-bottom:12px}
+ .studyTile .textlink{min-height:44px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .fieldTile:is(:hover,:focus-visible) .areaDrawing{animation:traceSignal 1.5s ease-out}
+ .fieldTile:is(:hover,:focus-visible) .areaDrawing :is(path,ellipse){animation:traceLine 1.2s ease-out}
+ @keyframes traceSignal{50%{filter:drop-shadow(0 0 4px #57ddff77)}}
+ @keyframes traceLine{0%{stroke-dasharray:420;stroke-dashoffset:420}100%{stroke-dasharray:420;stroke-dashoffset:0}}
+}
+@media print{#study-toggle{display:none}#study-grid{grid-template-columns:1fr 1fr}.studyTile{break-inside:avoid}}
+footer .footerlinks .textlink{color:#d5ecff}
+footer .footerlinks a:is(:focus-visible,:hover){color:#fff;text-decoration:underline;text-underline-offset:.22em}
+@media(max-width:1160px){
+ #links.opened .subOptions a{overflow-wrap:anywhere}
+ header #menubtn{min-width:36px}
+}

@@ -1,9 +1,4 @@
 'use strict';
-function byFamilyName(a,b){
- const family=m=>bareName(m).trim().split(/\s+/).at(-1);
- return family(a).localeCompare(family(b),'tr')||bareName(a).localeCompare(bareName(b),'tr')
-}
-
 function members(){
  const items={'':['Research team','Araştırma ekibi'],phd:['PhD students','Doktora öğrencileri'],msc:['MSc students','Yüksek lisans öğrencileri'],alumni:['Alumni','Mezunlar'],network:['Co-authorship','Ortak yazarlık']};
  const section=Object.hasOwn(items,part)?part:'';
@@ -15,7 +10,7 @@ function members(){
  `<div class="tools">${email(lead)}${browse('join',t('Explore thesis ideas','Tez fikirlerini incele'))}</div>`+subhead(t('Previous theses','Tamamlanmış tezler'))+papers.filter(p=>p.degree===section).map(thesisRow).join('');
  else body=`${subhead(t('Research team','Araştırma ekibi'),'users')}<div class="rosterHead"><p>${t('Listed alphabetically by surname.','Soyadına göre alfabetik sırayla listelenmiştir.')}</p>${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
  <div class="teamRoster">${[...people].sort(byFamilyName).map(person).join('')}</div>`;
- return `<div class="wrap inner">${tabs(items,'members',section)}<div class="tools relation">${topicLinks(['explorer','clusters','expertise','finder'])}</div>${body}</div>`
+ return `<div class="wrap inner">${tabs(items,'members',section)}<div class="tools relation">${topicLinks(['explorer','matrix','clusters','expertise','finder'])}</div>${body}</div>`
 }
 
 function profile(m){

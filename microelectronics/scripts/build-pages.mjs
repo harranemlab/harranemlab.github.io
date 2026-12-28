@@ -5,15 +5,18 @@ import {renderer,read} from '../tests/render.mjs';
 const root=new URL('../',import.meta.url),origin='https://harranemlab.github.io/microelectronics/';
 const date=process.argv.find(v=>v.startsWith('--date='))?.slice(7);
 if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Use an ISO date');
-const version='20261227g';
+const version='20261228a';
 const descriptions={
+ matrix:['Select a pair of researchers to see their shared work, interests and possible new projects.','İki araştırmacının ortak çalışmalarını, ilgi alanlarını ve olası projelerini inceleyin.'],
+ planner:['Build a 12-week study plan for a student project or thesis using your interests, skills and time.','İlgi alanınıza, becerilerinize ve ayırabileceğiniz süreye göre 12 haftalık proje veya tez planı oluşturun.'],
+ workbench:['Explore six interactive engineering models, adjust parameters and export plots and data.','Altı etkileşimli mühendislik modelini inceleyin, değişkenleri ayarlayın ve grafiklerle verileri indirin.'],
  explorer:['Follow the links between six fields, researchers, publications, projects and thesis topics.','Altı araştırma alanı ile araştırmacılar, yayınlar, projeler ve tez konuları arasındaki bağlantıları inceleyin.'],
  challenges:['Explore joint research proposals, methods, resources and expected outcomes across disciplines.','Disiplinler arası araştırma önerilerini, yöntemleri, gerekli kaynakları ve beklenen çıktıları inceleyin.'],
  methods:['Compare research methods through published examples and independent validation ideas.','Araştırma yöntemlerini yayımlanmış örnekler ve bağımsız sınama önerileriyle karşılaştırın.'],
  glossary:['Browse Turkish and English engineering terms, abbreviations and examples from the research catalogue.','Mühendislik terimlerini, Türkçe ve İngilizce karşılıklarını ve yayınlardaki örnekleri inceleyin.'],
  science:['Reproduce a published chart, examine measurement data and download teaching models.','Yayımlanmış bir grafiği yeniden üretin, ölçüm verilerini inceleyin ve eğitim modellerini indirin.'],
  review:['Explore publications and theses by year and download a group report for offline use.','Yayınları ve tezleri yıllara göre inceleyin ve grubun faaliyet raporunu çevrimdışı kullanım için indirin.'],
- compare:['Compare the methods, skills, resources and expected duration of up to three thesis topics.','Üç tez konusuna kadar yöntem, beceri, kaynak ve tahmini araştırma sürelerini karşılaştırın.'],
+ compare:['Compare the methods, skills and resources for up to three projects or thesis topics.','Üç proje veya tez konusunu yöntem, beceri ve kaynak gereksinimleri açısından karşılaştırın.'],
  faq:['Guidance for international students on research topics, language, supervision and formal applications.','Uluslararası öğrenciler için araştırma konuları, eğitim dili, danışmanlık ve resmî başvurular hakkında bilgi.'],
  activities:['Consult records of conference papers, university seminars, graduate research and awards.','Konferans bildirileri, üniversite seminerleri, mezun çalışmaları ve ödül kayıtlarını inceleyin.'],
  members:['Meet the research team and explore selected work and research topics.','Araştırma ekibini tanıyın, seçili çalışmaları ve araştırma konularını inceleyin.'],
@@ -48,12 +51,13 @@ function expand(html,dataset,language,view,engine){
   }
   html=html.replace(/(<main id="main" tabindex="-1">)[\s\S]*?<\/main>/,(_,a)=>a+content+'</main>')
  }
- const key=engine.get('moduleStyles[pageModules['+JSON.stringify(target)+']]');
- const styles=['site','group',...(key?[key]:[])].map(style=>'<link rel="stylesheet" '+(style===key?'data-section="'+key+'" ':'')+'href="'+prefix+style+'.css?v='+version+'">').join('\n');
- return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:connections|group|science|study)\.css[^"]*">\n/g,'')
+ const extra=engine.get('stylesForModule(pageModules['+JSON.stringify(target)+'])');
+ const styles=['site','group',...extra].map(style=>'<link rel="stylesheet" '+(extra.includes(style)?'data-section="'+style+'" ':'')+'href="'+prefix+style+'.css?v='+version+'">').join('\n');
+ return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:connections|group|science|study|roadmap|workbench)\.css[^"]*">\n/g,'')
   .replace(/<link rel="stylesheet" href="[^"]*site\.css[^"]*">/,styles)
-  .replace(/((?:app|catalog|research|modules\/[a-z]+)\.js\?v=)\w+/g,'$1'+version)
+  .replace(/((?:app|catalog|research|chip|modules\/[a-z]+)\.js\?v=)\w+/g,'$1'+version)
   .replace('id="skip">Skip to content','id="skip">'+(language==='tr'?'İçeriğe geç':'Skip to content'))
+  .replace(/class="brand"(?: aria-label="[^"]*")?/,'class="brand" aria-label="'+(language==='tr'?'Mikroelektronik Araştırma Grubu · Ana Sayfa':'Microelectronics Research Group · Home')+'"')
   .replace(/<span id="signature">[\s\S]*?<\/span>/,'<span id="signature">'+(language==='tr'?'<strong>Mikroelektronik</strong><small>Araştırma Grubu</small>':'<strong>Microelectronics</strong><small>Research Group</small>')+'</span>')
 }
 for(const lang of ['en','tr']){
@@ -78,7 +82,7 @@ for(const path of paths){
  if(!engines.has(key))engines.set(key,renderer(dataset,date));
  const engine=engines.get(key);
  const slug=dataset.member?'members':dataset.entry||'home';
- const rebuild=(dataset.member||/^(home|members|students|finder|projects|publications|international|visits|find|report|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
+ const rebuild=(dataset.member||/^(home|matrix|workbench|planner|updates|portfolio|members|students|finder|projects|publications|international|visits|find|report|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
  const view=rebuild?engine.render(slug,lang):null;
  const next=expand(html,dataset,lang,view,engine).replace(/[ \t]+$/gm,'');
  if(next!==html)write(path,next)

@@ -2,7 +2,9 @@
 function renderChip(canvas){
   const g=canvas.getContext('2d');
   if (!g) return;
-  const scale=2;
+  // Keep the backing store close to the displayed pixel count on small screens.
+  const target=canvas.clientWidth*(window.devicePixelRatio||1);
+  const scale=Math.min(2,Math.max(1,Math.ceil(target/310)/4));
   canvas.width=1240*scale;canvas.height=720*scale;
   g.scale(scale,scale);g.translate(695,365);
   const C=Math.cos(.60),S=Math.sin(.60);

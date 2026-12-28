@@ -201,7 +201,7 @@ function bindLab(){
 }
 
 function labDirectory(){
- return `<div class="wrap inner">${upLink()}${intro(t('Eight researchers, sixteen activities. Start with a guided example or compare models, inspect images and export numerical results.','Sekiz araştırmacıdan on altı uygulama. Temel bir örnekle başlayın veya modelleri karşılaştırıp görüntüleri işleyin ve sayısal sonuçları indirin.'))}
+ return `<div class="wrap inner">${upLink()}<div class="tools">${topicLinks(['workbench','planner'])}</div>${intro(t('Eight researchers, sixteen activities. Start with a guided example or compare models, inspect images and export numerical results.','Sekiz araştırmacıdan on altı uygulama. Temel bir örnekle başlayın veya modelleri karşılaştırıp görüntüleri işleyin ve sayısal sonuçları indirin.'))}
  <div class="focuses dirlist">${stations.map((s,i)=>`<article><div class="kicker">${ico(s.icon,20)} ${personLink(member(s.person))}</div><h2>${capLine(s)}</h2>
  <div class="pairs">${nav('lab/'+s.id,`<small>${t('Basic','Temel')}</small><span>${capLine(s)}</span>${ico('arrow',17)}`)}${nav('bench/'+s.id,`<small>${t('Advanced','İleri')}</small><span>${capLine(benches[i])}</span>${ico('arrow',17)}`)}</div></article>`).join('')}</div></div>`
 }

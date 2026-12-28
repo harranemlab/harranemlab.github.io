@@ -11,7 +11,7 @@ const {chromium}=createRequire(import.meta.url)('playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
 const origin='https://local.invalid';
 const prefix='/microelectronics/';
-const browser=await chromium.launch();
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
 try {
  for(const lang of ['tr','en']){
   for(const width of [390,1440])await run(lang,width)
@@ -57,6 +57,12 @@ async function run(lang,width){
  try {
   await visit('','.fieldTile');
   assert.equal(await el('.fieldTile').count(),6);
+  await click('#study-toggle');
+  assert.equal(await el('#study-grid .studyTile:visible').count(),8);
+  assert.equal(await el('#feature-frame').isVisible(),false);
+  await layout();
+  await click('#study-toggle');
+  await wait('#feature-frame .studyPrompt');
   const studies=new Set();
   for(let i=0;i<8;i++){
    studies.add(await el('#feature-frame .studyPrompt a').getAttribute('href'));
@@ -132,6 +138,52 @@ async function run(lang,width){
   const file=await download;
   assert.ok(file.suggestedFilename().endsWith('-'+lang+'.html'));
   assert.doesNotMatch(await readFile(await file.path(),'utf8'),/<script\b/i);
+
+  await visit('matrix/','.pairTable');
+  assert.equal(await el('.pairTable button').count(),56);
+  const pair='[data-a="fzadalar"][data-b="kircay"]';
+  await click(pair);
+  assert.ok(await el('.pairResult a[href*="/publications/biomedical/"]').count());
+  await click('[data-pair-view="grants"]');
+  assert.equal(await el(pair).getAttribute('data-count'),'1');
+  await click('[data-pair-view="shared"]');
+  await el(pair).press('ArrowRight');
+  assert.equal(await page.evaluate(()=>document.activeElement.dataset.b),'mhsuzer');
+  await click('[data-pair-reset]');
+  assert.equal(await el('.pairTable [aria-pressed=true]').count(),0);
+  await el('select[name=first]').selectOption('nbesli');
+  await el('select[name=second]').selectOption('ruknettin');
+  await wait('.pairResult .pairTitle');
+  await page.reload();
+  await wait('.pairResult .pairTitle');
+  assert.equal(await el('.pairTable [aria-pressed=true]').count(),2);
+  await layout();
+
+  await visit('#industry/analog','#recipient');
+  assert.equal(await el('#recipient optgroup option').count(),4);
+  assert.equal(await el('#draft').getAttribute('href'),null);
+  await el('#recipient').selectOption('fzadalar');
+  await el('#brief').fill('A&B + test');
+  const draft=await el('#draft').getAttribute('href');
+  assert.ok(draft.startsWith('mailto:fzadalar@harran.edu.tr?'));
+  assert.ok(decodeURIComponent(draft).includes('A&B + test'));
+  await el('#recipient').selectOption('coordination');
+  assert.match(await el('#draft').getAttribute('href'),/^mailto:kircay@/);
+  await layout();
+  await visit('#research/power','.methodSummary');
+  assert.equal(await el('.fieldRoster a').count(),3);
+  await visit('planner/','#planForm');
+  await el('#planForm [name=hours]').fill('8');
+  await click('#planForm button[type=submit]');
+  await wait('#planResult');
+  await layout();
+  await visit('workbench/','#wb-csv');
+  await click('#wb-play');
+  await page.waitForFunction(()=>document.querySelector('#wb-play').getAttribute('aria-pressed')==='true');
+  await click('#wb-play');
+  assert.equal(await el('#wb-play').getAttribute('aria-pressed'),'false');
+  await click('#wb-link');
+  await layout();
 
   await visit('publications/','#q');
   await el('#q').fill('https://doi.org/10.46578/humder.1741743');

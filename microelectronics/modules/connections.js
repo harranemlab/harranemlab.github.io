@@ -13,7 +13,7 @@ function connectionData(){
  return {record,focus,who,areas,members,works,portfolio,topics,related}
 }
 function connectionDiagram(d){
- const roster=people.slice().sort((a,b)=>a.name.split(' ').at(-1).localeCompare(b.name.split(' ').at(-1),'tr'));
+ const roster=people.slice().sort(byFamilyName);
  const areaY=i=>100*(i+.5)/fields.length,personY=i=>100*(i+.5)/roster.length;
  const paths=fields.flatMap((f,i)=>roster.flatMap((m,j)=>{
   if(!m.topics.includes(f.id))return [];
@@ -48,6 +48,7 @@ function explorerPage(){
  <section class="rgResults"><h2 id="rgHeading" tabindex="-1">${esc(title)}</h2>
  <div class="tools">${who?personLink(who,t('Research profile','Araştırmacı profili'),'textlink'):focus?researchLink(focus,t('About this area','Alanı tanı')):record?recordLink(record,t('Publication record','Yayın kaydı'),'textlink'):browse('members',t('The team','Ekip'))}
  ${focus?browse('methods?area='+focus.id,titleFor('methods'))+browse('portfolio?areas='+focus.id,t('PDF portfolio','PDF portföy')):''}
+ ${browse('matrix'+(who?'?first='+who.id:''),titleFor('matrix'))}
  ${selected==='topics'?browse('compare',titleFor('compare')):''}</div>
  <div class="rgChoices">${tabOptions.map(([k,name,n])=>{params.set('show',k);return `<a class="rgChoice" data-network="tab-${k}" href="#explorer?${esc(params.toString())}" ${selected===k?'aria-current="page"':''}>${name} <b>${n}</b></a>`}).join('')}</div>
  <div class="rgList" tabindex="0" role="region" aria-labelledby="rgHeading">${rows[selected]()||`<p>${t('No catalogue records for this selection. Choose another category or clear the selection.','Bu seçimle eşleşen katalog kaydı yok. Başka bir kategori seçin veya seçimi temizleyin.')}</p>`}</div>
@@ -79,7 +80,7 @@ function challengesPage(){
  ${intro(t('Each proposal connects two fields. The listed researchers work in those fields. Participation, facilities and funding need separate confirmation.','Her öneri iki araştırma alanını bir araya getiriyor. Adı geçen araştırmacılar bu alanlarda çalışıyor. Katılım, altyapı ve finansman ayrıca doğrulanmalıdır.'))}
  <div class="switchRow">${nav('challenges',t('All proposals','Tüm öneriler'),'pillChoice',!item&&!f)}${fields.map(a=>nav('challenges?area='+a.id,t(...shortAreas[a.id]),'pillChoice',!item&&a===f)).join('')}</div>
  <div class="rgTaskGrid${list.length===1?' rgSingle':''}">${list.map(c=>{
-  const contributors=people.filter(m=>m.topics.some(id=>c.areas.includes(id))).sort((a,b)=>a.name.split(' ').at(-1).localeCompare(b.name.split(' ').at(-1),'tr'));
+  const contributors=people.filter(m=>m.topics.some(id=>c.areas.includes(id))).sort(byFamilyName);
   return `<article><div class="rgPair">${c.areas.map(id=>nav('explorer?area='+id,ico(field(id).icon,19)+t(...shortAreas[id]))).join(' + ')}</div>
   <h2>${nav('challenges/'+c.id,t(...c.title))}</h2><p>${t(...c.question)}</p>
   <details${item?' open':''}><summary>${t('Method, resources and expected output','Yöntem, kaynaklar ve beklenen çıktı')}</summary>
@@ -109,4 +110,123 @@ function activitiesPage(){
  <div class="switchRow">${nav('activities',t('All','Tümü'),'pillChoice',!selected)}${sections.map(([k,name])=>nav('activities/'+k,name,'pillChoice',part===k)).join('')}</div>
  ${(selected?[selected]:sections).map(([,name,rows])=>`<section>${subhead(name)}${rows.length?`<div class="natCards">${rows.join('')}</div>`:intro(t('No verified entries are available in this category yet.','Bu kategoride henüz doğrulanmış kayıt yok.'))}</section>`).join('')}
  <div class="tools">${topicLinks(['stories','seminars','review'])+browse('news/calendar',t('Academic calendar','Akademik takvim'))}</div></div>`
+}
+
+// Count only catalogue co-authors and recorded project participants. A research
+// interest is a separate relationship, never evidence of authorship.
+function pairData(a,b){
+ const together=p=>p.members.includes(a.id)&&p.members.includes(b.id);
+ const shared=a.topics.filter(id=>b.topics.includes(id));
+ const ideas=groupChallenges.filter(({areas:[x,y]})=>
+  (a.topics.includes(x)&&b.topics.includes(y))||(a.topics.includes(y)&&b.topics.includes(x)));
+ return {
+  works:papers.filter(p=>p.doi&&together(p)),
+  grants:projects.filter(together),
+  shared,ideas,
+  topics:topicRecords.filter(r=>[a,b].includes(r.m)&&
+   (shared.includes(r.meta.area)||ideas.some(c=>c.areas.includes(r.meta.area))))
+ };
+}
+function pairDescription(data){
+ const n=data.works.length,m=data.grants.length,k=data.shared.length;
+ return t(`${n} joint article${n===1?'':'s'} · ${m} project${m===1?'':'s'} · ${k} shared interest${k===1?'':'s'}`,`${n} ortak makale · ${m} proje · ${k} ortak ilgi alanı`)
+}
+function matrixDetails(a,b){
+ if(!a||!b||a===b)return `<h2>${t('Choose two researchers','İki araştırmacı seçin')}</h2>
+  <p>${t('Select a cell or use both name lists. A dash indicates that the catalogue has no entry for this pair.','Bir hücre seçin veya iki listeden birer isim belirleyin. Çizgi, bu ikili için katalogda kayıt bulunmadığını gösterir.')}</p>
+  <div class="tools">${topicLinks(['explorer','expertise','challenges'])}</div>`;
+ const d=pairData(a,b);
+ const sections=[
+  [t('Joint articles','Ortak makaleler'),d.works.map(p=>compactWork(p))],
+  [t('Recorded projects','Kayıtlı ortak projeler'),d.grants.map(p=>`<li>${browse('projects/'+p.id,t(...p.title))}</li>`)]
+ ];
+ return `<div class="pairTitle">${personLink(a,bareName(a))}<span> × </span>${personLink(b,bareName(b))}</div>
+ <p class="pairMeta">${pairDescription(d)}</p>
+ ${sections.map(([name,rows])=>`<h3>${name}</h3>${rows.length?`<ul class="workLines">${rows.join('')}</ul>`:`<p>${t('No matching catalogue entry.','Katalogda eşleşen kayıt yok.')}</p>`}`).join('')}
+ <h3>${t('Shared interests','Ortak ilgi alanları')}</h3>
+ <div class="tools">${d.shared.map(id=>researchLink(field(id))).join('')||t('No shared field listed.','Ortak alan belirtilmemiş.')}</div>
+ <section class="pairProposals"><h3>${t('Ideas to explore','Olası çalışma konuları')}</h3>
+ <p>${t('Suggestions based on the two profiles. Supervision and joint work are unconfirmed.','İki profilin ilgi alanlarına göre sunulan önerilerdir. Ortak çalışma ve danışmanlık henüz kesinleşmemiştir.')}</p>
+ ${d.ideas.map(c=>`<p>${browse('challenges/'+c.id,t(...c.question))}</p>`).join('')}
+ ${d.topics.map(r=>`<p>${topicResult(r)}</p>`).join('')}
+ ${!d.topics.length&&!d.ideas.length?`<p>${t('No linked proposal yet.','İlişkili bir öneri henüz yok.')}</p>`:''}
+ <div class="tools">${topicLinks(['challenges','planner'])}</div></section>
+ <button type="button" class="textlink" data-copy-pair>${ico('link',17)}${t('Copy pair link','İkilinin bağlantısını kopyala')}</button>`
+}
+function matrixPage(){
+ const roster=[...people].sort(byFamilyName);
+ const first=member(param('first')),second=param('first')===param('second')?null:member(param('second'));
+ const select=(name,label,value,other)=>`<label>${label}<select name="${name}"><option value="">${t('Select a name','İsim seçin')}</option>${roster.map(m=>
+  `<option value="${m.id}"${m===value?' selected':''}${m===other?' disabled':''}>${esc(bareName(m))}</option>`).join('')}</select></label>`;
+ const states=[['works',t('Joint articles','Ortak makaleler')],['grants',t('Recorded projects','Kayıtlı projeler')],['shared',t('Shared interests','Ortak ilgi alanları')]];
+ const choice=states.some(([k])=>k===param('view'))?param('view'):'works';
+ const cell=(a,b,i,j)=>{
+  if(a===b)return '<td class="mxSelf"></td>';
+  const d=pairData(a,b),n=d[choice].length;
+  const title=esc(bareName(a)+' × '+bareName(b)+' · '+pairDescription(d));
+  const selected=(first===a&&second===b)||(first===b&&second===a);
+  return `<td><button type="button" aria-label="${title}" title="${title}" data-a="${a.id}" data-b="${b.id}" data-count="${n}" aria-pressed="${selected}" tabindex="${i===0&&j===1?0:-1}">${n||'–'}</button></td>`
+ };
+ return `<div class="wrap inner matrixView">
+ <p class="intro">${t('Read across a row to compare a researcher with the others. The numbers refer only to this catalogue.','Bir araştırmacının diğer üyelerle bağlantılarını satır boyunca inceleyin. Sayılar yalnızca bu katalogdaki kayıtları kapsar.')}</p>
+ <div class="pairControls">${select('first',t('First researcher','Birinci araştırmacı'),first,second)}
+ ${select('second',t('Second researcher','İkinci araştırmacı'),second,first)}
+ <button type="button" class="textlink" data-pair-reset>${t('Clear selection','Seçimi temizle')}</button></div>
+ <div class="pairLayout"><section class="pairBoard">
+ <div class="pairModes">${states.map(([k,label])=>`<button type="button" data-pair-view="${k}" aria-pressed="${choice===k}">${label}</button>`).join('')}</div>
+ <div class="pairScroll"><table class="pairTable" aria-label="${titleFor('matrix')}">
+ <thead><tr><th scope="col">${t('Researcher','Araştırmacı')}</th>${roster.map((m,i)=>`<th scope="col" title="${esc(bareName(m))}">${i+1}</th>`).join('')}</tr></thead>
+ <tbody>${roster.map((m,i)=>`<tr><th scope="row"><span>${i+1}</span> ${esc(bareName(m))}</th>${roster.map((b,j)=>cell(m,b,i,j)).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="fine">${t('Column numbers match the names on the left. Use the arrow keys to move, then Enter to select.','Sütun numaraları soldaki adlarla eşleşir. Yön tuşlarıyla ilerleyip Enter ile seçim yapabilirsiniz.')}</p>
+ <div class="tools">${fixedPage('explorer')}${fixedPage('expertise')}</div></section>
+ <section class="pairResult" aria-live="polite" aria-atomic="true">${matrixDetails(first,second)}</section></div></div>`
+}
+function bindMatrix(){
+ const host=$('.matrixView'),first=host.querySelector('[name=first]'),second=host.querySelector('[name=second]');
+ const cells=$$('.pairTable button'),modes=$$('.pairModes button');
+ const change=(mode,updateResult=true)=>{
+  const a=member(first.value),b=member(second.value);
+  for(const [select,other] of [[first,b],[second,a]])for(const opt of select.options)opt.disabled=opt.value===other?.id;
+  const view=mode||modes.find(x=>x.getAttribute('aria-pressed')==='true').dataset.pairView;
+  for(const m of modes)m.setAttribute('aria-pressed',String(m.dataset.pairView===view));
+  for(const cell of cells){
+   const {a:x,b:y}=cell.dataset;
+   cell.setAttribute('aria-pressed',String(!!a&&!!b&&[a.id,b.id].includes(x)&&[a.id,b.id].includes(y)));
+   if(mode){
+    const n=pairData(member(x),member(y))[mode].length;
+    cell.dataset.count=n;cell.textContent=n||'–'
+   }
+  }
+  query=new URLSearchParams({view});
+  if(a)query.set('first',a.id);
+  if(b)query.set('second',b.id);
+  history.replaceState(null,'','#matrix?'+query);
+  if(updateResult)host.querySelector('.pairResult').innerHTML=matrixDetails(a,b)
+ };
+ const focus=cell=>{for(const item of cells)item.tabIndex=item===cell?0:-1;cell.focus()};
+ host.onchange=()=>{
+  change();
+  if(first.value&&second.value&&window.matchMedia('(max-width: 920px)').matches)
+   host.querySelector('.pairResult').scrollIntoView({block:'start'})
+ };
+ host.onclick=e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.dataset.pairView)return change(btn.dataset.pairView,false);
+  if(btn.hasAttribute('data-copy-pair'))return copy(location.href);
+  if(btn.hasAttribute('data-pair-reset')){first.value=second.value='';change();return}
+  if(btn.dataset.a){
+   focus(btn);first.value=btn.dataset.a;second.value=btn.dataset.b;change();
+   if(window.matchMedia('(max-width: 920px)').matches)host.querySelector('.pairResult').scrollIntoView({block:'start'})
+  }
+ };
+ host.onkeydown=e=>{
+  const step={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];
+  if(!step||!e.target.dataset.a)return;
+  e.preventDefault();
+  let row=e.target.closest('tr').rowIndex,col=e.target.closest('td').cellIndex;
+  const rows=host.querySelector('table').rows;
+  do{row+=step[0];col+=step[1]}while(rows[row]?.cells[col]?.classList.contains('mxSelf'));
+  const target=rows[row]?.cells[col]?.querySelector('button');
+  if(target)focus(target)
+ }
 }
