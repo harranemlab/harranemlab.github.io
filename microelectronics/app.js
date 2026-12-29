@@ -33,8 +33,71 @@ function dateBox(d){
 function heading(id,name,icon){
  return `<div class="sectionhead"><h2>${ico(icon,26)}${name}</h2>${nav(id,t('View all','Tümü'),'more')}</div>`
 }
+function offlineTools(){
+ if(!['workbench','toolbox','analysis','lab','bench','planner','learning'].includes(page))return '';
+ const currentArea=fields.some(f=>f.id===part)?'/'+part:'';
+ const routes=[['workbench',t('Experiments','Deneyler')],['toolbox',t('Calculators','Hesaplayıcılar')],['analysis',t('CSV analysis','CSV analizi')],['learning',t('Student centre','Öğrenci merkezi')]];
+ return `<div class="wrap offlineTools">
+ <div class="studyLinks" role="navigation" aria-label="${t('Study tools','Çalışma araçları')}">${routes.map(([key,label])=>nav(key+(key==='learning'?'':currentArea),label,'',page===key)).join('')}</div>
+ <div id="lab-pack" hidden><button id="lab-offline" type="button" aria-describedby="offline-status" disabled></button>
+ <span id="offline-status" role="status"></span></div></div>`
+}
+async function bindOffline(){
+ const button=$('#lab-offline');
+ if(!button||!window.isSecureContext||!('serviceWorker' in navigator)||!('caches' in window))return;
+ const pack=$('#lab-pack'),status=$('#offline-status');
+ const scope=new URL(base||'./',location.href).href,worker=new URL('offline.js',scope).href;
+ const prefix='hu-microelectronics-lab-'+new URL(scope).pathname+'-';
+ const lookup=async()=>{
+  const entry=(await navigator.serviceWorker.getRegistrations()).find(item=>item.scope===scope);
+  if(entry&&[entry.installing,entry.waiting,entry.active].some(item=>item&&item.scriptURL!==worker))throw Error('Another worker uses this scope');
+  return entry
+ };
+ function ready(installed){
+  button.disabled=false;
+  button.dataset.installed=String(installed);
+  button.textContent=installed?t('Remove offline copy','Çevrim dışı kopyayı kaldır'):t('Make available offline','Çevrim dışı kullan');
+  status.textContent=installed?t('Saved on this device. Reopen this page to work offline.','Bu cihaza kaydedildi. İnternetsiz çalışmak için bu sayfayı yeniden açın.'):t('Includes experiments, calculators, CSV analysis and study plans in both languages.','Deneyler, hesaplama araçları, CSV analizi ve çalışma planları iki dilde kaydedilir.')
+ }
+ try{
+  const registration=await lookup();
+  const saved=registration?.active&&await caches.match(new URL('tr/workbench/',scope).href,{cacheName:prefix+'20261229a'});
+  ready(!!saved);
+  pack.hidden=false
+ }catch{return}
+ button.onclick=async()=>{
+  button.disabled=true;
+  const remove=button.dataset.installed==='true';
+  status.textContent=remove?t('Removing…','Kaldırılıyor…'):t('Saving… Keep this page open.','Kaydediliyor… Sayfayı açık tutun.');
+  try{
+   const registration=await lookup();
+   if(remove){
+    if(registration)await registration.unregister();
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(key=>key.startsWith(prefix)).map(key=>caches.delete(key)));
+    ready(false);
+    status.textContent=t('Offline copy removed. Your saved work is unchanged.','Çevrim dışı kopya kaldırıldı. Kayıtlı çalışmalarınız korundu.');
+    return
+   }
+   const entry=await navigator.serviceWorker.register(worker,{scope,updateViaCache:'none'});
+   const job=entry.installing||entry.waiting||entry.active;
+   await new Promise((resolve,reject)=>{
+    function check(){
+     if(job.state==='activated')resolve();
+     else if(job.state==='redundant')reject(Error('Installation failed'));
+     else job.addEventListener('statechange',check,{once:true})
+    }
+    check()
+   });
+   ready(true)
+  }catch{
+   button.disabled=false;
+   status.textContent=t('Could not update the offline copy. Check your connection and storage, then try again.','Çevrim dışı kopya güncellenemedi. Bağlantıyı ve depolama alanını kontrol edip yeniden deneyin.')
+  }
+ }
+}
 function banner(title){
- return `<div class="banner"><div class="wrap">${crumbs()}<h1>${title}</h1></div></div>`
+ return `<div class="banner"><div class="wrap">${crumbs()}<h1>${title}</h1></div></div>${offlineTools()}`
 }
 const email=addr=>`<a class="textlink" href="mailto:${esc(addr)}">${ico('mail',17)}${esc(addr)}</a>`;
 const normalize=q=>q.toLowerCase().replaceAll('ı','i').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -94,9 +157,10 @@ Object.assign(icons,{
  export:'M5 13v6h14v-6M12 3v12m-5-5 5 5 5-5',network:'M15 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M7 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M23 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M10 8l-5 7m9-7 5 7M7 18h10'
 });
 // Use actual static URLs for landing pages. Filtered and drill-down views retain shareable hashes.
-const landingPages=new Set('matrix workbench planner explorer challenges activities compare faq methods glossary review science members finder students students/msc students/phd international publications clusters technical portfolio data gallery feeds software visits expertise archive apply cases seminars funding stories inventory questions timeline updates impact briefs projects highlights national world report find roadmap ecosystem'.split(' '));
+const landingPages=new Set('toolbox analysis learning quality matrix workbench planner explorer challenges activities compare faq methods glossary review science members finder students students/msc students/phd international publications clusters technical portfolio data gallery feeds software visits expertise archive apply cases seminars funding stories inventory questions timeline updates impact briefs projects highlights national world report find roadmap ecosystem'.split(' '));
 function routeHref(route){
  if(route==='home')return base+(keepLanguage?lang+'/':'./');
+ if(['industry','technical','cases','portfolio'].includes(page)&&/^(industry|technical|cases|portfolio)(?:[/?]|$)/.test(route))return '#'+esc(route);
  if(landingPages.has(route))return base+lang+'/'+route+'/';
  return pageRoot()+'#'+esc(route)
 }
@@ -288,11 +352,12 @@ function paper(p,short=false){
  const linkName=p.degree?t('Thesis record','Tez kaydı'):'DOI';
  const detail=p.degree?`${degreeLabel(p.degree)} · ${uni()}`:esc(p.journal)+(short?'':', '+esc(p.issue));
  const photo=!short&&publishedVisuals[p.id];
- return `<article class="paper"><div class="qPaper${photo?' hasFigure':''}"><div>${methodBadge(p)}<div class="meta"><span>${p.date.slice(0,4)}</span> ${detail}</div>
+ const picture=photo?figure(photo):!short&&page==='publications'?studyPreview(p):'';
+ return `<article class="paper"><div class="qPaper${picture?' hasFigure':''}"><div>${methodBadge(p)}<div class="meta"><span>${p.date.slice(0,4)}</span> ${detail}</div>
  <h3${p.degree||p.id==='soil'||p.language==='tr'?' lang="tr"':''}>${recordLink(p,esc(p.title),'recordTitle')}</h3><p>${authorLine(p)}</p>
  ${p.degree?`<p>${t('Supervisor','Danışman')} · ${personLink(member(p.supervisor))}</p>`:''}
  ${short?'':tags(p.topics)}<div class="tools">${ex(url(p),ico('link',16)+linkName)}<button data-cite="${p.id}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button>
- <button data-ris="${p.id}">${ico('export',16)}RIS · EndNote</button><button data-bib="${p.id}">${ico('export',16)}BibTeX</button></div></div>${photo?figure(photo):''}</div></article>`
+ <button data-ris="${p.id}">${ico('export',16)}RIS · EndNote</button><button data-bib="${p.id}">${ico('export',16)}BibTeX</button></div></div>${picture}</div></article>`
 }
 const param=key=>query.get(key)||'';
 function selection(){
@@ -645,7 +710,7 @@ function groupOverview(){
  <div class="leadline"><div class="kicker">${department()}</div><h2>${nav('members',t('Meet our team','Ekibimizi tanıyın')+ico('arrow',19),'featurelink')}</h2>
  <p>${t('Explore the questions our researchers are working on, the methods they use and the results they have published.','Araştırmacılarımızın üzerinde çalıştığı soruları, kullandığı yöntemleri ve yayımladığı sonuçları inceleyin.')}</p>
  <p>${t('Group leader','Grup yürütücüsü')} · ${personLink(member('kircay'))}</p>
- <div class="tools">${fixedPage('matrix')}${fixedPage('planner')}</div>
+ <div class="tools">${fixedPage('matrix')}${fixedPage('learning')}${fixedPage('planner')}</div>
  ${downloadLink('files/Research-partners-en.pdf',t('Research partner profile','İngilizce grup tanıtımı')+' · PDF')}</div>
  <div><div class="kicker">${t('Research in numbers','Sayılarla araştırma')}</div><div class="countrow">${counts.map(([k,n,label])=>nav(k,`<b>${n}</b><span>${label}</span>`)).join('')}</div>
  <small>¹ ${t('Affiliations in selected joint works, including preprints.','Ön baskılar dâhil seçili ortak çalışmalardaki kurumlar.')}</small></div></section>`
@@ -820,6 +885,10 @@ function localLinks(m){
 }
 
 const directory={
+ toolbox:['Engineering calculators','Mühendislik hesaplayıcıları','chip'],
+ analysis:['CSV analysis and code','CSV analizi ve örnek kodlar','grid'],
+ learning:['Student centre','Öğrenci merkezi','cap'],
+ quality:['Content review','İçerik denetimi','book'],
  matrix:['Collaboration matrix','İş birliği matrisi','network'],
  workbench:['Interactive experiments','Etkileşimli deneyler','wave'],
  planner:['12-week study plan','12 haftalık çalışma planı','calendar'],
@@ -867,8 +936,8 @@ const topicLinks=ids=>ids.map(k=>browse(k,titleFor(k))).join('');
 const libraryGroups=[
  [['Research','Araştırma'],['explorer','challenges','methods','clusters','questions','research','highlights','publications','projects','roadmap','ideas','impact','report']],
  [['People and partners','Ekip ve ortaklıklar'],['matrix','expertise','members','finder','ecosystem','national','world','mentors','partners','industry','technical','international','portfolio','briefs','cases']],
- [['Resources','Kaynaklar'],['workbench','science','glossary','review','activities','archive','software','feeds','gallery','data','open','facilities','inventory','timeline','seminars','news','lab']],
- [['Get involved','Katılım'],['visits','students','planner','compare','faq','funding','stories','join','apply','contact','find','explore']]
+ [['Resources','Kaynaklar'],['workbench','toolbox','analysis','quality','science','glossary','review','activities','archive','software','feeds','gallery','data','open','facilities','inventory','timeline','seminars','news','lab']],
+ [['Get involved','Katılım'],['visits','learning','students','planner','compare','faq','funding','stories','join','apply','contact','find','explore']]
 ];
 function portalNav(){return primaryMenu()}
 function portalHome(){
@@ -1384,7 +1453,7 @@ function collabOpportunities(){
 }
 
 const auditLink='https://github.com/harranemlab/harranemlab.github.io/actions/workflows/microelectronics-audit.yml';
-const lastValidation='2026-12-28';
+const lastValidation='2026-12-29';
 const reportYears=['2026'];
 
 const datasetEntries=[
@@ -1404,7 +1473,7 @@ function quickNavigation(){
  ].map(([key,icon,en,tr])=>nav(key,ico(icon)+t(en,tr),'',page===key)).join('')}</div>`
 }
 function verificationStamp(){
- return `<div class="wrap qStamp"><span>${t('Last technical check','Son teknik doğrulama')} · <time datetime="${lastValidation}">${fullDate(lastValidation)}</time></span>${nav('archive')}${fixedPage('updates',t('Editor tools','Editör araçları'))}</div>`+quickNavigation()
+ return `<div class="wrap qStamp"><span>${t('Last technical check','Son teknik doğrulama')} · <time datetime="${lastValidation}">${fullDate(lastValidation)}</time></span>${nav('archive')}${fixedPage('quality')}${fixedPage('updates',t('Editor tools','Editör araçları'))}</div>`+quickNavigation()
 }
 
 // Each theme is a suggestion for connecting existing records, not a new research unit.
@@ -1492,19 +1561,19 @@ const briefNote=['These documents outline possible collaborations. Funding, part
 const feedPath=(k,l)=>'feeds/'+k+'-'+l+'.xml';
 const sectionGroups=[
  ['home',[]],
- ['research',['explorer','workbench','challenges','clusters','methods','questions','highlights','facilities','roadmap']],
+ ['research',['explorer','workbench','toolbox','analysis','challenges','clusters','methods','questions','highlights','facilities','roadmap']],
  ['members',['finder','matrix','expertise','ecosystem','mentors','stories','activities']],
- ['publications',['review','science','glossary','impact','archive','data','software','feeds']],
+ ['publications',['review','science','glossary','impact','archive','data','software','feeds','quality']],
  ['projects',['ideas','portfolio','briefs','technical','industry','cases']],
  ['national',['international','world','partners','visits']],
- ['join',['students','planner','compare','faq','funding','apply','news','contact','explore']]
+ ['join',['learning','students','planner','compare','faq','funding','apply','news','contact','explore']]
 ];
 function labelForNav(k){
- const names={planner:['Build a study plan','Çalışma planı oluştur'],compare:['Compare topics','Konuları karşılaştır'],national:['Collaborations','İş birlikleri'],join:['Join us','Bize katılın'],'students/msc':['MSc topics','Yüksek lisans konuları'],'students/phd':['PhD topics','Doktora konuları'],explore:['All pages','Tüm sayfalar']};
+ const names={toolbox:['Calculators','Hesaplayıcılar'],analysis:['CSV and code','CSV ve kodlar'],planner:['Build a study plan','Çalışma planı oluştur'],compare:['Compare topics','Konuları karşılaştır'],national:['Collaborations','İş birlikleri'],join:['Join us','Bize katılın'],'students/msc':['MSc topics','Yüksek lisans konuları'],'students/phd':['PhD topics','Doktora konuları'],explore:['All pages','Tüm sayfalar']};
  return names[k]?t(...names[k]):titleFor(k)
 }
 function primaryMenu(){
- const shortcuts='<div class="mobileShortcuts">'+['workbench','planner','find'].map((k,i)=>nav(k,ico(['wave','calendar','search'][i],18)+[t('Experiments','Deneyler'),t('Planner','Plan oluştur'),t('Search','Ara')][i])).join('')+'</div>';
+ const shortcuts='<div class="mobileShortcuts">'+['workbench','toolbox','learning','find'].map((k,i)=>nav(k,ico(['wave','chip','cap','search'][i],18)+[t('Experiments','Deneyler'),t('Tools','Araçlar'),t('Students','Öğrenci'),t('Search','Ara')][i])).join('')+'</div>';
  return shortcuts+sectionGroups.map(([key,items])=>{
   const title=labelForNav(key);
   const main=nav(key,title,'topChoice',page===key&&!current&&!part);
@@ -1656,7 +1725,7 @@ function trackChoice(target){
 
 function outline(){
  const main=$('#main'),host=main.querySelector('.wrap.inner');
- if(!host||['home','find','explorer','workbench','planner','matrix','compare','review','lab','bench','apply','portfolio','updates','publications'].includes(page))return;
+ if(!host||['home','find','explorer','workbench','toolbox','analysis','learning','quality','planner','matrix','compare','review','lab','bench','apply','portfolio','updates','publications'].includes(page))return;
  const headings=Array.from(host.querySelectorAll('h2')).filter(h=>!h.closest('details,[hidden]')&&h.textContent.trim().length>0);
  if(headings.length<3)return;
  const navEl=document.createElement('nav');navEl.className='pageOutline';navEl.setAttribute('aria-label',t('On this page','Bu sayfada'));
@@ -1677,7 +1746,7 @@ function enhanceView(){
  if(page==='publications'&&study(part))eventData('publication_view',part);
  outline();
  const area=$('#main .wrap.inner');
- if(area&&!area.querySelector('.pageOutline')&&!['apply','bench','lab','updates','explorer','matrix'].includes(page)){
+ if(area&&!area.querySelector('.pageOutline')&&!['apply','bench','lab','updates','explorer','matrix','workbench','analysis','quality','toolbox','learning'].includes(page)){
   const bar=document.createElement('div');bar.className='standPrint';
   bar.innerHTML=`<button class="textlink" type="button">${ico('export',16)} ${t('Print / PDF','Yazdır / PDF')}</button>`;
   bar.querySelector('button').onclick=()=>window.print();area.append(bar)
@@ -1686,6 +1755,7 @@ function enhanceView(){
 
 menus.bench=['Advanced experiments','İleri uygulamalar'];
 const views={
+ toolbox:()=>toolboxPage(),analysis:()=>analysisPage(),learning:()=>learningPage(),quality:()=>qualityPage(),
  matrix:()=>matrixPage(),workbench:()=>workbenchPage(),planner:()=>roadmapPage(),
  explorer:()=>explorerPage(),challenges:()=>challengesPage(),activities:()=>activitiesPage(),
  compare:()=>comparePage(),faq:()=>faqPage(),
@@ -1769,6 +1839,7 @@ function render(){
  <div class="footerlinks">${nav('explore')}${fixedPage('explorer')}${fixedPage('science')}${fixedPage('review')}${fixedPage('international')}${fixedPage('portfolio')}${fixedPage('feeds')}${nav('members')}${nav('news/calendar',t('Calendar','Takvim'))}${nav('contact')}${ex(dep+'/duyurular',t('Department news','Bölüm duyuruları'))}</div>`;
  $('#qualityFoot').innerHTML=verificationStamp();
  if(page==='national')$('#nat-owner').onchange=e=>{location.hash='national'+(e.target.value?'?author='+e.target.value:'')};
+ bindOffline();
  if(page==='students')bindGraduate();
  if(page==='compare')bindCompare();
  if(page==='international')bindCallCalendar();
@@ -1777,6 +1848,11 @@ function render(){
  if(page==='matrix')bindMatrix();
  if(page==='planner')bindRoadmap();
  if(page==='workbench')bindWorkbench();
+ if(page==='toolbox')bindToolbox();
+ if(page==='learning')bindLearning();
+ if(page==='analysis')bindAnalysis();
+ if(page==='quality')bindQuality();
+ if(page==='publications'&&study(part))bindResearchFile();
  if(page==='updates')bindUpdates();
  if(page==='apply')bindProposal();
  if(page==='find')$('#siteSearch').onsubmit=e=>{e.preventDefault();location.hash='find?q='+encodeURIComponent($('#domainQ').value.trim())};
@@ -1792,11 +1868,12 @@ function render(){
  enhanceView()
 }
 const pageModules={
+ toolbox:'toolbox',analysis:'analysis',learning:'study',quality:'quality',
  matrix:'connections',workbench:'workbench',planner:'study',
  explorer:'connections',challenges:'connections',activities:'connections',compare:'study',faq:'study',
  methods:'science',glossary:'science',science:'science',review:'science',
  "lab":"experiments","bench":"experiments","publications":"scholarship","impact":"scholarship","archive":"scholarship","open":"scholarship","timeline":"scholarship","data":"scholarship","software":"scholarship","feeds":"scholarship","updates":"scholarship","members":"team","ecosystem":"team","expertise":"team","finder":"team","mentors":"team","questions":"team","stories":"team","international":"outreach","partners":"outreach","briefs":"outreach","portfolio":"outreach","technical":"outreach","industry":"outreach","cases":"outreach","visits":"outreach","ideas":"outreach","apply":"outreach","funding":"outreach","students":"study","join":"study","seminars":"study","news":"study","research":"evidence","projects":"evidence","facilities":"evidence","inventory":"evidence","highlights":"evidence","gallery":"evidence","roadmap":"evidence","report":"evidence","explore":"evidence","clusters":"evidence","national":"evidence","world":"evidence","find":"search"};
- const moduleStyles={workbench:'workbench',connections:'connections',science:'science',study:'study',outreach:'study'};
+ const moduleStyles={analysis:'analysis',toolbox:'toolbox',quality:'quality',scholarship:'dossier',workbench:'workbench',connections:'connections',science:'science',study:'study',outreach:'study'};
  const stylesForModule=key=>[moduleStyles[key],key==='study'?'roadmap':null].filter(Boolean);
  const loadedModules=new Map(),readyModules=new Set();
  let routeEpoch=0;
@@ -1804,13 +1881,13 @@ const pageModules={
   if(loadedModules.has(key))return loadedModules.get(key);
   for(const style of stylesForModule(key))if(!document.querySelector('link[data-section="'+style+'"]')){
    const link=document.createElement('link');
-   link.rel='stylesheet';link.dataset.section=style;link.href=base+style+'.css?v=20261228a';
+   link.rel='stylesheet';link.dataset.section=style;link.href=base+style+'.css?v=20261229a';
    link.onerror=()=>link.remove();
    document.head.append(link)
   }
   const p=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=base+'modules/'+key+'.js?v=20261228a';
+   script.src=base+'modules/'+key+'.js?v=20261229a';
    script.onload=()=>{readyModules.add(key);resolve()};
    script.onerror=()=>{script.remove();loadedModules.delete(key);reject(new Error(key))};
    document.head.appendChild(script)

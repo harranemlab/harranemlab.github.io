@@ -9,16 +9,20 @@ const fieldExperiments=(()=>{
  const fLabel=()=>t('Frequency (Hz)','Frekans (Hz)');
  const gain=()=>t('Gain (dB)','Kazanç (dB)');
  const percent=(a,b)=>num(100*a/b,1)+'%';
- function analog({R,C,G,GBW}){
+ function analogCorners({R,C,G,GBW}){
   const fc=1e6/(2*PI*R*C),fb=1000*GBW/G;
+  // Positive solution of (1 + x/fc²)(1 + x/fb²) = 2 for x = f².
+  const sum=fc**2+fb**2;
+  const combined=sqrt(2*(fc*fb)**2/(sum+hypot(sum,2*fc*fb)));
+  return {fc,fb,combined}
+ }
+ function analog(v){
+  const {G}=v,{fc,fb,combined}=analogCorners(v);
   const db=(f,cut)=>-10*log10(1+(f/cut)**2);
   const rows=xlog(1,6,f=>{
    const ideal=20*log10(G)+db(f,fc),error=db(f,fb);
    return [f,ideal,ideal+error,error]
   });
-  // Positive solution of (1 + x/fc²)(1 + x/fb²) = 2 for x = f².
-  const sum=fc**2+fb**2;
-  const combined=sqrt(2*(fc*fb)**2/(sum+hypot(sum,2*fc*fb)));
   return {headers:['frequency_Hz','ideal_dB','finite_GBW_dB','difference_dB'],rows,
    plots:[{x:fLabel(),y:gain(),log:true,series:[[1,t('Ideal op-amp','İdeal yükselteç')],[2,t('Finite bandwidth','Sınırlı bant')]]}],
    summary:[[num(fc)+' Hz',t('RC corner','RC kesimi')],[num(combined)+' Hz',t('Combined −3 dB','Toplam −3 dB')],[percent(fc-combined,fc),t('Bandwidth loss','Bant kaybı')]]}
@@ -52,9 +56,13 @@ const fieldExperiments=(()=>{
    chart:smithGraphic(start,end,rows),
    summary:[[num(start[2],4),t('Initial |Γ|','İlk |Γ|')],[num(end[2],4),t('Adjusted |Γ|','Yeni |Γ|')],[num((1+end[2])/(1-end[2]),3),t('Standing wave ratio','Duran dalga oranı')]]}
  }
- function agriculture({nodes,idle,energy,period}){
+ function sensorBudget({idle,energy,period}){
   // Idle in mW. mJ / s = mW. Hold at the cut-off after shutdown.
   const draw=idle+energy/period,hours=25*(25-.25)/(2*3.6*draw);
+  return {draw,hours}
+ }
+ function agriculture(v){
+  const {nodes}=v,{draw,hours}=sensorBudget(v);
   const rows=measured.map(([h,v])=>{
    const volts=sqrt(max(.25,25-2*draw*h*3.6/25));
    return [h,v,volts,volts-v]
@@ -71,7 +79,7 @@ const fieldExperiments=(()=>{
   const peak=max(watts(min(pivot,200/11)),watts(max(pivot,400/11)));
   return {watts,peak}
  }
- function power({before,after,start,step}){
+ function powerSteps({before,after,start,step}){
   const curves=[pvCurve(before),pvCurve(after)];
   let v=start,d=step,last,hold=0,best=-1;
   const rows=range(120,k=>{
@@ -85,33 +93,41 @@ const fieldExperiments=(()=>{
    last=p;v+=d;
    return row
   });
+  return rows
+ }
+ function power(v){
+  const rows=powerSteps(v);
   const avg=i=>mean(rows.map(r=>r[i]));
   return {headers:['step','perturb_W','scan_W','global_peak_W','perturb_V','scan_V','perturb_gap_W','scan_gap_W'],rows,
    plots:[{x:t('Sampling step','Örnekleme adımı'),y:t('Power (W)','Güç (W)'),series:[[1,'P&O'],[2,t('Scan','Tarama')],[3,t('Peak','Tepe')]]}],
    summary:[[percent(avg(1),avg(3)),t('P&O yield','P&O verimi')],[percent(avg(2),avg(3)),t('Scan yield','Tarama verimi')],[num(avg(3))+' W',t('Mean available peak','Ortalama tepe gücü')]]}
  }
  const side=48;
- function signals({noise,radius,seed,line}){
-  // Reproducible impulse noise on a synthetic cell with a one-pixel crack.
-  let state=seed;
-  const random=()=>((state=(1664525*state+1013904223)>>>0)/4294967296);
-  const clean=range(side*side,i=>{
+ // Synthetic cell with a one-pixel crack.
+ const clean=range(side*side,i=>{
    const x=i%side,y=Math.floor(i/side);
    if(y>5&&y<43&&x===Math.round(10+y*.45+3*Math.sin(y/6)))return 30;
    if(x===14||x===33||y%8===0)return 82;
    return 142+Math.round(32*Math.sin((x+4)*PI/56)*Math.sin(y*PI/48))
   });
+ function signalSamples({noise,radius,seed},row){
+  let state=seed;
+  const random=()=>((state=(1664525*state+1013904223)>>>0)/4294967296);
   const noisy=clean.map(v=>{
    const u=random()*100;
    return u<noise/2?0:u<noise?255:v
   });
   const at=i=>max(0,min(side-1,i));
-  const rows=clean.map((value,i)=>{
+  return range(row===undefined?clean.length:side,k=>{
+   const i=row===undefined?k:row*side+k,value=clean[i];
    const x=i%side,y=Math.floor(i/side),box=[];
    for(let a=-radius;a<=radius;a++)for(let b=-radius;b<=radius;b++)box.push(noisy[at(y+a)*side+at(x+b)]);
    box.sort((a,b)=>a-b);
    return [x,y,value,noisy[i],Math.round(mean(box)),box[box.length>>1]]
   });
+ }
+ function signals(v){
+  const rows=signalSamples(v),{line}=v;
   const labels=[t('Original','Kaynak'),t('Noisy','Gürültülü'),t('Mean','Ortalama'),t('Median','Ortanca')];
   return {headers:['x','y','clean','noisy','mean_filter','median_filter'],rows,tiles:{labels,line},
    plots:[{x:t('Pixel column','Piksel sütunu'),y:t('Intensity','Yoğunluk'),subset:rows.slice(line*side,(line+1)*side),series:[[2,labels[0]],[4,labels[2]],[5,labels[3]]]}],
@@ -172,7 +188,7 @@ const ink='#153855',blue='#0269aa',orange='#bc4911',teal='#00746b';
  const line=(x,y,u,v,c='#dbe6ed',width=1)=>`<path d="M${x} ${y}L${u} ${v}" stroke="${c}" stroke-width="${width}"/>`;
  const curve=(points,c,width=3,dash='')=>`<path d="M${points.map(([x,y])=>x.toFixed(2)+' '+y.toFixed(2)).join('L')}" stroke="${c}" stroke-width="${width}" stroke-dasharray="${dash||'none'}" fill="none" stroke-linejoin="round"/>`;
  const circle=(x,y,r,c,fill='none',w=1)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${c}" fill="${fill}" stroke-width="${w}"/>`;
- const colors=[blue,orange,teal],dashes=['','8 4','3 4'];
+ const colors=[blue,orange,teal,'#7d4398'],dashes=['','8 4','3 4','11 3 3 3'];
  function plotGraphic({x,y,series,log,points,subset},rows,h,showLegend){
   const data=subset||rows;
   const vals=series.flatMap(([i])=>data.map(r=>r[i]));
@@ -255,6 +271,226 @@ const selected=()=>field(part)||fields[wrapIndex(groupWeek(),fields.length)];
    <input id="wb-${key}" type="range" min="${lo}" max="${hi}" step="${step}" value="${v[key]}" aria-valuetext="${num(v[key],3)} ${unit}">
   </div>`).join('')
  }
+ // Each experiment has a defined scalar response and a single comparison trace.
+ // The response is also evaluated between control steps in the tolerance study.
+ const profiles={
+  analog:{keys:['R','C'],label:['Combined cutoff (Hz)','Toplam kesim frekansı (Hz)'],
+   metric:v=>analogCorners(v).combined,
+   trace:['Finite-bandwidth gain (dB)','Sınırlı bant kazancı (dB)'],column:2},
+  fractional:{keys:['alpha','f0'],label:['Shifted gain at 1 kHz (dB)','1 kHz’de kaydırılmış kazanç (dB)'],
+   metric:v=>model.fractional(1000,v.f0*(1+v.drift/100),v.alpha).db,
+   trace:['Shifted gain (dB)','Kaydırılmış kazanç (dB)'],column:2},
+  rf:{keys:['Xs','n'],label:['Adjusted |Γ|','Yeni |Γ|'],
+   metric:v=>smith(v.n**2*v.R,v.n**2*(v.X+v.Xs))[2],
+   trace:['|Γ| vs series reactance','Seri reaktansa göre |Γ|'],column:3},
+  agriculture:{keys:['energy','period'],label:['Time to cut-off (h)','Çalışma süresi (sa)'],
+   metric:v=>sensorBudget(v).hours,
+   trace:['Model voltage (V)','Model gerilimi (V)'],column:2},
+  power:{keys:['after','start'],label:['P&O yield (%)','P&O verimi (%)'],
+   metric:v=>{const rows=powerSteps(v);return 100*mean(rows.map(r=>r[1]))/mean(rows.map(r=>r[3]))},
+   trace:['P&O power (W)','P&O gücü (W)'],column:1},
+  signals:{keys:['noise','radius'],label:['Median RMSE on selected row','Seçili satırda ortanca süzgeç RMSE'],
+   metric:v=>rms(signalSamples(v,v.line).map(r=>r[5]-r[2])),
+   trace:['Median intensity on each selected row','Seçilen satırlarda ortanca süzgeç çıkışı'],column:5}
+ };
+ const dimension=(def,key)=>def.inputs.find(row=>row[0]===key);
+ const paramTitle=([,en,tr,,,,,unit])=>t(en,tr)+(unit?' ('+unit+')':'');
+ const metricText=x=>num(x,4);
+ const trials=128;
+ const paramsText=(def,v)=>def.inputs.map(([k,,,,,,,unit])=>k+'='+num(v[k],3)+unit).join(' · ');
+ const experimentPath=(id,v)=>'workbench/'+id+'?'+new URLSearchParams(v);
+ const planPath=(id,v)=>'planner?area='+id+'&exp='+encodeURIComponent(experimentPath(id,v));
+
+ // Equal probability inside each bounded interval. Use the integer support
+ // directly for the discrete median-filter radius. Keep the image seed fixed.
+ function sensitivity(id,v,percent,seed){
+  const profile=profiles[id],def=experiments[id];
+  const axes=profile.keys.map(key=>{
+   const input=dimension(def,key),[,,,lo,hi]=input;
+   const span=(hi-lo)*percent/100,integer=key==='radius';
+   const a=max(lo,v[key]-span),b=min(hi,v[key]+span);
+   const lower=integer?Math.ceil(a):a,upper=integer?Math.floor(b):b;
+   const values=integer?range(hi-lo+1,i=>lo+i):range(9,i=>lo+(hi-lo)*i/8);
+   return {input,key,values,lower,upper,integer}
+  });
+  const [x,y]=axes;
+  const evaluate=(a,b)=>profile.metric({...v,[x.key]:a,[y.key]:b});
+  const grid=y.values.map(b=>x.values.map(a=>evaluate(a,b)));
+  let state=seed;
+  function sample({integer,lower,upper}){
+   state=(1664525*state+1013904223)>>>0;
+   const u=state/4294967296;
+   return lower+(integer?Math.floor(u*(upper-lower+1)):u*(upper-lower))
+  }
+  const draws=range(trials,()=>{
+   const a=sample(x),b=sample(y);
+   return [a,b,evaluate(a,b)]
+  });
+  const values=draws.map(r=>r[2]).sort((a,b)=>a-b);
+  const avg=mean(values),sd=sqrt(values.reduce((s,a)=>s+(a-avg)**2,0)/(values.length-1));
+  const quantile=q=>values[Math.ceil(q*trials)-1];
+  return {id,axes,grid,draws,avg,sd,seed,percent,nominal:profile.metric(v),p05:quantile(.05),p95:quantile(.95)}
+ }
+ function mapGraphic(s){
+  const [x,y]=s.axes,all=s.grid.flat(),lo=min(...all),hi=max(...all);
+  const label=t(...profiles[s.id].label),w=486/x.values.length,h=270/y.values.length;
+  const color=r=>{
+   const mix=(a,b)=>Math.round(a+r*(b-a));
+   return 'rgb('+[mix(229,4),mix(246,69),mix(252,137)].join(',')+')'
+  };
+  const gradient=range(100,i=>`<rect x="${208+i*1.8}" y="399" width="2" height="12" fill="${color(hi===lo ? .5 :i/99)}"/>`).join('');
+  const blocks=s.grid.map((row,j)=>row.map((value,i)=>{
+   const level=hi===lo ? .5 :(value-lo)/(hi-lo);
+   const cx=88+i*w,cy=48+(y.values.length-1-j)*h;
+   const tip=`${x.key}=${num(x.values[i],4)}, ${y.key}=${num(y.values[j],4)}, ${label} ${metricText(value)}`;
+   return `<g><title>${esc(tip)}</title><rect x="${cx}" y="${cy}" width="${w-1}" height="${h-1}" fill="${color(level)}"/>${text(cx+w/2,cy+h/2+4,Number(value.toPrecision(3)).toLocaleString(lang,{maximumSignificantDigits:3,useGrouping:false}),'middle',12,level>.706?'#fff':'#000')}</g>`
+  }).join('')).join('');
+  const xt=x.values.map((n,i)=>text(88+w*(i+.5),339,num(n,4),'middle',13)).join('');
+  const yt=y.values.map((n,i)=>text(78,52+h*(y.values.length-.5-i),num(n,4),'end',13)).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" viewBox="0 0 600 430" width="600" height="430" font-family="Arial,sans-serif" aria-label="${esc(label)}"><title>${esc(label)}</title>
+   <rect width="600" height="430" fill="#fff"/>${text(300,27,label,'middle',19)}${blocks}${xt}${yt}
+   ${text(331,370,paramTitle(x.input))}<g transform="translate(19 183) rotate(-90)">${text(0,0,paramTitle(y.input))}</g>
+   ${gradient}${text(199,411,metricText(lo),'end',15)}${text(399,411,metricText(hi),'start',15)}</svg>`
+ }
+ function sensitivityCSV(s){
+  const [x,y]=s.axes;
+  const rows=s.grid.flatMap((line,i)=>line.map((value,j)=>['grid',x.values[j],y.values[i],value]));
+  return [['study',paramTitle(x.input),paramTitle(y.input),t(...profiles[s.id].label),'seed','tolerance_percent'],
+   ...rows.map(r=>[...r,'','']),...s.draws.map(row=>['Monte Carlo',...row,s.seed,s.percent])]
+ }
+ function analysisOutput(s){
+  const [x,y]=s.axes,label=t(...profiles[s.id].label);
+  const row=(name,value)=>`<div><dt>${name}</dt><dd>${value}</dd></div>`;
+  return `<div class="wbAnalysisGrid"><figure>${mapGraphic(s)}
+   <figcaption>${t('Model response across the full control ranges. Darker means higher.','Denetim aralıklarının tamamında modelin yanıtı. Koyu renk daha yüksek değeri gösterir.')}</figcaption></figure>
+   <section><h3>${label}</h3><p>Monte Carlo · ${trials} ${t('trials','deneme')} · ${t('seed','tohum')} ${s.seed} · ±${s.percent}%</p>
+    <dl>${s.axes.map(axis=>row(paramTitle(axis.input),metricText(axis.lower)+' – '+metricText(axis.upper))).join('')}
+    ${row(t('Current setting','Mevcut ayar'),metricText(s.nominal))}
+    ${row(t('Mean','Ortalama'),metricText(s.avg))}
+    ${row(t('Sample standard deviation','Örnek standart sapması'),metricText(s.sd))}
+    ${row(t('5th–95th percentiles','5. ve 95. yüzdelikler'),metricText(s.p05)+' – '+metricText(s.p95))}</dl>
+    <p>${t('These are model estimates. Percentiles describe the simulated sample.','Değerler model tahminidir. Yüzdelikler benzetimdeki örneklemi betimler.')}</p>
+   </section></div>`
+ }
+ function comparison(id,v,result,records){
+  const def=experiments[id],profile=profiles[id];
+  const runs=[{v,result},...records.map(v=>({v,result:def.compute(v)}))];
+  const data=r=>r.plots?.[0].subset||r.rows;
+  const rows=data(result).map((point,i)=>[point[0],...runs.map(r=>data(r.result)[i][profile.column])]);
+  const series=runs.map((_,i)=>[i+1,i?t('Run ','Deney ')+i:t('Current','Güncel')]);
+  const plot={x:id==='rf'?t('Series reactance (Ω)','Seri reaktans (Ω)'):result.plots[0].x,
+   y:id==='rf'?'|Γ|':result.plots[0].y,log:id!=='rf'&&result.plots[0].log,series};
+  const label=t(...profile.trace);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(label)}" viewBox="0 0 600 368" width="600" height="368" font-family="Arial,sans-serif"><title>${esc(label)}</title><rect width="600" height="368" fill="white"/>${text(300,23,label,'middle',17)}<g transform="translate(0 30)">${plotGraphic(plot,rows,338,true)}</g></svg>`;
+  return {svg,rows:[[result.headers[0],...series.map(([,label])=>label)],...rows],runs,series}
+ }
+ function comparisonNotes(id,c,interactive=true){
+  const profile=profiles[id],label=t(...profile.label);
+  return `<ol class="wbRunList">${c.runs.map(({v},i)=>`<li>
+   <strong>${c.series[i][1]}</strong><span>${paramsText(experiments[id],v)}<br>${label} · ${metricText(profile.metric(v))}</span>
+   ${i&&interactive?`<div class="tools"><button data-wb-restore="${i-1}">${t('Load','Yükle')}</button><button data-wb-remove="${i-1}">${t('Remove','Kaldır')}</button></div>`:''}</li>`).join('')}</ol>`
+ }
+ // Two concept checks per field. The solution explains the model rather
+ // than grading the visitor. Only the chosen model settings can be saved.
+ const questions={
+  analog:[
+   ['Does doubling R double the passive cutoff if C is fixed?','C sabitken R iki katına çıkarsa pasif kesim frekansı da iki katına çıkar mı?',false,
+    'The RC cutoff is inversely proportional to R, so it halves.','RC kesim frekansı R ile ters orantılıdır. Bu yüzden yarıya iner.'],
+   ['With fixed GBW, does a higher gain narrow the combined bandwidth?','Kazanç-bant genişliği çarpımı sabitken kazancı artırmak toplam bant genişliğini daraltır mı?',true,
+    'Increasing G lowers the amplifier pole GBW/G.','G arttıkça yükseltecin GBW/G kutup frekansı düşer.']
+  ],
+  fractional:[
+   ['Can the filter order be 0.75 in this model?','Bu modelde süzgeç mertebesi 0,75 olabilir mi?',true,
+    'The fractional exponent α allows non-integer values.','Kesirli üs α tam sayı dışındaki değerleri de alır.'],
+   ['At zero frequency shift, can changing α alone create a phase error?','Frekans kayması sıfırken yalnızca α değişimi faz hatası oluşturur mu?',false,
+    'Both responses use the same α and reference frequency.','Her iki yanıt da aynı α ve referans frekansı ile hesaplanır.']
+  ],
+  rf:[
+   ['Is an exact match at the centre of a Smith chart?','Tam uyum noktası Smith abağının merkezinde midir?',true,
+    'At the reference impedance the reflection coefficient is zero.','Referans empedansında yansıma katsayısı sıfırdır.'],
+   ['Does cancelling reactance always give a 50 Ω match?','Reaktansı sıfırlamak her zaman 50 Ω uyum sağlar mı?',false,
+    'After cancellation the transformed resistance n²R must also be 50 Ω.','Reaktans giderildikten sonra dönüştürülmüş direnç n²R de 50 Ω olmalıdır.']
+  ],
+  agriculture:[
+   ['Will doubling the node count halve the life of each independent node?','Düğüm sayısı iki katına çıkınca bağımsız her düğümün çalışma süresi yarıya iner mi?',false,
+    'Each node uses its own capacitor. Only network demand doubles.','Her düğüm kendi kapasitörünü kullanır. Ağın toplam tüketimi iki katına çıkar.'],
+   ['For constant nonzero report energy, does a longer reporting interval reduce average power?','İletim enerjisi sabit ve sıfırdan büyükken iletim aralığını uzatmak ortalama gücü azaltır mı?',true,
+    'The contribution E/T falls while idle power stays constant.','Sabit yük değişmezken E/T katkısı düşer.']
+  ],
+  power:[
+   ['Under partial shade can the power curve have several peaks?','Kısmi gölgede güç eğrisinde birden fazla tepe oluşabilir mi?',true,
+    'Bypass conduction can introduce another peak.','Köprüleme diyodunun iletime geçmesi yeni bir tepe oluşturabilir.'],
+   ['Does the periodic scan always deliver the highest total energy?','Dönemsel tarama her zaman en yüksek toplam enerjiyi sağlar mı?',false,
+    'Testing other voltages takes time away from the best point.','Başka gerilimleri denerken en iyi çalışma noktasından uzaklaşılır.']
+  ],
+  signals:[
+   ['Can a median filter suppress isolated noise impulses?','Ortanca süzgeç tekil gürültü darbelerini bastırabilir mi?',true,
+    'An isolated extreme seldom sets the median in its neighbourhood.','Tekil bir uç değer, komşuluğundaki ortanca değeri genellikle belirlemez.'],
+   ['Does a lower image RMSE guarantee preservation of the crack?','Görüntüde RMSE azalınca ince çatlak mutlaka korunur mu?',false,
+    'Whole-image error may hide local feature loss. Check the profile row.','Tüm görüntünün hatası yerel ayrıntı kaybını gizleyebilir. Kesit satırını inceleyin.']
+  ]
+ };
+ function quiz(id,index){
+  const [en,tr]=questions[id][index];
+  return `<details class="wbQuiz"><summary>${index?t('After the experiment','Deney sonrası'):t('Before the experiment','Deney öncesi')}</summary>
+   <fieldset><legend>${t(en,tr)}</legend>
+    ${[true,false].map(answer=>`<label><input type="radio" name="wb-q-${index}" data-wb-question="${index}" value="${answer}">${answer?t('Yes','Evet'):t('No','Hayır')}</label>`).join('')}
+   </fieldset><p role="status"></p></details>`
+ }
+ function analysisNote(id){
+  const [a,b]=profiles[id].keys.map(k=>paramTitle(dimension(experiments[id],k)));
+  return t(`Vary ${a} and ${b} independently. The tolerance on either side of each current value is a percentage of that control’s full range. Each draw is uniform within the permitted interval. Other inputs stay fixed.`,
+    `${a} ve ${b} bağımsız değişir. Girilen yüzde, her denetimin tüm aralığı üzerinden hesaplanarak mevcut değerin iki yanına uygulanır. İzin verilen aralıkta düzgün dağılımdan örnek alınır. Diğer girdiler sabittir.`)
+   +(id==='signals'?t(' The radius takes integer values and may remain fixed. The metric uses only the selected image row.',
+    ' Yarıçap tam sayı değerler alır ve sabit kalabilir. Hata yalnızca seçili görüntü satırı için hesaplanır.'):'')
+ }
+ function panels(id,v){
+  return `<div class="wbNext">
+    <div class="tools">
+     <a id="wb-plan" class="btn primary" href="${routeHref(planPath(id,v))}">${t('Plan a project with these settings','Bu ayarlarla proje planla')}${ico('arrow',17)}</a>
+     ${browse('analysis/'+id,t('CSV and example code','CSV ve örnek kodlar'))}
+     ${browse('toolbox/'+id,t('Engineering tools','Mühendislik araçları'))}
+    </div>
+    <p id="wb-notice" role="status"></p>
+   </div>
+   <section class="wbPanel">
+    <details id="wb-history"><summary>${t('Save and compare runs','Deneyleri kaydet ve karşılaştır')} <span id="wb-count"></span></summary>
+     <p>${t('Save the current settings, then move a slider. Compare up to three saved runs with the current result. Saved settings stay in this browser.','Mevcut ayarları kaydedip bir sürgüyü değiştirin. En çok üç kayıt ile güncel sonucu karşılaştırabilirsiniz. Kaydedilen ayarlar bu tarayıcıda kalır.')}</p>
+     <div id="wb-compare"></div>
+    </details>
+    <details id="wb-tolerance"><summary>${t('Heat map and Monte Carlo analysis','Isı haritası ve Monte Carlo analizi')}</summary>
+     <p>${analysisNote(id)}</p>
+     <form class="wbSensForm" id="wb-analyze">
+      <label>${t('Tolerance (±% of range)','Tolerans (aralığın ±% değeri)')}<input type="number" id="wb-tol" required min="1" max="50" value="5" step="1"></label>
+      <label>${t('Random seed','Rastgele sayı tohumu')}<input type="number" id="wb-seed" required min="1" max="999999" value="1234" step="1"></label>
+      <button type="submit" class="btn primary">${t('Run analysis','Analizi çalıştır')}</button>
+     </form>
+     <div id="wb-analysis"></div>
+    </details>
+    ${quiz(id,1)}
+   </section>
+   <dialog id="wb-screen" aria-label="${t('Chart viewer','Grafik görüntüleyici')}"><form method="dialog"><button class="textlink">${ico('close',20)} ${t('Close','Kapat')}</button></form><div></div></dialog>`
+ }
+ function report(id,v,result,comparisonData,analysis){
+  const def=experiments[id],paper=study(field(id).study),label=t(...def.title);
+  const source=id==='agriculture'?t('Measurements transcribed from Fig. 5 and a separate model.','Şekil 5’ten aktarılan ölçümler ve ayrı bir model.'):t('Educational model with synthetic data.','Yapay verili eğitim modeli.');
+  return `<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>${esc(label)}</title><style>
+   body{font:16px/1.5 Arial,sans-serif;color:#0d294a;max-width:850px;padding:4%;margin:auto;overflow-wrap:anywhere}
+   svg{display:block;width:100%;max-width:700px;height:auto;margin:auto}p,figure{margin:12px 0}h2{border-top:1px solid #8a9bab;padding-top:18px}
+   dl div{display:flex;justify-content:space-between;gap:1em}dd{font-weight:bold;margin:0}
+   li{margin:10px 0}li strong{display:block}a{color:#075fa8}section,figure,svg,li{break-inside:avoid}
+   @media print{svg{max-height:105mm}h2{break-after:avoid}}
+  </style><body><header>${uni()} · ${group()}<br>${t('Experiment report','Deney raporu')} · ${fullDate(today())}</header>
+  <h1>${esc(label)}</h1><p>${source}</p><p>${esc(t(...def.prompt))}</p>
+  <p>${esc(def.formula)}</p><p>${esc(t(...def.note))}</p>
+  <p><strong>${esc(paramsText(def,v))}</strong></p>
+  ${chart(id,result,v)}<dl>${result.summary.map(([value,key])=>`<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+  ${comparisonData?`<h2>${t('Saved settings','Kaydedilen ayarlar')}</h2>${comparisonData.svg}${comparisonNotes(id,comparisonData,false)}`:''}
+  ${analysis?`<h2>${t('Heat map and Monte Carlo analysis','Isı haritası ve Monte Carlo analizi')}</h2><p>${analysisNote(id)}</p>${analysisOutput(analysis)}`:''}
+  <h2>${t('Related reading','İlgili kaynak')}</h2><p>${ex(url(paper),esc(paper.title))}</p>
+  <p><a href="${esc(languageUrl(experimentPath(id,v)))}">${t('Reopen the experiment','Deneyi yeniden aç')}</a></p></body></html>`
+ }
  function render(){
   const f=selected(),id=f.id,def=experiments[id],p=study(f.study);
   const v=settings(id,query),result=def.compute(v);
@@ -264,8 +500,10 @@ const selected=()=>field(part)||fields[wrapIndex(groupWeek(),fields.length)];
     <section class="instruments">
      <div class="kicker">${id==='agriculture'?t('Published readings and model','Yayımlanmış ölçümler ve model'):t('Teaching model · Synthetic data','Eğitim modeli · Yapay veri')}</div>
      <h2>${t(...def.title)}</h2><p>${t(...def.prompt)}</p>
+     ${quiz(id,0)}
      <div class="wbInputs">${controls(def,v)}</div>
      <div class="tools">${id==='rf'?`<button id="wb-match" class="btn primary">${t('Match to 50 Ω','50 Ω değerine uyumla')}</button>`:''}
+      <button id="wb-save" type="button" class="btn primary">${ico('plus',16)}${t('Save run','Deneyi kaydet')}</button>
       <button id="wb-reset">${t('Reset controls','Ayarları sıfırla')}</button>
      </div>
     </section>
@@ -275,15 +513,20 @@ const selected=()=>field(part)||fields[wrapIndex(groupWeek(),fields.length)];
       <select id="wb-variable">${def.inputs.map(([key,en,tr])=>`<option value="${key}">${t(en,tr)}</option>`).join('')}</select></label>
       <button id="wb-play" type="button" class="textlink" aria-controls="wb-chart" aria-pressed="false">${t('Run sweep','Taramayı başlat')}</button>
      </div>
-     <button id="wb-zoom"  class="textlink" type="button" aria-pressed="false" aria-controls="wb-chart">${ico('zoom',17)}${t('Enlarge chart','Grafiği büyüt')}</button>
+     <div class="wbChartActions">
+     <button type="button" id="wb-full" class="textlink">${ico('zoom',17)}${t('Full screen','Tam ekran')}</button>
+     <button id="wb-zoom" class="textlink" type="button" aria-pressed="false" aria-controls="wb-chart">${ico('zoom',17)}${t('Enlarge chart','Grafiği büyüt')}</button>
+     </div>
      <div id="wb-summary" class="stats" aria-live="polite" aria-atomic="true">${stats(result.summary)}</div>
      <div class="tools">
       <button id="wb-csv">${ico('export',16)}${t('Data','Veri')} · CSV</button>
       <button id="wb-svg">${ico('export',16)}${t('Chart','Grafik')} · SVG</button>
+      <button id="wb-report" type="button">${ico('book',16)}${t('Report','Rapor')} · HTML</button>
       <button id="wb-link">${ico('link',16)}${t('Copy settings link','Ayar bağlantısını kopyala')}</button>
      </div>
     </div>
    </div>
+   ${panels(id,v)}
    <div class="wbGuide">
     <section><h3>${t('Model and assumptions','Model ve varsayımlar')}</h3><p class="wbFormula">${esc(def.formula)}</p><p>${t(...def.note)}</p></section>
     <section><h3>${t('Related research','İlgili araştırma')}</h3><p>${ex(url(p),esc(p.title),'study')}</p>
@@ -314,7 +557,7 @@ const selected=()=>field(part)||fields[wrapIndex(groupWeek(),fields.length)];
   };
   function saveSettings(){
    query=new URLSearchParams(v);
-   history.replaceState(null,'','#workbench/'+id+'?'+query)
+   history.replaceState(null,'','#workbench/'+id+'?'+query);showComparison()
   }
   function refresh(){
    for(const [key,,,,,,,unit] of def.inputs){
@@ -322,6 +565,9 @@ const selected=()=>field(part)||fields[wrapIndex(groupWeek(),fields.length)];
     input.value=v[key];input.setAttribute('aria-valuetext',label);
     $('#wb-out-'+key).textContent=label
    }
+   invalidateAnalysis();message.textContent='';
+   $('#wb-plan').href=languageUrl(planPath(id,v));
+   if(compareBox.childElementCount)compareBox.replaceChildren();
    result=def.compute(v);
    $('#wb-chart').innerHTML=chart(id,result,v);
    $('#wb-summary').innerHTML=stats(result.summary)
@@ -366,11 +612,107 @@ const selected=()=>field(part)||fields[wrapIndex(groupWeek(),fields.length)];
   $('#wb-reset').onclick=()=>{v=settings(id,new URLSearchParams());refresh();saveSettings()};
   if(id==='rf')$('#wb-match').onclick=()=>{v.Xs=-v.X;v.n=round(sqrt(50/v.R),3);refresh();saveSettings()};
   const name='workbench-'+id+'-'+lang;
+  let analysis=null;
+  const historyKey='hu.microelectronics.workbench.1.'+id;
+  const historyBox=$('#wb-history'),compareBox=$('#wb-compare'),message=$('#wb-notice');
+  const screen=$('#wb-screen'),analysisBox=$('#wb-analysis');
+  // Persist only validated numeric inputs, never generated HTML, reports or answers.
+  function loadRuns(){
+   try{
+    const parsed=JSON.parse(getStored(historyKey));
+    if(Array.isArray(parsed))return parsed.slice(0,3).filter(r=>r&&typeof r==='object').flatMap(r=>{
+     const safe=settings(id,new URLSearchParams(r));
+     return Object.keys(safe).every(k=>safe[k]===r[k])?[safe]:[]
+    })
+   }catch{}
+   return []
+  }
+  let saved=loadRuns();
+  function storeRuns(){
+   const data=JSON.stringify(saved);
+   setStored(historyKey,data);
+   return getStored(historyKey)===data
+  }
+  function fullView(svg){
+   const container=screen.querySelector('div');
+   container.innerHTML=svg;
+   screen.showModal();
+   container.scrollLeft=0;container.scrollTop=0
+  }
+  function showComparison(){
+   $('#wb-count').textContent=saved.length+' / 3';
+   if(!saved.length||!historyBox.open){compareBox.replaceChildren();return}
+   const c=comparison(id,v,result,saved);
+   compareBox.innerHTML=`<div class="wbAnalysisGrid"><section>${c.svg}
+    <div class="tools"><button id="wb-full-compare">${t('Full screen','Tam ekran')}</button>
+    <button id="wb-compare-csv">${ico('export',16)}CSV</button></div></section>
+    ${comparisonNotes(id,c)}</div>`;
+   $('#wb-full-compare').onclick=()=>fullView(c.svg);
+   $('#wb-compare-csv').onclick=()=>downloadCSV(c.rows,name+'-comparison')
+  }
+  historyBox.ontoggle=showComparison;
+  $('#wb-save').onclick=()=>{
+   if(saved.some(r=>Object.keys(v).every(k=>r[k]===v[k]))){
+    message.textContent=t('These settings are already saved. Change a slider to compare.','Bu ayarlar zaten kayıtlı. Karşılaştırmak için bir sürgüyü değiştirin.')
+   }else if(saved.length>=3){
+    message.textContent=t('Remove a saved run to make room.','Yer açmak için bir kaydı kaldırın.')
+   }else{
+    saved.push({...v});
+    message.textContent=storeRuns()?t('Settings saved in this browser.','Ayarlar bu tarayıcıya kaydedildi.'):
+     t('Browser storage unavailable. Comparison is temporary.','Tarayıcı depolaması kullanılamıyor. Karşılaştırma geçicidir.')
+   }
+   historyBox.open=true;showComparison();
+   historyBox.scrollIntoView({block:'start'})
+  };
+  compareBox.onclick=e=>{
+   const button=e.target.closest('button');
+   if(!button)return;
+   const {wbRestore,wbRemove}=button.dataset;
+   if(wbRestore!==undefined&&saved[wbRestore]){
+    stopSweep(false);v={...saved[wbRestore]};refresh();saveSettings();
+    $('#wb-'+def.inputs[0][0]).focus()
+   }
+   if(wbRemove!==undefined&&saved[wbRemove]){
+    saved.splice(Number(wbRemove),1);
+    message.textContent=storeRuns()?t('Saved run removed.','Deney kaydı kaldırıldı.'):
+     t('Removed from this view only. Browser storage unavailable.','Yalnızca bu görünümden kaldırıldı. Tarayıcı depolaması kullanılamıyor.');
+    showComparison();historyBox.querySelector('summary').focus({preventScroll:true})
+   }
+  };
+  function invalidateAnalysis(){
+   if(!analysis)return;
+   analysis=null;
+   analysisBox.textContent=t('Inputs changed. Run the analysis again to update the report.','Girdiler değişti. Raporu güncellemek için analizi yeniden çalıştırın.')
+  }
+  $('#wb-analyze').oninput=invalidateAnalysis;
+  $('#wb-analyze').onsubmit=e=>{
+   e.preventDefault();stopSweep();
+   analysis=sensitivity(id,v,$('#wb-tol').valueAsNumber,$('#wb-seed').valueAsNumber);
+   analysisBox.innerHTML=analysisOutput(analysis)+`<div class="tools">
+    <button id="wb-full-map">${t('Full screen','Tam ekran')}</button>
+    <button id="wb-map-csv">${ico('export',16)}${t('Map and trials','Harita ve denemeler')} · CSV</button>
+    <button id="wb-map-svg">${ico('export',16)}${t('Heat map','Isı haritası')} · SVG</button></div>`;
+   $('#wb-full-map').onclick=()=>fullView(mapGraphic(analysis));
+   $('#wb-map-csv').onclick=()=>downloadCSV(sensitivityCSV(analysis),name+'-monte-carlo');
+   $('#wb-map-svg').onclick=()=>downloadFile(mapGraphic(analysis),'Harran-'+name+'-heatmap.svg','image/svg+xml');
+   analysisBox.tabIndex=-1;analysisBox.focus({preventScroll:true});analysisBox.scrollIntoView({block:'nearest'})
+  };
+  for(const radio of $$('[data-wb-question]'))radio.onchange=()=>{
+   const [,,answer,en,tr]=questions[id][radio.dataset.wbQuestion];
+   const correct=radio.value===String(answer);
+   radio.closest('details').querySelector('p').textContent=(correct?t('Correct. ','Doğru. '):t('Try again. ','Yeniden deneyin. '))+t(en,tr)
+  };
+  $('#wb-full').onclick=()=>fullView(chart(id,result,v));
+  $('#wb-report').onclick=()=>{
+   const compared=saved.length?comparison(id,v,result,saved):null;
+   downloadFile(report(id,v,result,compared,analysis),'Harran-'+name+'-report.html','text/html')
+  };
+  showComparison();
   $('#wb-svg').onclick=()=>downloadFile(chart(id,result,v),'Harran-'+name+'.svg','image/svg+xml');
   $('#wb-csv').onclick=()=>downloadCSV(csv(id,v,result),name);
   $('#wb-link').onclick=()=>copy(languageUrl('workbench/'+id+'?'+new URLSearchParams(v)))
  }
- return {render,bind,experiments,chart,settings,csv,pvCurve,smith}
+ return {render,bind,experiments,chart,settings,csv,pvCurve,smith,profiles,comparison,sensitivity,sensitivityCSV,mapGraphic,report,questions,planPath}
 })();
 function workbenchPage(){return fieldExperiments.render()}
 function bindWorkbench(){fieldExperiments.bind()}

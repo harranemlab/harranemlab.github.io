@@ -5,8 +5,12 @@ import {renderer,read} from '../tests/render.mjs';
 const root=new URL('../',import.meta.url),origin='https://harranemlab.github.io/microelectronics/';
 const date=process.argv.find(v=>v.startsWith('--date='))?.slice(7);
 if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Use an ISO date');
-const version='20261228a';
+const version='20261229a';
 const descriptions={
+ toolbox:['Calculate filter, radio, energy and image metrics or analyse a local Touchstone file.','Süzgeç, empedans, enerji ve görüntü hesaplarını yapın. Touchstone dosyanızı tarayıcınızda inceleyin.'],
+ analysis:['Plot CSV data in your browser, compare two traces and download Python and MATLAB examples.','CSV verilerinizi tarayıcınızda çizin, iki eğriyi karşılaştırın ve Python ile MATLAB örneklerini indirin.'],
+ learning:['Find reading guides, research templates, project assessment and student work in one place.','Makale okuma rehberlerini, proje şablonlarını, değerlendirme araçlarını ve öğrenci çalışmalarını inceleyin.'],
+ quality:['Review links, metadata and publication candidates from a dated catalogue check.','Tarihli katalog denetimindeki bağlantıları, yayın kayıtlarını ve inceleme bekleyen adayları kontrol edin.'],
  matrix:['Select a pair of researchers to see their shared work, interests and possible new projects.','İki araştırmacının ortak çalışmalarını, ilgi alanlarını ve olası projelerini inceleyin.'],
  planner:['Build a 12-week study plan for a student project or thesis using your interests, skills and time.','İlgi alanınıza, becerilerinize ve ayırabileceğiniz süreye göre 12 haftalık proje veya tez planı oluşturun.'],
  workbench:['Explore six interactive engineering models, adjust parameters and export plots and data.','Altı etkileşimli mühendislik modelini inceleyin, değişkenleri ayarlayın ve grafiklerle verileri indirin.'],
@@ -53,7 +57,7 @@ function expand(html,dataset,language,view,engine){
  }
  const extra=engine.get('stylesForModule(pageModules['+JSON.stringify(target)+'])');
  const styles=['site','group',...extra].map(style=>'<link rel="stylesheet" '+(extra.includes(style)?'data-section="'+style+'" ':'')+'href="'+prefix+style+'.css?v='+version+'">').join('\n');
- return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:connections|group|science|study|roadmap|workbench)\.css[^"]*">\n/g,'')
+ return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:connections|group|science|study|roadmap|workbench|toolbox|quality|dossier|analysis)\.css[^"]*">\n/g,'')
   .replace(/<link rel="stylesheet" href="[^"]*site\.css[^"]*">/,styles)
   .replace(/((?:app|catalog|research|chip|modules\/[a-z]+)\.js\?v=)\w+/g,'$1'+version)
   .replace('id="skip">Skip to content','id="skip">'+(language==='tr'?'İçeriğe geç':'Skip to content'))
@@ -82,7 +86,7 @@ for(const path of paths){
  if(!engines.has(key))engines.set(key,renderer(dataset,date));
  const engine=engines.get(key);
  const slug=dataset.member?'members':dataset.entry||'home';
- const rebuild=(dataset.member||/^(home|matrix|workbench|planner|updates|portfolio|members|students|finder|projects|publications|international|visits|find|report|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
+ const rebuild=(dataset.member||/^(home|learning|toolbox|quality|analysis|matrix|workbench|planner|updates|portfolio|technical|cases|data|members|students|finder|projects|publications|international|visits|find|report|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
  const view=rebuild?engine.render(slug,lang):null;
  const next=expand(html,dataset,lang,view,engine).replace(/[ \t]+$/gm,'');
  if(next!==html)write(path,next)

@@ -1,0 +1,31 @@
+.researchFile,.paperPreview{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-wrap:anywhere}
+.paperPreview{align-self:center}
+.paperPreview .areaDrawing{width:90%;height:auto;max-height:165px}
+.paperPreview span{display:block;padding:12px 14px;text-align:center;font-size:.9rem;color:var(--text)}
+.researchFile{padding:clamp(14px,2.2vw,32px);margin-top:22px}
+.fileTop,.paperSteps,.fileNotes{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fileTop .textlink{min-height:44px}
+.researchFile h2{font-size:clamp(1.3rem,2.3vw,1.8rem);text-wrap:balance;margin:10px 0}
+.researchFile p,.researchFile .methodBadge{margin-top:10px}
+.paperSteps{margin:18px 0;align-items:stretch;gap:12px}
+.paperSteps button{flex:1 1 175px;line-height:1.35;min-height:70px;padding:14px 17px;border:1px solid var(--line);border-radius:9px;background:var(--pale);font-weight:650}
+.paperSteps button small{display:block;letter-spacing:.1em;margin-bottom:4px}
+.paperSteps button[aria-pressed=true]{background:#075fa8;color:white}
+#file-note{font-weight:600;color:var(--blue)}
+.fileNotes{align-items:stretch;margin-top:20px}
+.fileNotes section{flex:1 1 300px;padding:16px 0 0;border-top:1px solid var(--line);min-width:0}
+.fileFormula{padding:12px 15px;background:var(--pale);color:var(--ink);border-radius:8px}
+.fileSource{display:none}
+@media print{
+ @page dossier{size:A3 portrait;margin:16mm}
+ .printingPoster{page:dossier}
+ .printingPoster :is(header,footer,#qualityFoot,.banner,main .tools,.standPrint,.fileTop button,.recordLayout .fine,.recordLayout .tags,.pageOutline){display:none!important}
+ .printingPoster .recordLayout.imageRecord,.printingPoster .fileNotes{display:grid!important;grid-template-columns:1.2fr 1fr;gap:10mm}
+ .printingPoster .recordLayout h2{font-size:20pt}
+ .printingPoster .researchFile{break-inside:avoid;margin-top:8mm}
+ .printingPoster .fileSource{display:block;margin-top:8mm;padding-top:4mm;border-top:1pt solid}
+ .printingPoster .paperSteps button{color:#123!important;display:block!important}
+ .printingPoster .paperSteps button[aria-pressed=true]{background:#d6eafa!important;border-color:#075fa8!important}
+ .printingPoster .fieldPlate{display:grid!important;print-color-adjust:exact}
+ .printingPoster .paperPreview{break-inside:avoid}
+}

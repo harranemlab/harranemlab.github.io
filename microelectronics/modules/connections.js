@@ -158,12 +158,12 @@ function matrixPage(){
  const first=member(param('first')),second=param('first')===param('second')?null:member(param('second'));
  const select=(name,label,value,other)=>`<label>${label}<select name="${name}"><option value="">${t('Select a name','İsim seçin')}</option>${roster.map(m=>
   `<option value="${m.id}"${m===value?' selected':''}${m===other?' disabled':''}>${esc(bareName(m))}</option>`).join('')}</select></label>`;
- const states=[['works',t('Joint articles','Ortak makaleler')],['grants',t('Recorded projects','Kayıtlı projeler')],['shared',t('Shared interests','Ortak ilgi alanları')]];
- const choice=states.some(([k])=>k===param('view'))?param('view'):'works';
+ const states=[['shared',t('Shared interests','Ortak ilgi alanları')],['ideas',t('Potential studies','Olası çalışmalar')],['works',t('Joint articles','Ortak makaleler')],['grants',t('Recorded projects','Kayıtlı projeler')]];
+ const choice=states.some(([k])=>k===param('view'))?param('view'):'shared';
  const cell=(a,b,i,j)=>{
   if(a===b)return '<td class="mxSelf"></td>';
   const d=pairData(a,b),n=d[choice].length;
-  const title=esc(bareName(a)+' × '+bareName(b)+' · '+pairDescription(d));
+  const title=esc(bareName(a)+' × '+bareName(b)+' · '+pairDescription(d)+' · '+t('Potential studies','Olası çalışmalar')+' '+d.ideas.length);
   const selected=(first===a&&second===b)||(first===b&&second===a);
   return `<td><button type="button" aria-label="${title}" title="${title}" data-a="${a.id}" data-b="${b.id}" data-count="${n}" aria-pressed="${selected}" tabindex="${i===0&&j===1?0:-1}">${n||'–'}</button></td>`
  };
@@ -174,6 +174,7 @@ function matrixPage(){
  <button type="button" class="textlink" data-pair-reset>${t('Clear selection','Seçimi temizle')}</button></div>
  <div class="pairLayout"><section class="pairBoard">
  <div class="pairModes">${states.map(([k,label])=>`<button type="button" data-pair-view="${k}" aria-pressed="${choice===k}">${label}</button>`).join('')}</div>
+ <p class="pairHint">${t('Shared interests come from profiles. Potential studies match two fields to a proposed research question. Articles and projects use documented records.','Ortak ilgi alanları profillerden alınır. Olası çalışmalar, iki alanın bir araştırma sorusuyla eşleşmesidir. Makale ve projeler katalog kayıtlarına dayanır.')}</p>
  <div class="pairScroll"><table class="pairTable" aria-label="${titleFor('matrix')}">
  <thead><tr><th scope="col">${t('Researcher','Araştırmacı')}</th>${roster.map((m,i)=>`<th scope="col" title="${esc(bareName(m))}">${i+1}</th>`).join('')}</tr></thead>
  <tbody>${roster.map((m,i)=>`<tr><th scope="row"><span>${i+1}</span> ${esc(bareName(m))}</th>${roster.map((b,j)=>cell(m,b,i,j)).join('')}</tr>`).join('')}</tbody></table></div>

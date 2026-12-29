@@ -179,11 +179,11 @@ function openQuestions(){
 function technicalPage(){
  const byField=casebook.filter(r=>!field(part)||r[0]===part),pilot=byField.find(r=>r[1]===param('pilot')),relevant=pilot?[pilot]:byField;
  return `<div class="wrap inner">${intro(t('Choose an engineering problem to identify the input, expected deliverable and technical contact. These pilots are proposals. Confirm feasibility, equipment, cost and schedule with the team.','Mühendislik problemini seçerek gerekli girdileri, beklenen çıktıyı ve ilgili araştırmacıyı inceleyin. Bunlar pilot çalışma önerileridir. Uygulanabilirlik, donanım, maliyet ve takvim ekip ile görüşülür.'))}
- <div class="tools">${downloadLink('files/Industry-'+lang+'.pdf',t('Capability catalogue','Yetkinlik kataloğu')+' · PDF')}${fixedPage('portfolio')}${topicLinks(['industry','briefs','cases'])}</div>
+ <div class="tools">${downloadLink('files/Industry-'+lang+'.pdf',t('Capability catalogue','Yetkinlik kataloğu')+' · PDF')}${field(part)?browse('portfolio?areas='+part,titleFor('portfolio')):fixedPage('portfolio')}${browse(field(part)?'industry/'+part:'industry',titleFor('industry'))}${topicLinks(['briefs'])}${browse(field(part)?'cases/'+part:'cases',titleFor('cases'))}</div>
  <div class="interestList">${nav('technical',t('All areas','Tüm alanlar'),'choice',!field(part))}${fields.map(f=>nav('technical/'+f.id,t(...f.name),'choice',part===f.id)).join('')}</div>
  <div class="qGrid">${relevant.map(([area,ref,id,sector,name,test,metric])=>{const [need,out]=engineeringInputs[ref];return `<article class="qCard"><div class="kicker">${t(...sector)}</div><h3>${t(...name)}</h3>
  <dl>${[[['Input','Girdi'],need],[['Deliverable','Önerilen çıktı'],out],[['Evaluation','Değerlendirme'],metric]].map(([k,v])=>`<dt>${t(...k)}</dt><dd>${t(...v)}</dd>`).join('')}</dl>
- ${personLink(member(id))}<div class="tools">${recordLink(study(ref),t('Reference','Dayanak çalışma'),'textlink')}${browse('apply/joint?person='+id+'&case='+ref,t('Contact the team','Teknik talep hazırla'))}</div></article>`}).join('')}</div></div>`
+ ${personLink(member(id))}<div class="tools">${browse('industry/'+area,t('Select a contact','İlgili kişiyi seç'))}${recordLink(study(ref),t('Reference','Dayanak çalışma'),'textlink')}${browse('apply/joint?person='+id+'&case='+ref,t('Contact the team','Teknik talep hazırla'))}</div></article>`}).join('')}</div></div>`
 }
 
 function briefsPage(){
@@ -199,8 +199,8 @@ function briefsPage(){
 
 function industryPage(){
  const c=currentCase(),f=field(c.area),p=study(f.study);
- return `<div class="wrap inner">${upLink()}<div class="tools">${topicLinks(['technical','briefs','cases','inventory','funding'])}</div>${intro(t('Choose an engineering challenge to find relevant researchers and prepare an initial discussion. Scope, equipment availability, timing and costs are agreed separately.','İlgili araştırmacıları bulmak ve ilk görüşmeyi hazırlamak için bir mühendislik problemi seçin. Kapsam, cihaz uygunluğu, süre ve maliyet ayrıca görüşülür.'))}
- <div class="challenge"><div class="challenge-nav">${casesIndustry.map(item=>nav('industry/'+item.area,ico(field(item.area).icon,21)+t(...item.title),'station',item===c)).join('')}</div>
+ return `<div class="wrap inner">${upLink()}<div class="tools">${browse('technical/'+c.area,titleFor('technical'))}${browse('cases/'+c.area,titleFor('cases'))}${browse('portfolio?areas='+c.area,titleFor('portfolio'))}${topicLinks(['briefs','inventory','funding'])}</div>${intro(t('Choose an engineering challenge to find relevant researchers and prepare an initial discussion. Scope, equipment availability, timing and costs are agreed separately.','İlgili araştırmacıları bulmak ve ilk görüşmeyi hazırlamak için bir mühendislik problemi seçin. Kapsam, cihaz uygunluğu, süre ve maliyet ayrıca görüşülür.'))}
+ <div class="challenge"><div class="challenge-nav">${casesIndustry.map(item=>`<a class="station" href="#industry/${item.area}"${item===c?' aria-current="page"':''}>${ico(field(item.area).icon,21)}${t(...item.title)}</a>`).join('')}</div>
  <section><h2>${t(...c.title)}</h2><div class="credits">${lineUp(f.members)}</div>
  <h3>${t('What to bring','Görüşme için gerekli bilgiler')}</h3><p>${t(...c.need)}</p><h3>${t('A possible first study','Olası ilk çalışma')}</h3>
  <p>${t(...c.plan)}</p><div class="tools">${researchLink(f,t('Research area','Araştırma alanı'))}${outlet(url(p),t('Relevant publication','İlgili yayın'))}</div>
@@ -213,14 +213,23 @@ function industryPage(){
  <textarea id="brief" maxlength="550" rows="3" placeholder="${t('Omit confidential information.','Gizli bilgileri paylaşmayın.')}"></textarea>
  <label for="deliverable">${t('Desired first outcome','İlk aşamada beklenen çıktı')}</label>
  <select id="deliverable">${[t('Feasibility discussion','Yapılabilirlik görüşmesi'),t('Joint research proposal','Ortak araştırma önerisi'),t('Measurement plan','Ölçüm planı'),t('Student project','Öğrenci projesi')].map(a=>`<option>${a}</option>`).join('')}</select>
- <div class="actions"><a class="btn primary" id="draft" aria-disabled="true">${ico('mail',18)}${t('Open email draft','E-posta taslağını aç')}</a><button class="textlink" id="briefcopy" disabled>${ico('copy',17)}${t('Copy brief','Metni kopyala')}</button></div>
- <p class="fine">${t('The site keeps your text in this form only. Review the draft in your email app before sending it to','Metin yalnızca bu formda tutulur. Göndermeden önce taslağı e-posta uygulamanızda inceleyin. Alıcı')} <span id="recipient-address" role="status">—</span>.</p></div>
+ <div class="actions"><a class="btn primary" id="draft" aria-disabled="true">${ico('mail',18)}${t('Open email draft','E-posta taslağını aç')}</a><button class="textlink" id="briefclear" type="button">${t('Clear draft','Taslağı temizle')}</button><button class="textlink" id="briefcopy" disabled>${ico('copy',17)}${t('Copy brief','Metni kopyala')}</button></div>
+ <p class="fine">${t('A separate draft for each topic stays in this tab until it is cleared, reloaded or closed. Review the draft in your email app before sending it to','Her konunun taslağı yalnızca bu sekmede kalır. Taslağı temizlediğinizde, sekmeyi yenilediğinizde veya kapattığınızda silinir. Göndermeden önce taslağı e-posta uygulamanızda inceleyin. Alıcı')} <span id="recipient-address" role="status">—</span>.</p></div>
  </section></div></div>`
 }
 
+// Retain form fields only in this document, never in the URL, analytics or storage.
+const industryDrafts=new Map();
 function bindIndustry(){
  const c=currentCase(),title=t(...c.title);
+ const draft=industryDrafts.get(c.area);
+ if(draft){
+  $('#recipient').value=draft.to;
+  $('#brief').value=draft.text;
+  $('#deliverable').selectedIndex=draft.goal
+ }
  function prepare(){
+  industryDrafts.set(c.area,{to:$('#recipient').value,text:$('#brief').value,goal:$('#deliverable').selectedIndex});
   const id=$('#recipient').value;
   const person=id==='coordination'?member('kircay'):field(c.area).members.includes(id)?member(id):null;
   const address=person?person.id+'@harran.edu.tr':'';
@@ -236,12 +245,16 @@ function bindIndustry(){
   return text
  }
  $('#recipient').onchange=prepare;$('#brief').oninput=prepare;$('#deliverable').onchange=prepare;
+ $('#briefclear').onclick=()=>{
+  $('#recipient').value='';$('#brief').value='';$('#deliverable').selectedIndex=0;prepare();
+  industryDrafts.delete(c.area);$('#recipient').focus()
+ };
  $('#briefcopy').onclick=()=>copy(prepare());prepare()
 }
 
 function sectorCases(){
  const rows=casebook.filter(a=>!field(part)||part===a[0]);
- return `<div class="wrap inner"><div class="tools">${topicLinks(['industry','projects','inventory','partners'])}</div>
+ return `<div class="wrap inner"><div class="tools">${browse(field(part)?'industry/'+part:'industry',titleFor('industry'))}${browse(field(part)?'technical/'+part:'technical',titleFor('technical'))}${topicLinks(['projects','inventory','partners'])}</div>
  ${intro(t('These are proposed pilots based on published work. Each outlines a test and a way to judge its results. Scope, access and costs must be agreed with the team.','Bunlar yayımlanmış çalışmalardan hareketle önerilen pilot çalışmalardır. Her örnekte deney ve değerlendirme ölçütleri yer alır. Kapsam, erişim ve maliyeti ekiple görüşün.'))}
  <div class="interestList">${nav('cases',t('All areas','Tüm alanlar'),'choice',!field(part))}${fields.map(f=>nav('cases/'+f.id,t(...f.name),'choice',part===f.id)).join('')}</div>
  <div class="natCards">${rows.map(([area,ref,id,sector,title,test,metric])=>`<article class="natItem"><div class="kicker">${t(...sector)} · ${t('Pilot proposal','Pilot önerisi')}</div><h3>${t(...title)}</h3>${personLink(member(id))}<p>${t(...test)}</p><p><strong>${t('Evaluate','Ölçütler')}</strong> · ${t(...metric)}</p>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-NWLN6VW2"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV analizi ve örnek kodlar | Mikroelektronik Araştırma Grubu | Harran Üniversitesi</title>
+<meta name="description" content="CSV verilerinizi tarayıcınızda çizin, iki eğriyi karşılaştırın ve Python ile MATLAB örneklerini indirin.">
+<meta name="theme-color" content="#051a37">
+<link rel="canonical" href="https://harranemlab.github.io/microelectronics/tr/analysis/">
+<link rel="alternate" hreflang="en" href="https://harranemlab.github.io/microelectronics/en/analysis/">
+<link rel="alternate" hreflang="tr" href="https://harranemlab.github.io/microelectronics/tr/analysis/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="CSV analizi ve örnek kodlar | Mikroelektronik Araştırma Grubu | Harran Üniversitesi">
+<meta property="og:description" content="CSV verilerinizi tarayıcınızda çizin, iki eğriyi karşılaştırın ve Python ile MATLAB örneklerini indirin.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harranemlab.github.io/microelectronics/tr/analysis/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","url":"https://harranemlab.github.io/microelectronics/tr/analysis/","name":"CSV analizi ve örnek kodlar | Mikroelektronik Araştırma Grubu | Harran Üniversitesi","description":"CSV verilerinizi tarayıcınızda çizin, iki eğriyi karşılaştırın ve Python ile MATLAB örneklerini indirin.","inLanguage":"tr","isPartOf":{"@type":"WebSite","url":"https://harranemlab.github.io/microelectronics/","name":"Microelectronics Research Group"}}</script>
+<link rel="stylesheet" href="../../site.css?v=20261229a">
+<link rel="stylesheet" href="../../group.css?v=20261229a">
+<link rel="stylesheet" data-section="analysis" href="../../analysis.css?v=20261229a">
+<noscript><style>.lang,.menu,#theme-switch,main button,main form,.natFilters{display:none!important}</style></noscript>
+
+<link rel="alternate" type="application/rss+xml" title="Yayınlar · RSS" href="../../feeds/publications-tr.xml">
+<link rel="alternate" type="application/rss+xml" title="Projeler · RSS" href="../../feeds/projects-tr.xml">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<link rel="preload" as="script" href="../../modules/analysis.js?v=20261229a">
+</head>
+<body data-language="tr" data-root="../../" data-entry="analysis" data-subject="">
+<a class="skip" href="#main" id="skip">İçeriğe geç</a>
+<header><div class="wrap top">
+<a href="../../tr/#home" class="brand" aria-label="Mikroelektronik Araştırma Grubu · Ana Sayfa" data-page="home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="logo" viewBox="0 0 100 76" fill="none">
+<defs>
+ <radialGradient id="sphere" cx=".24" cy=".18" r=".84"><stop stop-color="#89fcff"/><stop offset=".27" stop-color="#02bafa"/><stop offset=".72" stop-color="#026dbd"/><stop offset="1" stop-color="#093263"/></radialGradient>
+ <linearGradient id="orb" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#08caff"/><stop offset=".22" stop-color="#0559a0"/><stop offset=".75" stop-color="#052655"/><stop offset="1" stop-color="#049ce9"/></linearGradient>
+ <clipPath id="roundmark"><circle cx="50" cy="38" r="31"/></clipPath>
+</defs>
+<g transform="rotate(-29 50 38)"><ellipse cx="50" cy="38" rx="53" ry="13.7" stroke="url(#orb)" stroke-width="4.3"/></g>
+<circle cx="50" cy="38" r="31.7" fill="url(#sphere)" stroke="#073267" stroke-width="1.6"/>
+<g clip-path="url(#roundmark)" stroke="#052959" stroke-width=".8" opacity=".55"><path d="M26 5v66M32 5v66M38 5v66M44 5v66M50 5v66M56 5v66M62 5v66M68 5v66M74 5v66M18 14h65M18 20h65M18 26h65M18 32h65M18 38h65M18 44h65M18 50h65M18 56h65M18 62h65"/></g>
+<path d="M5 64c6.9 10 40.4-5.5 52.3-12.1S98 25 95 13" stroke="white" stroke-width="6"/><path d="M4 63c6.9 10 40.4-5.5 52.3-12.1S98 24 95 12" stroke="url(#orb)" stroke-width="3.3"/>
+<g stroke="white" stroke-width="3" stroke-linecap="round"><path d="M39 17v42m7.4-42v42m7.3-42v42M61 17v42M29 27h42M29 34h42M29 42h42M29 49h42"/></g>
+<path d="M6 35h11l5 6h11M8 43h7l5 5h12M67 28h10l5-6h9M66 35h13l5-6h9" stroke="white" stroke-width="4.6"/>
+<g stroke="#073366" stroke-width="2.3" fill="white"><path d="M6 35h11l5 6h11M8 43h7l5 5h12M67 28h10l5-6h9M66 35h13l5-6h9" fill="none"/><circle cx="6" cy="35" r="2.2"/><circle cx="8" cy="43" r="2.2"/><circle cx="91" cy="22" r="2.2"/><circle cx="93" cy="29" r="2.2"/></g>
+<rect x="32" y="20.5" width="36" height="35" rx="5" fill="#06265b" stroke="white" stroke-width="2"/>
+<g stroke="#cdf8ff" stroke-width="2.2" stroke-linecap="round"><path d="M40 53v-8l7-7v-9M48 54V43l11-11M56 54v-8l4-4M34 38l6-6v-5"/><circle cx="47" cy="29" r="1.6"/><circle cx="59" cy="32" r="1.6"/><circle cx="60" cy="42" r="1.6"/></g></svg><span id="signature"><strong>Mikroelektronik</strong><small>Araştırma Grubu</small></span></a>
+<nav id="links" aria-label="Main"></nav>
+<div class="lang"><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="tr" lang="tr" title="Türkçe">TR</button></div>
+<button type="button" id="theme-switch" aria-label="Dark mode" aria-pressed="false"></button>
+<button class="menu" type="button" aria-controls="links" aria-expanded="false" id="menubtn"></button>
+</div></header>
+<main id="main" tabindex="-1"><div class="banner"><div class="wrap"><div class="crumbs" role="navigation" aria-label="Sayfa konumu"><a href="../../tr/" class="">Ana Sayfa</a><span aria-hidden="true">/</span><a href="../../tr/#research" class="">Araştırma</a><span aria-hidden="true">/</span><span aria-current="page">CSV analizi ve örnek kodlar</span></div><h1>CSV analizi ve örnek kodlar</h1></div></div><div class="wrap offlineTools">
+ <div class="studyLinks" role="navigation" aria-label="Çalışma araçları"><a href="../../tr/workbench/" class="">Deneyler</a><a href="../../tr/toolbox/" class="">Hesaplayıcılar</a><a href="../../tr/analysis/" class="" aria-current="page">CSV analizi</a><a href="../../tr/learning/" class="">Öğrenci merkezi</a></div>
+ <div id="lab-pack" hidden><button id="lab-offline" type="button" aria-describedby="offline-status" disabled></button>
+ <span id="offline-status" role="status"></span></div></div><div class="wrap inner traces">
+  <div class="traceFields"><a href="../../tr/#analysis/analog" class="traceField"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM8.5 8.5h7v7h-7zM8 1v3M16 1v3M8 20v3M16 20v3M1 8h3M1 16h3M20 8h3M20 16h3"/></svg>Analog devreler</a><a href="../../tr/#analysis/fractional" class="traceField" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12h4l3-8 5 16 3-12 3 4h4"/></svg>Kesir mertebeli devreler</a><a href="../../tr/#analysis/rf" class="traceField"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V11m-4 11h8M8 7a6 6 0 0 0 0 8M16 7a6 6 0 0 1 0 8M5 4a10 10 0 0 0 0 14M19 4a10 10 0 0 1 0 14M13 11a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>RF ve mikrodalga</a><a href="../../tr/#analysis/agriculture" class="traceField"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22 15 10M6 19C0 7 10 6 20 3c2 14-6 19-14 16Z"/></svg>Akıllı tarım</a><a href="../../tr/#analysis/power" class="traceField"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2 4 14h7l-1 8 10-13h-8l2-7Z"/></svg>Güç elektroniği</a><a href="../../tr/#analysis/signals" class="traceField"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>İşaret ve görüntü işleme</a></div>
+  <div class="traceLayout">
+   <section class="traceControls"><h2>Verilerinizi çizin</h2>
+   <p>CSV seçin veya örneği inceleyin. Dosyanız yalnızca bu sekmede işlenir.</p>
+   <label for="trace-file">CSV · 2 MiB · 20 000 satır</label>
+   <input type="file" id="trace-file" accept=".csv,.tsv,.txt">
+   <small>Virgül, noktalı virgül veya sekme. Ondalık virgül için noktalı virgül veya sekme kullanın.</small>
+   <p id="trace-error" role="alert"></p>
+   <button type="button" class="textlink" id="trace-sample">Dosyayı temizle ve örneğe dön</button>
+   <label>Yatay eksen<select id="trace-x"></select></label><label>Birinci seri<select id="trace-y"></select></label><label>İkinci seri<select id="trace-z"></select></label>
+   <label><input type="checkbox" id="trace-log"> Logaritmik x ekseni</label>
+   </section>
+   <section class="traceResults"><div class="kicker" id="trace-kind"></div>
+   <h2 id="trace-caption">Kesir Mertebeli Devreler ve Sistemler</h2>
+   <div id="trace-plot"><svg role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Mertebe 1, Mertebe 0,75 / Frekans (Hz)" viewBox="0 0 1152 624" width="1152" height="624"><rect width="1152" height="624" fill="white" rx="15"/>
+   <g font-family="Arial,sans-serif" fill="#102f50" text-anchor="middle" font-size="18pt"><path stroke="#d9e6ef" d="M168 510h900 M168 90v420"/>
+    <text x="156" y="518" text-anchor="end">-40,0004</text>
+    <text x="168" y="546">10</text><path stroke="#d9e6ef" d="M168 426h900 M348 90v420"/>
+    <text x="156" y="434" text-anchor="end">-32,0004</text>
+    <text x="348" y="546">63,0957</text><path stroke="#d9e6ef" d="M168 342h900 M528 90v420"/>
+    <text x="156" y="350" text-anchor="end">-24,0004</text>
+    <text x="528" y="546">398,1072</text><path stroke="#d9e6ef" d="M168 258h900 M708 90v420"/>
+    <text x="156" y="266" text-anchor="end">-16,0004</text>
+    <text x="708" y="546">2.511,8864</text><path stroke="#d9e6ef" d="M168 174h900 M888 90v420"/>
+    <text x="156" y="182" text-anchor="end">-8,0004</text>
+    <text x="888" y="546">15.848,9319</text><path stroke="#d9e6ef" d="M168 90h900 M1068 90v420"/>
+    <text x="156" y="98" text-anchor="end">-4.34e-4</text>
+    <text x="1068" y="546">1.00e+5</text><g stroke="#0066ac" stroke-width="4" fill="none" ><path d="M168.00 90.00L177.00 90.00L186.00 90.00L195.00 90.00L204.00 90.00L213.00 90.01L222.00 90.01L231.00 90.01L240.00 90.02L249.00 90.02L258.00 90.02L267.00 90.03L276.00 90.04L285.00 90.05L294.00 90.06L303.00 90.07L312.00 90.08L321.00 90.10L330.00 90.12L339.00 90.15L348.00 90.18L357.00 90.21L366.00 90.26L375.00 90.31L384.00 90.37L393.00 90.45L402.00 90.54L411.00 90.65L420.00 90.78L429.00 90.94L438.00 91.13L447.00 91.35L456.00 91.62L465.00 91.94L474.00 92.33L483.00 92.79L492.00 93.33L501.00 93.98L510.00 94.74L519.00 95.64L528.00 96.70L537.00 97.95L546.00 99.40L555.00 101.09L564.00 103.04L573.00 105.28L582.00 107.83L591.00 110.72L600.00 113.97L609.00 117.60L618.00 121.60L627.00 126.00L636.00 130.77L645.00 135.92L654.00 141.43L663.00 147.28L672.00 153.44L681.00 159.89L690.00 166.60L699.00 173.55L708.00 180.70L717.00 188.04L726.00 195.54L735.00 203.18L744.00 210.93L753.00 218.79L762.00 226.73L771.00 234.74L780.00 242.82L789.00 250.95L798.00 259.13L807.00 267.34L816.00 275.58L825.00 283.85L834.00 292.14L843.00 300.45L852.00 308.77L861.00 317.11L870.00 325.46L879.00 333.81L888.00 342.18L897.00 350.55L906.00 358.92L915.00 367.30L924.00 375.68L933.00 384.07L942.00 392.46L951.00 400.85L960.00 409.24L969.00 417.63L978.00 426.02L987.00 434.42L996.00 442.82L1005.00 451.21L1014.00 459.61L1023.00 468.01L1032.00 476.40L1041.00 484.80L1050.00 493.20L1059.00 501.60L1068.00 510.00"/><path d="M128 42h48"/></g>
+    <text x="192" text-anchor="start" y="50"><title>Mertebe 1</title>Mertebe 1</text><g stroke="#b74a10" stroke-width="4" fill="none" stroke-dasharray="12 8"><path d="M168.00 91.13L177.00 91.21L186.00 91.30L195.00 91.40L204.00 91.50L213.00 91.62L222.00 91.74L231.00 91.87L240.00 92.01L249.00 92.16L258.00 92.32L267.00 92.49L276.00 92.68L285.00 92.89L294.00 93.11L303.00 93.34L312.00 93.60L321.00 93.87L330.00 94.17L339.00 94.50L348.00 94.84L357.00 95.22L366.00 95.63L375.00 96.07L384.00 96.55L393.00 97.07L402.00 97.63L411.00 98.23L420.00 98.89L429.00 99.60L438.00 100.37L447.00 101.20L456.00 102.10L465.00 103.07L474.00 104.12L483.00 105.26L492.00 106.48L501.00 107.80L510.00 109.23L519.00 110.76L528.00 112.41L537.00 114.18L546.00 116.07L555.00 118.10L564.00 120.27L573.00 122.57L582.00 125.03L591.00 127.63L600.00 130.39L609.00 133.31L618.00 136.38L627.00 139.61L636.00 142.99L645.00 146.53L654.00 150.23L663.00 154.07L672.00 158.07L681.00 162.20L690.00 166.47L699.00 170.88L708.00 175.41L717.00 180.06L726.00 184.83L735.00 189.70L744.00 194.68L753.00 199.76L762.00 204.92L771.00 210.17L780.00 215.50L789.00 220.90L798.00 226.37L807.00 231.90L816.00 237.49L825.00 243.13L834.00 248.83L843.00 254.57L852.00 260.35L861.00 266.17L870.00 272.03L879.00 277.92L888.00 283.84L897.00 289.80L906.00 295.77L915.00 301.77L924.00 307.80L933.00 313.84L942.00 319.91L951.00 325.99L960.00 332.08L969.00 338.19L978.00 344.32L987.00 350.46L996.00 356.61L1005.00 362.77L1014.00 368.94L1023.00 375.12L1032.00 381.30L1041.00 387.50L1050.00 393.70L1059.00 399.91L1068.00 406.13"/><path d="M628 42h48"/></g>
+    <text x="692" text-anchor="start" y="50"><title>Mertebe 0,75</title>Mertebe 0,75</text><text x="618" y="598">Frekans (Hz) · log₁₀</text></g></svg></div>
+   <div id="trace-stats" aria-live="polite"></div>
+   <div class="tools"><button class="textlink" id="trace-svg"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13v6h14v-6M12 3v12m-5-5 5 5 5-5"/></svg> SVG</button>
+   <button class="textlink" id="trace-csv"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13v6h14v-6M12 3v12m-5-5 5 5 5-5"/></svg> CSV</button>
+   <button class="textlink" id="trace-full"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg> Grafiği büyüt</button></div>
+   </section>
+  </div>
+  <section class="traceCode"><h2>Altı örneği yeniden üretin</h2>
+  <p>Betikler yerleşik örnekleri kullanır. Python için NumPy ve Matplotlib kurup şu komutu çalıştırın <code>python trace_examples.py fractional</code>. MATLAB komutu <code>trace_examples('fractional')</code>.</p>
+  <p>Tarım örneği Şekil 5’teki sekiz değeri kullanır. Diğer örnekler eğitim modelleridir. <a class="study" href="../../tr/publications/soil/">Özgün kaynak</a></p>
+  <div class="tools"><a class="textlink" download href="../../examples/trace_examples.py"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13v6h14v-6M12 3v12m-5-5 5 5 5-5"/></svg>Python · SVG / PNG / CSV</a><a class="textlink" download href="../../examples/trace_examples.m"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13v6h14v-6M12 3v12m-5-5 5 5 5-5"/></svg>MATLAB · FIG / CSV</a><a href="../../tr/#workbench/fractional" class="textlink">Etkileşimli deneyler<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="../../tr/#toolbox/fractional" class="textlink">Mühendislik hesaplayıcıları<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section>
+  </div></main>
+<footer><div class="wrap" id="foot"><noscript><a href="../../tr/">Ana sayfa</a> · <a href="../../tr/students/msc/">Yüksek lisans</a> · <a href="../../tr/students/phd/">Doktora</a> · <a href="../../tr/national/">İş birlikleri</a> · <a href="../../tr/gallery/">Galeri</a> · <a href="../../tr/data/">Veri</a> · <a href="../../tr/world/">Uluslararası</a> · <a href="../../tr/funding/">Burslar</a> · <a href="../../tr/ecosystem/">Araştırma bağlantıları</a></noscript></div><div id="qualityFoot"><div class="wrap qStamp"><time datetime="2026-12-27">Son teknik doğrulama · 27 Aralık 2026</time></div></div></footer>
+<div role="status" id="toast"></div>
+<dialog id="viewer"></dialog>
+<script src="../../models.js?v=20261226a"></script>
+<script src="../../advanced.js?v=20261226a"></script>
+<script src="../../catalog.js?v=20261229a"></script>
+<script src="../../research.js?v=20261229a"></script>
+<script src="../../bibliography.js?v=20261226a"></script>
+<script src="../../chip.js?v=20261229a"></script>
+<script src="../../app.js?v=20261229a"></script>
+</body>
+</html>

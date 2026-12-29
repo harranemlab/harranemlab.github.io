@@ -34,7 +34,7 @@ function graduatePage(){
  }).join('');
  return `<div class="wrap inner topicsPage">
  ${intro(t('Compare projects and thesis ideas based on published work. Ask the researcher about supervision and confirm any admission requirements separately.','Yayınlardan yola çıkan proje ve tez önerilerini karşılaştırın. Danışmanlık olanağını ilgili araştırmacıyla görüşün. Başvuru koşullarını ayrıca doğrulayın.'))}
- <div class="tools">${browse('planner',t('Build a 12-week plan','12 haftalık plan oluştur'))}</div>
+ <div class="tools">${browse('planner?'+new URLSearchParams({level,area:field(param('area'))?.id||''}),t('Build a 12-week plan','12 haftalık plan oluştur'))}${fixedPage('learning')}</div>
  <div class="tabs">${tabsHtml}</div>
  ${form+(groups||`<p class="empty">${t('No matching topic. Try a different area or clear a filter.','Eşleşen konu yok. Farklı bir alan deneyin veya bir filtreyi kaldırın.')}</p>`)}
  <div class="tools">${topicLinks(['finder','mentors','join','apply','funding','faq'])}${outlet(admissionPage,t('Graduate School','Lisansüstü Eğitim Enstitüsü'))}</div></div>`
@@ -369,10 +369,12 @@ function plannerState(params){
   return [...tied.slice(offset),...tied.slice(0,offset)]
  });
  const topic=matches.includes(requested)?requested:matches[0];
- return {degree,area,skill,hours,matches,topic}
+ return {degree,area,skill,hours,matches,topic,experiment:plannerExperiment(params.get('exp'),topic.meta.area)}
 }
 function plannerParams(s){
- return new URLSearchParams({level:s.degree,area:s.area,skill:s.skill,hours:s.hours,topic:thesisKey(s.topic)})
+ const params=new URLSearchParams({level:s.degree,area:s.area,skill:s.skill,hours:s.hours,topic:thesisKey(s.topic)});
+ if(s.experiment)params.set('exp',s.experiment.path);
+ return params
 }
 function plannerWeeks({topic:r,hours,skill,degree}){
  const reference=study(r.row[1]);
@@ -422,6 +424,7 @@ function roadmapPage(){
  const translated=dict=>Object.fromEntries(Object.entries(dict).map(([k,v])=>[k,t(...v)]));
  return `<div class="wrap inner planner">
  ${intro(t('Choose a level, an interest and a skill to practise. The plan suggests a first study and adjusts the workload to your weekly hours.','Düzeyinizi, ilgi alanınızı ve kullanmak istediğiniz beceriyi seçin. Plan bir başlangıç çalışması önerir ve iş yükünü haftalık sürenize göre ayarlar.'))}
+ <div class="tools">${fixedPage('learning')}${browse('learning/skills',t('Check your skills','Becerilerini değerlendir'))}</div>
  <div class="plannerGrid">
  <form id="planForm">
  <h2>${t('Your preferences','Tercihleriniz')}</h2>
@@ -445,7 +448,7 @@ function plannerResult(s){
  const {m,row,degree,meta}=r,p=study(row[1]),station=labFor(m);
  const prereq=[...new Set([r.background?t(...r.background):t(...studyChoices.math[meta.math]),t(...studyChoices.programming[meta.programming]),t(...studyChoices.software[meta.software])])].join(' · ');
  const firstContact=m.phdSupervisors?.[0]||m.id;
- const weeks=plannerWeeks(s);
+ const weeks=plannerWeeks(s),progress=readProgress(r);
  const facts=[
   [t('Background','Ön bilgi'),prereq],
   [t('Resources','Kaynaklar'),t(...studyChoices.resources[meta.resources])],
@@ -460,6 +463,8 @@ function plannerResult(s){
  <h2 id="planTitle" tabindex="-1">${esc(t(...row[2]))}</h2><p>${t(...row[3])}</p>
  <dl>${facts.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
  <p class="fine">${t('Suggested first phase only. Confirm the scope, access and supervision with the researcher.','Bu plan başlangıç aşaması için bir öneridir. Kapsamı, kaynaklara erişimi ve danışmanlık durumunu araştırmacıyla görüşün.')}</p></div>
+ ${s.experiment?`<section class="planBaseline"><h3>${t('Starting experiment','Başlangıç deneyi')}</h3><p>${esc(s.experiment.label)}</p>
+ ${browse(s.experiment.path,t('Reopen with these settings','Bu ayarlarla deneyi aç'))}</section>`:''}
  <div class="planSources">
  <h3>${t('Reading and contacts','Okuma ve iletişim')}</h3>
  ${outlet(url(p),esc(p.title))}
@@ -471,7 +476,10 @@ function plannerResult(s){
  <h3>${t('12 weeks · '+hours*12+' hours','12 hafta · '+hours*12+' saat')}</h3><p>${allocation}</p>
  <div class="tools"><button type="button" class="textlink" id="savePlan">${ico('export',17)}${t('Download schedule','Takvimi indir')} · TXT</button>
  <button type="button" class="textlink" id="copyPlan">${ico('link',17)}${t('Copy plan link','Plan bağlantısını kopyala')}</button></div>
- <ol>${weeks.map((task,i)=>`<li><strong>${t('Week '+(i+1),(i+1)+'. hafta')}</strong><span>${esc(task)}</span></li>`).join('')}</ol></div>
+ <label for="planMeter" id="planDone" role="status">${planProgressText(progress.count)}</label>
+ <progress id="planMeter" max="12" value="${progress.count}"></progress>
+ <p class="fine" id="planPrivacy">${t('Tick a week to save this topic’s progress in this browser. Untick all weeks to clear it. Shared links exclude progress.','Bir haftayı işaretlediğinizde bu konudaki ilerlemeniz bu tarayıcıya kaydedilir. Silmek için tüm işaretleri kaldırın. Paylaşım bağlantısında ilerlemeniz yer almaz.')}</p>
+ <ol>${weeks.map((task,i)=>`<li><label><input type="checkbox" value="${i+1}"${progress.flags[i]==='1'?' checked':''}><strong>${t('Week '+(i+1),(i+1)+'. hafta')}</strong><span>${esc(task)}</span></label></li>`).join('')}</ol></div>
  </section>`
 }
 function planText(state){
@@ -479,6 +487,7 @@ function planText(state){
  return [group(),studentDegree(r.degree)+' · '+(state.skill==='any'?t(...field(r.meta.area).name):t(...plannerSkills[state.skill])),t(...r.row[2]),t(...r.row[3]),
   t(...r.row[4]),t(...r.row[5]),t(...studyChoices.software[r.meta.software]),t(...studyChoices.resources[r.meta.resources]),
   display(r.m),url(study(r.row[1])),planUrl(state),'',
+  ...(state.experiment?[state.experiment.label,groupSite+lang+'/#'+state.experiment.path,'']:[]),
   t('12 weeks · '+hours+' hours per week','12 hafta · haftada '+hours+' saat'),...plannerWeeks(state).map((task,i)=>(i+1)+'. '+task)].join('\n')
 }
 const planUrl=state=>groupSite+lang+'/#planner?'+plannerParams(state);
@@ -489,6 +498,7 @@ function bindRoadmap(){
   const params=new URLSearchParams(new FormData(form));
   if(['level','area','skill'].includes(e.target.name))params.delete('topic');
   if(!form.elements.hours.validity.valid)params.set('hours',state.hours);
+  if(state.experiment)params.set('exp',state.experiment.path);
   state=plannerState(params);
   if(e.target!==topics)topics.innerHTML=plannerOptions(state);
   query=plannerParams(state);
@@ -500,11 +510,253 @@ function bindRoadmap(){
  form.elements.hours.oninput=e=>{if(e.target.validity.valid)update(e)};
  form.onchange=e=>{if(e.target!==form.elements.hours)update(e)};
  form.onsubmit=e=>{e.preventDefault();update(e);$('#planWeeks').focus()};
+ $('#planResult').onchange=e=>{
+  if(e.target.matches('#planWeeks input[type=checkbox]')){
+   updateProgress(state);
+   query=plannerParams(state);
+   history.replaceState(null,'','#planner?'+query)
+  }
+ };
  $('#planResult').onclick=e=>{
   if(e.target.closest('#copyPlan,#savePlan')&&!form.reportValidity())return;
   if(e.target.closest('#copyPlan'))copy(planUrl(state));
   if(e.target.closest('#savePlan')){
    downloadFile(planText(state),'Harran-'+thesisKey(state.topic)+'-'+lang+'.txt','text/plain')
   }
+ }
+}
+
+// A cold planner entry must work without loading the lab. Compare these bounds
+// with every workbench input in tests/learning.mjs.
+const planControls={
+ analog:{R:[1,50,1,'kΩ'],C:[1,50,1,'nF'],G:[1,50,1,'V/V'],GBW:[20,1000,10,'kHz']},
+ fractional:{alpha:[.2,1.5,.05,''],f0:[100,2000,50,'Hz'],drift:[-50,50,1,'%']},
+ rf:{R:[10,200,1,'Ω'],X:[-150,150,1,'Ω'],Xs:[-150,150,1,'Ω'],n:[.5,2.5,.001,'']},
+ agriculture:{nodes:[1,50,1,''],idle:[.1,4,.1,'mW'],energy:[0,300,5,'mJ'],period:[30,600,10,'s']},
+ power:{before:[0,95,1,'%'],after:[0,95,1,'%'],start:[0,40,.5,'V'],step:[.25,4,.25,'V']},
+ signals:{noise:[0,60,1,'%'],radius:[1,3,1,'px'],seed:[1,20,1,''],line:[0,47,1,'']}
+};
+function plannerExperiment(raw,area){
+ if(!raw||raw.length>200||!Object.hasOwn(planControls,area))return null;
+ const prefix='workbench/'+area+'?';
+ if(!raw.startsWith(prefix))return null;
+ const params=new URLSearchParams(raw.slice(prefix.length)),values=new URLSearchParams(),labels=[];
+ if(params.size!==Object.keys(planControls[area]).length)return null;
+ for(const [key,[lo,hi,step,unit]] of Object.entries(planControls[area])){
+  const str=params.get(key),v=Number(str),n=(v-lo)/step;
+  if(!Number.isFinite(v)||str!==String(v)||v<lo||v>hi||Math.abs(n-Math.round(n))>1e-7)return null;
+  values.set(key,str);
+  labels.push(key+' = '+v.toLocaleString(lang,{useGrouping:false})+(unit?' '+unit:''))
+ }
+ return {path:prefix+values,label:labels.join(' · ')}
+}
+
+const planProgressKey=r=>'hu.microelectronics.week.v1.'+thesisKey(r);
+const sessionProgress=new Map();
+function readProgress(r){
+ const key=planProgressKey(r),saved=sessionProgress.get(key)??getStored(key)??'';
+ const [flags,params]=saved.split('|');
+ if(!/^[01]{12}$/.test(flags))return {flags:'000000000000',count:0};
+ return {flags,count:flags.split('1').length-1,params:new URLSearchParams(params)}
+}
+function planProgressText(count){
+ return t('Weeks complete · '+count+' / 12','Tamamlanan hafta · '+count+' / 12')
+}
+function updateProgress(s){
+ const flags=$$('#planWeeks input[type=checkbox]').map(box=>Number(box.checked)).join('');
+ const count=flags.split('1').length-1,key=planProgressKey(s.topic);
+ const value=count?flags+'|'+plannerParams(s):'';
+ try{
+  if(count)localStorage.setItem(key,value);else localStorage.removeItem(key);
+  sessionProgress.delete(key)
+ }catch{
+  sessionProgress.set(key,value);
+  $('#planPrivacy').textContent=t('Storage is unavailable. Progress lasts until the page is reloaded.','Tarayıcı kaydı kullanılamıyor. Sayfa yenilendiğinde ilerleme silinir.')
+ }
+ $('#planMeter').value=count;
+ $('#planDone').textContent=planProgressText(count)
+}
+
+// The student centre is a set of locally usable guides, not an application form.
+const learningSections={
+ skills:['grid',['Skills check','Beceri değerlendirmesi'],['Choose which skill to practise in a 12-week plan.','12 haftalık planda geliştireceğiniz beceriyi seçin.']],
+ reading:['book',['Reading a paper','Makale okuma'],['Trace a claim to its data and collect the references.','Bir bulgunun dayandığı verileri ve kaynakları inceleyin.']],
+ project:['export',['Capstone templates','Bitirme projesi şablonları'],['Download a project outline, lab notebook or report template.','Proje önerisi, deney defteri veya rapor şablonu indirin.']],
+ tubitak:['calendar',['TÜBİTAK 2209-A / 2209-B','TÜBİTAK 2209-A / 2209-B'],['Check your preparations and export a working draft.','Hazırlık adımlarını kontrol edin ve çalışma taslağını indirin.']],
+ report:['wave',['Review your report','Teknik rapor değerlendirmesi'],['Score a draft against five criteria and identify gaps.','Taslağınızı beş ölçüte göre puanlayıp eksikleri belirleyin.']],
+ gallery:['cap',['Student projects','Öğrenci çalışmaları'],['Browse completed theses and new project ideas.','Tamamlanmış tezleri ve yeni proje önerilerini inceleyin.']]
+};
+const learningTitle=key=>t(...learningSections[key][1]);
+function learningPage(){
+ const current=Object.hasOwn(learningSections,part)?part:'';
+ const pages={skills:learningSkills,reading:learningReading,project:learningProject,tubitak:learningFunding,report:learningReview,gallery:learningGallery};
+ const steps=Object.keys(learningSections);
+ if(current){
+  return `<div class="wrap inner learning">
+   <div class="tools learnHead">${fixedPage('learning',t('All resources','Tüm kaynaklar'))}${fixedPage('planner')}</div>
+   <h2>${learningTitle(current)}</h2>
+   ${pages[current]()}
+   <div class="tools learnNext">${steps.filter(k=>k!==current).map(k=>nav('learning/'+k,learningTitle(k),'textlink')).join('')}</div></div>`
+ }
+ const entries=studentRecords.map(r=>[r,readProgress(r)]).filter(([,p])=>p.count);
+ const resume=entries.map(([r,p])=>{
+  p.params.set('topic',thesisKey(r));p.params.set('level',r.degree);p.params.set('area',r.meta.area);
+  const plan=plannerState(p.params);
+  return `<div class="learnResume">${browse('planner?'+plannerParams(plan),esc(t(...r.row[2])))}<span>${planProgressText(p.count)}</span></div>`
+ }).join('');
+ return `<div class="wrap inner learning">
+ <section class="learnStart"><div><h2>${t('From a question to a report','Araştırma sorusundan rapora')}</h2>
+ <p>${t('Choose a project, practise with a model and track your weekly tasks. Ticking a week in your plan adds it to this page in this browser.','Proje seçin, bir modelle deneme yapın ve haftalık görevlerinizi takip edin. Planınızda bir haftayı işaretlediğinizde bu tarayıcıda planınıza buradan dönebilirsiniz.')}</p></div>
+ <div>${fixedPage('planner',t('Build a plan','Plan oluştur'),'btn primary')}${fixedPage('students',t('Find a topic','Konu bul'))}</div></section>
+ ${resume?`<section class="learnProgress"><h2>${t('Your plans','Planlarınız')}</h2>${resume}</section>`:''}
+ <div class="learnGrid">${steps.map(k=>nav('learning/'+k,`<span class="learnIcon">${ico(learningSections[k][0],23)}</span><strong>${learningTitle(k)}${ico('arrow',18)}</strong><span>${t(...learningSections[k][2])}</span>`,'learnTile')).join('')}</div></div>`
+}
+
+function learningReading(){
+ const rows=[
+  t('Turn one claim into a question. Which quantity changes, compared with what, and under which conditions?','Bir bulguyu soruya dönüştürün. Hangi büyüklük neye göre, hangi koşullarda değişiyor?'),
+  t('Choose one figure. Write down the axes, units, sample count and reference case. Identify measured and simulated curves.','Bir şekil seçin. Eksenleri, birimleri, örnek sayısını ve referans durumu kaydedin. Ölçüm ile benzetim eğrilerini ayırt edin.'),
+  t('Recalculate one point from the method. Note the assumptions and the largest unexplained difference.','Yöntemi kullanarak bir noktayı yeniden hesaplayın. Varsayımları ve açıklayamadığınız en büyük farkı kaydedin.'),
+  t('Search in two languages. For example, try “solar cell” with “defect”, then “güneş hücresi” with “kusur”. Save the query, date and reasons for including each paper.','İki dilde tarama yapın. Örneğin “güneş hücresi” ile “kusur”, ardından “solar cell” ile “defect” terimlerini deneyin. Sorguyu, tarihi ve her çalışmayı seçme nedeninizi kaydedin.'),
+  t('Follow one earlier reference and one later study. Compare their inputs and metrics before interpreting the difference.','Önceki bir kaynağı ve daha yeni bir çalışmayı bulun. Sonuç farkını yorumlamadan önce girdileri ve ölçütleri karşılaştırın.'),
+  t('Export RIS or BibTeX from the catalogue. Remove duplicate DOIs in your reference manager. Check authors, title, year and page range against the publisher record.','Katalogdan RIS veya BibTeX indirin. Kaynakça yöneticinizde aynı DOI’ye sahip yinelenen kayıtları ayıklayın. Yazarları, başlığı, yılı ve sayfa aralığını yayıncı kaydından doğrulayın.')
+ ];
+ return `<ol class="learnSteps">${rows.map(step=>`<li>${step}</li>`).join('')}</ol>
+ <div class="tools">${learningFile('literature')}${fixedPage('publications')}${fixedPage('glossary')}${fixedPage('science')}</div>`
+}
+function learningFile(id){
+ return `<button type="button" class="textlink" data-learn-file="${id}">${ico('export',17)}${t(...learningTemplates[id][0])} · TXT</button>`
+}
+const learningTemplates={
+ outline:[['Project outline','Proje önerisi'],
+  ['Research question | Evidence gap and source | Testable hypothesis | Reference case | Method, equipment and access | Milestones and roles | Risk and alternative method | Expected output and success metric','Araştırma sorusu | Bilgi eksikliği ve kaynak | Sınanabilir hipotez | Referans durum | Yöntem, donanım ve erişim | Aşamalar ve görevler | Risk ve alternatif yöntem | Beklenen çıktı ve başarı ölçütü']],
+ notebook:[['Experiment log','Deney defteri'],
+  ['Date and run ID | Model or setup version | Reference data and rights | Control variables and units | Settings | Procedure | Raw file name | Result and uncertainty | Unexpected observations | Next test','Tarih ve deney kodu | Model veya düzenek sürümü | Referans veriler ve kullanım hakları | Kontrol değişkenleri ve birimleri | Ayarlar | Uygulama adımları | Ham dosya adı | Sonuç ve belirsizlik | Beklenmeyen gözlemler | Sonraki deney']],
+ report:[['Capstone report','Bitirme raporu'],
+  ['Title and team | Abstract | Problem and objectives | Prior work with citations | Method and assumptions | Measurements and simulations | Uncertainty and limitations | Conclusions and next test | Contributions | References | Reproduction steps and file list','Başlık ve ekip | Özet | Problem ve amaçlar | Kaynaklarıyla önceki çalışmalar | Yöntem ve varsayımlar | Ölçümler ve benzetimler | Belirsizlik ve sınırlamalar | Sonuçlar ve sonraki deney | Katkılar | Kaynakça | Yeniden üretim adımları ve dosya listesi']],
+ literature:[['Literature notes','Literatür notları'],
+  ['Search terms, database and date | Title, authors, year and DOI | Selection reason | Research question | Data and assumptions | Reference method | Finding and units | Figure or page | Limitation | Proposed test','Arama terimleri, veri tabanı ve tarih | Başlık, yazarlar, yıl ve DOI | Seçim gerekçesi | Araştırma sorusu | Veri ve varsayımlar | Referans yöntem | Bulgu ve birimler | Şekil veya sayfa | Sınırlama | Önerilen deney']]
+};
+function learningTemplateText(id){
+ const [title,items]=learningTemplates[id];
+ return [t(...title),...t(...items).split(' | ').map((item,i)=>(i+1)+'. '+item+'\n\n_________________________')].join('\n\n')
+}
+function learningProject(){
+ return `<p>${t('Use these editable notes as a starting point. Check the department’s current submission format separately.','Düzenlenebilir taslakları başlangıç için kullanın. Bölümün güncel teslim biçimini ayrıca kontrol edin.')}</p>
+ ${Object.entries(learningTemplates).map(([key,[,items]])=>`<article class="learnRow">${learningFile(key)}<p>${t(...items).split(' | ').join(' · ')}</p></article>`).join('')}`
+}
+
+const learningSkillsList=[
+ ['python',['Read a data file and reproduce a graph with a short script.','Bir veri dosyasını okuyup kısa bir betikle grafiğini yeniden çizme.']],
+ ['circuit',['Predict the effect of a component change, then check it in a simulation.','Bir devre elemanındaki değişimin etkisini tahmin edip benzetimle sınama.']],
+ ['data',['Compare two sets of results using a reference value and an error metric.','İki sonuç kümesini referans değer ve hata ölçütüyle karşılaştırma.']],
+ ['field',['Set the measurement range, record units and identify one uncertainty source.','Ölçüm aralığını seçme, birimleri kaydetme ve bir belirsizlik kaynağı belirleme.']]
+];
+const learningCriteria=[
+ [20,['Question and context','Soru ve bağlam'],['State a measurable objective and justify it with cited evidence.','Ölçülebilir bir amaç yazın ve kaynaklarla gerekçelendirin.']],
+ [25,['Method','Yöntem'],['Include the setup, parameters, units, assumptions and steps needed to repeat the work.','Tekrar için gereken düzeneği, değişkenleri, birimleri, varsayımları ve adımları verin.']],
+ [25,['Evidence','Bulgular'],['Show a reference, separate measurements and simulations, and label all axes.','Referans sonucu gösterin, ölçümle benzetimi ayırın ve tüm eksenleri adlandırın.']],
+ [20,['Interpretation','Yorum'],['Explain one discrepancy, estimate uncertainty and state the limits of your conclusion.','Bir farkı açıklayın, belirsizliği kestirin ve sonucun geçerlilik sınırlarını belirtin.']],
+ [10,['Sources and files','Kaynaklar ve dosyalar'],['Match each citation to the reference list and identify code and data versions.','Metindeki her atıfı kaynakçayla eşleştirin. Kod ve veri sürümlerini belirtin.']]
+];
+function learningScale(items,labels){
+ return items.map(([name,hint],i)=>`<label class="learnRate"><span><strong>${name}</strong>${hint}</span>
+ <select data-rate="${i}"><option value="">${t('Choose','Seçin')}</option>${labels.map((label,j)=>`<option value="${j}">${label}</option>`).join('')}</select></label>`).join('')
+}
+function learningSkills(){
+ const items=learningSkillsList.map(([k,v])=>[t(...plannerSkills[k]),t(...v)]);
+ return `<p>${t('Rate how independently you can perform each task. Your answers stay on this page.','Her görevi ne kadar bağımsız yapabildiğinizi işaretleyin. Yanıtlarınız bu sayfada kalır.')}</p>
+ ${learningScale(items,[t('Not yet','Henüz yapamıyorum'),t('With help','Yardımla'),t('Independently','Tek başıma')])}
+ <div class="learnOutcome" role="status" id="learnScore"></div>`
+}
+function learningReview(){
+ const items=learningCriteria.map(([w,name,hint])=>[t(...name)+' · '+w+' / 100',t(...hint)]);
+ return `<p>${t('Practice rubric. Each criterion earns zero, half or full weight. This score is for self-review only.','Her ölçüt için sıfır, yarım veya tam puan seçin. Puan yalnızca öz değerlendirme içindir.')}</p>
+ ${learningScale(items,[t('Missing','Eksik'),t('Partial','Kısmen'),t('Complete','Tam')])}
+ <div class="learnOutcome" role="status" id="learnScore"></div>`
+}
+function learningScore(values,skills){
+ const missing=values.filter(x=>x==='').length;
+ if(missing)return t('Remaining tasks · ','Kalan ölçüt · ')+missing;
+ const ratings=values.map(Number);
+ if(skills){
+  const min=Math.min(...ratings);
+  const selected=min===2?[['any']]:learningSkillsList.filter((_,i)=>ratings[i]===min);
+  return `<strong>${t('Suggested practice','Çalışma önerisi')}</strong><div class="tools">${selected.map(([k])=>browse('planner?skill='+k,t(...plannerSkills[k]))).join('')}</div>`
+ }
+ const score=learningCriteria.reduce((sum,[w],i)=>sum+w*ratings[i]/2,0);
+ const missingItems=learningCriteria.filter((_,i)=>ratings[i]<2);
+ return `<strong>${score.toLocaleString(lang)} / 100</strong>${missingItems.length?`<ul>${missingItems.map(([,name,hint])=>`<li>${t(...name)} · ${t(...hint)}</li>`).join('')}</ul>`:`<p>${t('Check the submission format with your supervisor.','Teslim biçimini danışmanınızla kontrol edin.')}</p>`}`
+}
+
+const learningCalls={
+ A:'https://tubitak.gov.tr/tr/burslar/lisans-onlisans/destek-programlari/2209-universite-ogrencileri-arastirma-projeleri-destekleme-programi',
+ B:'https://tubitak.gov.tr/tr/burslar/lisans-onlisans/destek-programlari/2209-b-universite-ogrencileri-sanayiye-yonelik-arastirma-projeleri-destegi-programi'
+};
+function learningChecks(program){
+ const academic=[
+  t('Discuss the research question and original contribution with an academic adviser.','Araştırma sorusunu ve özgün katkıyı akademik danışmanla görüşün.'),
+  t('Choose a reference study and explain how the proposed test extends it.','Bir referans çalışma seçin ve önerilen deneyin katkısını açıklayın.')
+ ];
+ const industry=[
+  t('Check the industry partner’s eligibility in the current call. Identify two different people as academic and industry advisers.','Sanayi kuruluşunun uygunluğunu güncel çağrıdan kontrol edin. Akademik danışman ve sanayi danışmanı için iki farklı kişi belirleyin.'),
+  t('Agree on the industrial problem, baseline performance, measurable target, test location and data permissions.','Sanayideki problemi, mevcut başarımı, ölçülebilir hedefi, deneme yerini ve veri izinlerini netleştirin.')
+ ];
+ return [
+  t('Check student eligibility, the current template, dates and approval steps on the official page.','Resmî sayfadan öğrenci koşullarını, güncel şablonu, tarihleri ve onay sürecini kontrol edin.'),
+  ...(program==='A'?academic:industry),
+  t('Specify the method, the quantities to measure and what would count as success.','Yöntemi, ölçülecek büyüklükleri ve başarı ölçütünü tanımlayın.'),
+  t('Assign tasks and milestones. Include an alternative if a resource becomes unavailable.','Görevleri ve aşamaları belirleyin. Bir kaynağa erişemezseniz kullanacağınız alternatifi yazın.'),
+  t('Justify each cost and compare it with the current funding rules. Check the approvals you may need.','Her giderin gerekçesini yazıp güncel destek koşullarıyla karşılaştırın. Gerekebilecek izinleri inceleyin.'),
+  t('Describe who could use the outcome and how you will share the results.','Çıktının kimlere yarar sağlayacağını ve sonuçları nasıl paylaşacağınızı açıklayın.')
+ ]
+}
+function learningFunding(){
+ return `<p>${t('These checklists are planning aids. No application is sent. Check the official call and dates before applying.','Bu listeler hazırlık içindir. Başvuru gönderilmez. Başvurmadan önce resmî çağrıyı ve tarihleri kontrol edin.')}</p>
+ <div class="learnCalls">${['A','B'].map(id=>{
+  const checks=learningChecks(id);
+  return `<section class="learnCall" data-program="${id}">
+   <h3>2209-${id} · ${id==='A'?t('Student research','Öğrenci araştırması'):t('Industry projects','Sanayiye yönelik projeler')}</h3>
+   ${outlet(learningCalls[id],t('Official programme page (TR)','Resmî program sayfası'))}
+   ${checks.map(task=>`<label><input type="checkbox"><span>${task}</span></label>`).join('')}
+   <span role="status">${t('Ready','Tamamlanan')} · 0 / ${checks.length}</span>
+   <button class="textlink" type="button" data-briefing="${id}">${ico('export',17)} ${t('Download worksheet','Çalışma taslağını indir')} · TXT</button>
+  </section>`
+ }).join('')}</div>`
+}
+function learningGallery(){
+ const theses=papers.filter(p=>p.degree).sort((a,b)=>b.date.localeCompare(a.date));
+ const ideas=studentRecords.filter(r=>r.degree==='ug').sort((a,b)=>byFamilyName(a.m,b.m));
+ return `<h3>${t('Completed theses','Tamamlanmış tezler')}</h3>
+ <div class="learnGrid">${theses.map(p=>`<article class="learnTile"><div class="kicker">${degreeTag(p.degree)} · ${p.date.slice(0,4)}</div>
+  <strong lang="tr">${recordLink(p)}</strong><span>${authorLine(p)}</span>${outlet(url(p),t('Thesis record','Tez kaydı'))}</article>`).join('')}</div>
+ <h3>${t('Undergraduate project ideas','Lisans projesi önerileri')}</h3>
+ <p>${t('These are suggested exercises. Discuss availability and scope with the researcher.','Bu çalışmalar öneri aşamasındadır. Uygunluk ve kapsamı araştırmacıyla görüşün.')}</p>
+ <div class="learnGrid ideas">${ideas.map(r=>`<article class="learnTile">
+  <div class="kicker">${t(...shortAreas[r.meta.area])}</div>
+  <strong>${t(...r.row[2])}</strong><span>${t(...r.row[5])}</span>${personLink(r.m,bareName(r.m))}
+  <div class="tools">${plannerLink(r)}${browse('workbench/'+r.meta.area,t('Experiment','Deney'))}</div></article>`).join('')}</div>`
+}
+function bindLearning(){
+ const host=$('.learning');
+ const rates=$$('.learning [data-rate]');
+ function score(){
+  $('#learnScore').innerHTML=learningScore(rates.map(s=>s.value),part==='skills')
+ }
+ if(rates.length){score();rates.forEach(s=>s.onchange=score)}
+ for(const node of $$('.learning .learnCall')){
+  const program=node.dataset.program,boxes=Array.from(node.querySelectorAll('input'));
+  node.onchange=()=>{
+   node.querySelector('[role=status]').textContent=t('Ready','Tamamlanan')+' · '+boxes.filter(b=>b.checked).length+' / '+boxes.length
+  };
+  node.querySelector('button').onclick=()=>{
+   const text=['TÜBİTAK 2209-'+program+' · '+t('Preparation notes','Hazırlık notları'),learningCalls[program],
+    ...learningChecks(program).map((task,i)=>(boxes[i].checked?'[x] ':'[ ] ')+task+'\n\n_________________________')];
+   downloadFile(text.join('\n\n'),'Harran-2209-'+program+'-'+lang+'.txt','text/plain')
+  }
+ }
+ host.onclick=e=>{
+  const key=e.target.closest('[data-learn-file]')?.dataset.learnFile;
+  if(Object.hasOwn(learningTemplates,key))downloadFile(learningTemplateText(key),'Harran-'+key+'-'+lang+'.txt','text/plain')
  }
 }

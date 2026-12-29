@@ -61,3 +61,69 @@
 .wbSweep button{min-height:44px;padding-inline:10px;border-radius:8px;background:var(--soft)}
 .wbSweep button[aria-pressed=true]{background:#075fa8;color:white}
 @media print{.wbSweep{display:none}}
+
+/* Guided study, local comparisons and reproducible sensitivity runs. */
+.wbPanel,.wbQuiz,.wbNext{overflow-wrap:anywhere}
+.wbNext{margin-block:20px 14px}
+.wbNext .tools{margin:0;gap:10px 24px}
+.wbNext .tools a,.wbChartActions button{min-height:44px;align-items:center}
+.wbNext .tools .primary{color:white}
+#wb-notice:not(:empty){padding:8px 0;color:var(--text)}
+.wbPanel{border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.wbPanel>details{padding:6px clamp(14px,2vw,26px);scroll-margin-block:16px}
+.wbPanel>details+details{border-top:1px solid var(--line)}
+.wbPanel>details[open]{padding-bottom:22px}
+.wbPanel summary,.wbQuiz summary{cursor:pointer;font-weight:650;line-height:1.4;padding:13px 0;min-height:46px;color:var(--ink)}
+.wbPanel summary::marker,.wbQuiz summary::marker{color:var(--blue)}
+.wbPanel summary:hover,.wbQuiz summary:hover{color:var(--blue)}
+.wbPanel p,.wbPanel figcaption{color:var(--text);font-size:.96rem}
+.wb .instruments .wbQuiz{border-block:1px solid var(--line);margin-top:16px;font-size:.95rem}
+.wbQuiz fieldset{margin:2px 0 0;padding:0;border:0;min-width:0}
+.wbQuiz legend{padding:0;max-width:100%}
+.wbQuiz label{display:inline-flex;align-items:center;min-height:44px;gap:8px;margin-right:20px;cursor:pointer}
+.wbQuiz input{margin:0;width:18px;height:18px;accent-color:var(--blue)}
+.wbQuiz p:not(:empty){margin-block:4px 12px;font-weight:550}
+.wbChartActions,.wbSensForm,.wbChartActions button:not(#wb-zoom){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wbChartActions{gap:8px 18px}
+#wb-count{display:inline-block;color:var(--blue);font-size:.9rem;margin-inline-start:.6em}
+.wbAnalysisGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start;gap:16px 26px;margin-top:20px}
+.wbAnalysisGrid svg{display:block;width:100%;height:auto;background:white;border:1px solid var(--line);border-radius:10px}
+.wbAnalysisGrid h3{margin-bottom:.5em}
+.wbAnalysisGrid figcaption{margin:.8em 0 0}
+.wbAnalysisGrid dl{margin:.8em 0;font-size:.94rem}
+.wbAnalysisGrid dl div{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;border-bottom:1px solid var(--line);padding:8px 0}
+.wbAnalysisGrid dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+.wbRunList{list-style:none;margin:0;padding:0}
+.wbRunList li{padding:12px 14px;border-radius:8px;border:1px solid var(--line)}
+.wbRunList li+li{margin-top:8px}
+.wbRunList li:first-child{background:var(--pale)}
+.wbRunList span{display:block;font-variant-numeric:tabular-nums;font-size:.94rem;color:var(--text);margin-top:5px}
+.wbRunList .tools{margin:0}
+.wbSensForm{gap:12px 18px;align-items:flex-end;margin-top:18px}
+.wbSensForm label{display:grid;gap:7px;font-weight:600;font-size:.94rem;min-width:0}
+.wbSensForm input{width:100%;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--text);border-radius:7px;min-height:46px;padding:7px 11px}
+.wbSensForm button{min-height:46px}
+#wb-analysis:not(:empty){margin:16px 0 0}
+#wb-screen{position:fixed;inset:0;border:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;padding:12px;background:#fff;color:#0a2649;overflow:hidden}
+#wb-screen[open]{display:flex;flex-direction:column}
+#wb-screen form{text-align:right}
+#wb-screen .textlink{display:inline-flex;align-items:center;min-height:44px;line-height:1.2;padding:8px;color:#035b9c;gap:8px}
+#wb-screen>div{overflow:auto;flex:1;min-height:0}
+#wb-screen svg{display:block;width:100%;height:100%;min-width:600px;min-height:375px}
+body:has(#wb-screen[open]){overflow:hidden}
+@media(max-width:850px){
+ .wbAnalysisGrid{grid-template-columns:minmax(0,1fr)}
+ .wbSensForm label{flex:1 1 155px}
+ .wbSensForm .btn{flex:1 1 140px}
+}
+@media(max-width:540px){
+ .wbNext .tools{gap:8px 18px}
+ .wbNext .tools .primary{width:100%;text-align:center;white-space:normal;padding-inline:12px}
+ .wbNext .tools .primary svg{flex-shrink:0}
+ .wbAnalysisGrid .tools{margin-top:8px}
+}
+@media print{
+ .wbNext,.wbQuiz,.wbChartActions,.wbSensForm,#wb-screen{display:none!important}
+ .wbAnalysisGrid{display:block;break-inside:avoid}
+ .wbAnalysisGrid svg{max-height:100mm}
+}

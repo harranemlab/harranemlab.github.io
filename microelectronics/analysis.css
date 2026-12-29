@@ -1,0 +1,25 @@
+/* Trace comparison and code downloads */
+.traceFields,.traceLayout{display:grid;gap:10px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.traceField{display:flex;align-items:center;justify-content:center;text-align:center;gap:8px;line-height:1.32;font-size:.92rem;font-weight:650;border:1px solid var(--line);border-radius:9px;min-height:50px;padding:10px}
+.traceField svg{flex:none}
+.traceField[aria-current]{color:white;background:#075fa8}
+.traceLayout{grid-template-columns:minmax(240px,1fr) minmax(0,2.3fr);gap:20px;margin:22px 0}
+.traceControls,.traceResults,.traceCode{min-width:0;padding:clamp(15px,2vw,28px);border:1px solid var(--line);border-radius:14px;background:var(--card);overflow-wrap:anywhere}
+.traceControls{background:var(--pale)}
+.traces h2{font-size:1.35rem;line-height:1.32;text-wrap:balance}
+.traceResults h2,.traces p{margin-top:9px}
+.traceControls label,.traceControls small{display:block;margin-top:12px;font-weight:600}
+.traceControls small{font-weight:400;color:var(--text)}
+.traceControls select,.traceControls input[type=file]{width:100%;display:block;margin-top:6px;background:var(--card);color:var(--ink);min-height:44px;padding:9px;border:1px solid var(--text);border-radius:8px}
+.traceControls input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+.traces button{min-height:42px}
+#trace-plot svg{display:block;width:100%;height:auto;margin-block:15px;border:1px solid var(--line);border-radius:10px}
+#trace-stats{display:flex;flex-wrap:wrap;gap:12px}
+#trace-stats span{background:var(--pale);padding:13px;border-radius:9px;flex:1 1 125px;font-size:.91rem}
+#trace-stats strong{display:block;color:var(--blue);font-size:1.23rem}
+.traceModal{width:min(92vw,1260px);overflow:auto;padding:10px}
+.traceModal button{display:flex;align-items:center;gap:6px;margin-bottom:8px;position:sticky;left:0}
+.traceModal svg{display:block;min-width:720px;width:100%;height:auto}
+@media(max-width:950px){.traceFields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.traceLayout{grid-template-columns:100%}.traceFields{grid-template-columns:repeat(2,minmax(0,1fr))}.traceField{padding:9px 4px;font-size:.88rem}}
+@media print{.traceControls,.traceFields,.traceCode,.traces button{display:none}.traceLayout{display:block}}

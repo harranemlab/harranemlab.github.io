@@ -19,7 +19,7 @@
 .planSources>a{display:inline;line-height:1.55}
 .planSources p,.planSources .tools,#planWeeks .tools{margin-top:12px}
 #planWeeks ol{margin:18px 0;padding:0;list-style:none}
-#planWeeks li{display:grid;grid-template-columns:5.25em minmax(0,1fr);gap:15px;padding:13px 0;border-top:1px solid var(--line);line-height:1.52;color:var(--text)}
+#planWeeks li{display:block;border-top:1px solid var(--line);line-height:1.52;color:var(--text)}
 #planWeeks li strong{font-size:.94rem;color:var(--accent)}
 #planWeeks li:last-child{border-bottom:1px solid var(--line)}
 .compareDegrees{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-block:24px}
@@ -36,11 +36,73 @@
  #planForm,.planHeadline dl{grid-template-columns:minmax(0,1fr)}
  .planHeadline dl{gap:0;padding-left:12px}
  .planHeadline dt+dd:not(:last-child){margin-bottom:10px}
- #planWeeks li{gap:8px;grid-template-columns:4.6em minmax(0,1fr)}
 }
 @media print{
  #planForm,#planWeeks .tools{display:none!important}
  .plannerGrid{display:block}
  #planWeeks li,.planSources,.planHeadline{break-inside:avoid}
  #planWeeks li{padding-block:6pt}
+}
+
+/* Planner progress and the bilingual student centre. */
+#planDone{display:block;font-weight:650;margin-top:20px}
+#planMeter{height:16px;display:block;width:100%;margin:7px 0 10px;accent-color:var(--accent)}
+#planWeeks li label{display:grid;grid-template-columns:22px 5.25em minmax(0,1fr);gap:12px;padding:14px 2px;cursor:pointer;align-items:start}
+#planWeeks li label:has(:checked){background:var(--pale)}
+#planWeeks input,.learnCall input{width:19px;height:19px;accent-color:var(--accent);margin:2px 0;cursor:pointer}
+.planBaseline{margin-top:18px;border-radius:10px;border:1px solid var(--line);padding:16px;background:var(--pale)}
+.planBaseline p{margin:8px 0}
+.learning{overflow-wrap:anywhere}
+.learning :is(h2,h3){font-family:var(--heading);line-height:1.28;letter-spacing:-.02em;text-wrap:balance}
+.learning h2{font-size:clamp(1.45rem,2.25vw,2rem);margin-bottom:12px}
+.learning h3{font-size:1.18rem;margin-bottom:7px}
+.learning p,.learnSteps,.learnTile>span,.learnRate>span{color:var(--text);line-height:1.6}
+.learning .tools{flex-wrap:wrap}
+.learning .textlink{min-height:44px;display:inline-flex;align-items:center;gap:6px;white-space:normal}
+.learning .textlink svg,.learnTile strong svg{flex:none}
+.learning .learnHead{margin:0 0 18px;justify-content:space-between}
+.learnStart,.learnCall,.learnOutcome{padding:clamp(15px,2vw,26px);background:var(--pale);border:1px solid var(--line);border-radius:12px}
+.learnStart{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px}
+.learnStart p{max-width:74ch}
+.learnStart>div:last-child{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+.learnProgress{margin-top:28px}
+.learnResume{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;justify-content:space-between;padding-block:8px;border-top:1px solid var(--line)}
+.learnGrid,.learnCalls{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr));margin-block:24px}
+.learnTile{display:flex;gap:10px;flex-direction:column;align-items:flex-start;min-width:0;padding:clamp(16px,2vw,24px);background:var(--card);border:1px solid var(--line);border-radius:12px}
+.learnTile>*{max-width:100%}
+.learnTile .tools,.learnTile>.textlink{margin-top:auto}
+a.learnTile:is(:hover,:focus-visible){border-color:var(--accent);background:var(--pale)}
+.learnTile strong{display:flex;align-items:center;gap:10px;justify-content:space-between;width:100%;font-size:1.1rem;line-height:1.4}
+.learnTile strong svg{color:var(--accent)}
+.learnTile>.learnIcon{display:grid;place-items:center;width:44px;height:44px;background:var(--soft);color:var(--accent);border-radius:10px}
+.learnCalls,.learnGrid.ideas{grid-template-columns:repeat(2,minmax(0,1fr))}
+.learnCall{display:flex;align-items:flex-start;flex-direction:column}
+.learnCall label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;border-top:1px solid var(--line);padding:12px 0;width:100%;cursor:pointer}
+.learnCall label:has(:checked) span{color:var(--accent)}
+.learnCall [role=status]{font-weight:650;margin-top:auto}
+.learnRow,.learnRate,.learnSteps li{padding-block:16px;border-bottom:1px solid var(--line)}
+.learnSteps{padding-inline-start:1.9rem;max-width:85ch}
+.learnSteps li::marker{font-weight:700;color:var(--accent)}
+.learnRate{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,25%);gap:12px;align-items:center}
+.learnRate strong{display:block;margin-bottom:4px;color:var(--ink)}
+.learnRate select{width:100%;max-width:100%;font:inherit;min-height:46px;min-width:0;padding:8px;border:1px solid var(--text);border-radius:8px;background:var(--card);color:var(--ink)}
+.learnOutcome{margin-top:20px}
+.learnOutcome strong{font-size:1.25rem}
+.learnOutcome ul{margin-bottom:0;padding-left:1.2em}
+.learnOutcome li{padding-block:5px}
+.learning .learnNext{border-top:1px solid var(--line);margin-top:32px;padding-top:10px}
+@media (max-width:940px){
+ .learnGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .learnStart{grid-template-columns:1fr;gap:12px}
+}
+@media (max-width:680px){
+ .learnGrid,.learnGrid.ideas,.learnCalls,.learnRate{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:540px){
+ #planWeeks li label{gap:8px;grid-template-columns:22px minmax(0,1fr)}
+ #planWeeks li span{grid-column:2}
+}
+@media print{
+ .learnNext,.learnHead,.learnCall button{display:none!important}
+ .learnTile,.learnRow,.learnRate,.learnCall{break-inside:avoid}
 }

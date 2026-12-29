@@ -59,7 +59,7 @@ function publicationView(){
 function publicationRecord(p){
  const detail=p.degree?degreeLabel(p.degree):t('Journal article','Dergi makalesi');
  const imageID=publishedVisuals[p.id];
- const visual=imageID?figure(imageID):visualSummary(p);
+ const visual=imageID?figure(imageID):visualSummary(p)||studyPreview(p);
  const facts=[
  [['Authors','Yazarlar'],authorLine(p)],
  [p.degree?['University','Üniversite']:['Journal','Dergi'],esc(p.journal)],
@@ -72,6 +72,7 @@ function publicationRecord(p){
  <dl class="citationData">${facts.map(([k,v])=>`<dt>${t(...k)}</dt><dd>${v}</dd>`).join('')}</dl>
  ${tags(p.topics)}<div class="tools"><button data-record="${p.id}">${ico('link',16)}${t('Copy page link','Sayfa bağlantısını kopyala')}</button><button data-cite="${p.id}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button><button data-bib="${p.id}">${ico('export',15)}BibTeX</button><button data-ris="${p.id}">${ico('export',15)}RIS / EndNote</button></div>
  <p class="fine">${esc(citation(p))}</p></div>${visual}</article>
+ ${researchFile(p)}
  <div class="tools">${fixedPage('publications',t('All records','Tüm yayınlar'))}${browse('explorer?record='+p.id,titleFor('explorer'))}${p.id==='soil'?fixedPage('science'):''}${topicRecords.filter(r=>r.row[1]===p.id).map(r=>topicResult(r)).join(' ')}${p.members.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${proj.map(a=>browse('projects/'+a.id,t(...a.title))).join('')}${related.map(r=>themeLink(r)).join('')}</div></div>`
 }
 
@@ -236,7 +237,7 @@ async function bindAdditions(){
 function updatesPage(){
  const guide=base+'scripts/publication-review.md';
  return `<div class="wrap inner">${editorPanel()}<h2>${t('Publication review','Yayın doğrulama')}</h2>
- <div class="tools">${topicLinks(['publications','impact'])}<a class="textlink" href="${guide}">${t('Publication review guide','Yayın inceleme rehberi')} · TR / EN</a>
+ <div class="tools">${topicLinks(['quality','publications','impact'])}<a class="textlink" href="${guide}">${t('Publication review guide','Yayın inceleme rehberi')} · TR / EN</a>
  ${outlet(auditLink,t('Weekly candidates and links','Haftalık adaylar ve bağlantılar'))}</div>
  ${intro(t('The weekly report checks all profiles against Crossref and OpenAlex. It uses ORCID where available and flags exact name matches for manual review otherwise. Check the author, affiliation, journal and date before selecting a paper.',
  'Haftalık rapor tüm profilleri Crossref ve OpenAlex üzerinden tarar. ORCID yoksa tam ad eşleşmelerini inceleme için işaretler. Makaleyi seçmeden önce yazarı, kurumu, dergiyi ve tarihi doğrulayın.'))}
@@ -282,7 +283,7 @@ function bindUpdates(){
   try{
    report.textContent=t('Checking Crossref…','Crossref taranıyor…');
    const request=id?'/'+encodeURIComponent(id):'?'+new URLSearchParams({filter:'orcid:'+m.orcid+',type:journal-article',sort:'published',order:'desc',rows:'15',select:'DOI,title,author,published,container-title,type'});
-   const [approved,response,tools]=await Promise.all([readReviewed(),fetch('https://api.crossref.org/works'+request,{signal:AbortSignal.timeout(15000),credentials:'omit'}),import(new URL(base+'scripts/review-tools.js?v=20261228a',document.baseURI).href)]);
+   const [approved,response,tools]=await Promise.all([readReviewed(),fetch('https://api.crossref.org/works'+request,{signal:AbortSignal.timeout(15000),credentials:'omit'}),import(new URL(base+'scripts/review-tools.js?v=20261229a',document.baseURI).href)]);
    if(!response.ok)throw Error('Crossref unavailable');
    const {message}=await response.json();
    if(id&&(!tools.doiKey(id)||tools.doiKey(message.DOI)!==tools.doiKey(id)))throw Error('Incorrect DOI');
@@ -330,4 +331,95 @@ function editorPanel(){
  return `<section class="auditBox"><h2>${t('Link health','Bağlantı durumu')}</h2>
  <p>${t('The scheduled check separates missing destinations from access restrictions, redirects and network errors. Open a run summary for the detailed report.','Zamanlanmış denetim bulunamayan hedefleri, erişim kısıtlarını, yönlendirmeleri ve ağ hatalarını ayrı gösterir. Ayrıntılar için ilgili çalıştırmanın özetini açın.')}</p>
  <div class="tools"><button class="textlink" id="readRuns">${t('Check latest run','Son denetimi getir')}</button>${outlet(auditLink,t('All reports and reruns','Raporlar ve yeniden denetim'))}</div><p role="status" id="auditSummary"></p></section>`
+}
+
+// Reading prompts describe what to inspect. The quantitative findings below
+// come only from the existing catalogue. No curve is inferred from a title.
+const studyQuestions={
+ khn:['How can a KHN filter operate at very low frequencies?','KHN süzgeci çok düşük frekanslarda nasıl çalışır?','MCFOA · KHN','Filter order','Süzgeç mertebesi','Response near cutoff','Kesim çevresindeki yanıt'],
+ vlf:['Can one input provide several filter responses for remote sensing?','Uzaktan algılama için tek girişten farklı süzgeç yanıtları alınabilir mi?','MCFOA','VLF input','Çok düşük frekanslı giriş','Output responses','Çıkış yanıtları'],
+ cheby:['How does fractional order change a Chebyshev response?','Kesirli mertebe Çebişev yanıtını nasıl değiştirir?','2 × MCFOA','Order α','Mertebe α','Passband ripple','Geçirme bandı dalgalanması'],
+ graphene:['How does a nested graphene resonator respond to loading?','İç içe grafen rezonatörler yüklemeye nasıl yanıt verir?','THz','Material loading','Malzeme yüklemesi','Resonance shift','Rezonans kayması'],
+ solar:['How can faulty cells be identified in a solar module?','Güneş panelindeki kusurlu hücreler nasıl saptanır?','SolarELTester','EL image','EL görüntüsü','Defect class','Kusur sınıfı'],
+ mos2:['How does a change in refractive index affect a THz metasurface?','Kırılma indisi değişimi THz metayüzeyini nasıl etkiler?','MoS₂ · THz','Refractive index','Kırılma indisi','Frequency shift','Frekans kayması'],
+ biomedical:['How far can the low-pass cutoff be tuned electronically?','Alçak geçiren süzgecin kesim frekansı elektronik olarak ne kadar ayarlanabilir?','CMOS','Bias current','Kutuplama akımı','Cutoff frequency','Kesim frekansı'],
+ resonator:['How does bending affect a split-ring resonator?','Bükülme, yarık halka rezonatörü nasıl etkiler?','S₁₁ · S₂₁','Bend angle','Bükülme açısı','Frequency response','Frekans yanıtı'],
+ drawings:['What patterns in drawings can be used in an emotion analysis?','Çizimlerdeki hangi örüntüler duygu çözümlemesinde kullanılabilir?','Image analysis','Drawing','Çizim','Classification limits','Sınıflandırmanın sınırları'],
+ nitrogen:['Can remote observations estimate nitrogen uptake and biomass in wheat?','Uzaktan gözlemlerle buğdayın azot alımı ve biyokütlesi kestirilebilir mi?','Field comparison','Remote observations','Uzaktan gözlemler','Field measurements','Saha ölçümleri'],
+ multi:['How are several low-frequency responses produced by one circuit?','Tek devre ile farklı alçak frekans yanıtları nasıl üretilir?','MCFOA','Input current','Giriş akımı','Filter outputs','Süzgeç çıkışları'],
+ 'vlf-thesis':['How do integer and fractional orders compare from VLF to MF?','VLF–MF aralığında tam ve kesirli mertebeler nasıl karşılaştırılır?','VLF–MF','Filter order','Süzgeç mertebesi','Amplitude and phase','Genlik ve faz'],
+ inverters:['How can different renewable sources supply single- and three-phase loads?','Farklı yenilenebilir kaynaklar tek ve üç fazlı yükleri nasıl besler?','DC / AC','Renewable sources','Yenilenebilir kaynaklar','Power balance','Güç dengesi'],
+ pvgan:['How can generated samples support solar cell defect detection?','Üretilen örnekler güneş hücresi kusurlarının bulunmasına nasıl yardımcı olur?','GAN','Cell images','Hücre görüntüleri','Detection quality','Tespit başarımı'],
+ busbar:['How can a displaced busbar be detected in a photovoltaic cell?','Fotovoltaik hücrede bara kayması nasıl saptanır?','EL','Cell image','Hücre görüntüsü','Busbar position','Bara konumu'],
+ universal:['Which outputs are available from a single-input universal filter?','Tek girişli evrensel süzgeçten hangi çıkışlar alınır?','MO-CCCII','Input current','Giriş akımı','Output currents','Çıkış akımları'],
+ flexible:['How robust is an antenna under complex deformation?','Karmaşık şekil değişimleri anteni nasıl etkiler?','RF','Antenna shape','Anten biçimi','Antenna response','Anten yanıtı'],
+ audio:['How does filter order shape the transition between gain levels?','Kazanç düzeyleri arasındaki geçişi süzgeç mertebesi nasıl etkiler?','MCFOA','Audio signal','Ses işareti','Low and high gain','Alt ve üst bant kazancı'],
+ soil:['How long can stored solar energy sustain a wireless soil sensor?','Depolanan güneş enerjisi kablosuz toprak sensörünü ne kadar süre besler?','Supercapacitor','Time in darkness','Karanlıkta geçen süre','Voltage','Gerilim'],
+ shelving:['How can a current-mode circuit shape an audio frequency band?','Akım modlu bir devre ses frekansı bandını nasıl biçimlendirir?','CCCII','Filter order','Süzgeç mertebesi','Gain transition','Kazanç geçişi'],
+ geometry:['How can different antenna shapes be generated systematically?','Farklı anten biçimleri sistematik olarak nasıl oluşturulur?','Geometry generation','Design variables','Tasarım değişkenleri','Candidate shapes','Aday biçimler'],
+ 'elin-thesis':['How can a low-voltage circuit filter biomedical signals?','Düşük gerilimli devre biyomedikal işaretleri nasıl süzer?','ELIN','Biomedical signal','Biyomedikal işaret','Power and bandwidth','Güç ve bant genişliği'],
+ ccii:['How can a universal filter realise fractional-order responses?','Evrensel süzgeçle kesir mertebeli yanıtlar nasıl elde edilir?','CCII','Filter settings','Süzgeç ayarları','Output types','Çıkış türleri'],
+ sinh:['Where are sinh-domain filters used in biomedical circuits?','Sinh ortam süzgeçleri biyomedikal devrelerde nerelerde kullanılır?','sinh','Reported designs','Yayımlanmış tasarımlar','Application limits','Uygulama sınırları'],
+ forest:['Which satellite observations help predict forest fires?','Orman yangınlarını tahmin etmeye hangi uydu gözlemleri yardımcı olur?','Decision tree','Satellite data','Uydu verileri','Predicted risk','Tahmin edilen risk'],
+ genetic:['How can a genetic search retain alternative analog circuit designs?','Genetik aramada farklı analog devre tasarımları nasıl korunabilir?','Genetic search','Candidate circuits','Aday devreler','Design trade-offs','Tasarım seçenekleri'],
+ 'pv-thesis':['Which peak should a photovoltaic array track under partial shading?','Kısmi gölgelenme altında fotovoltaik dizi hangi güç tepesini izlemeli?','MPPT','Shading pattern','Gölge dağılımı','Maximum power','En yüksek güç']
+};
+const focusLabels={'Image analysis':'Görüntü analizi','Field comparison':'Saha karşılaştırması',Supercapacitor:'Süper kapasitör','Geometry generation':'Geometri üretimi','Decision tree':'Karar ağacı','Genetic search':'Genetik arama'};
+function studySteps(p){
+ const [q,tr,focus,u,v,w,z]=studyQuestions[p.id];
+ return {question:t(q,tr),steps:[t(u,v),t(focus,focusLabels[focus]||focus),t(w,z)]}
+}
+function studyPreview(p){
+ const {steps}=studySteps(p);
+ return `<div class="paperPreview" aria-label="${t('Conceptual overview','Kavramsal özet')}">
+  <div class="fieldPlate">${fieldDrawing(p.topics[0])}</div><span>${esc(steps[0])} → ${esc(steps[2])}</span></div>`
+}
+function researchFile(p){
+ const f=field(p.topics[0]),{steps,question}=studySteps(p);
+ const e=Object.values(examples).find(x=>x.paper===p.id),source=fields.find(x=>x.study===p.id);
+ const result=e?t(...e.result):source?t(...source.highlight):'';
+ const relation={
+  analog:['A(f) = |output / input|','A(f) = |çıkış / giriş|'],
+  fractional:['(jω)ᵅ = ωᵅ exp(jπα/2)','(jω)ᵅ = ωᵅ exp(jπα/2)'],
+  rf:['Γ = (Zᵢₙ − Z₀) / (Zᵢₙ + Z₀)','Γ = (Zᵢₙ − Z₀) / (Zᵢₙ + Z₀)'],
+  agriculture:['E = C(V₁² − V₂²) / 2','E = C(V₁² − V₂²) / 2'],
+  power:['P = VI (DC)','P = VI (doğru akım)'],
+  signals:['Accuracy = correct / total','Doğruluk = doğru sayısı / toplam']
+ };
+ const formula=['nitrogen','geometry','drawings','genetic','sinh'].includes(p.id)?null:t(...relation[f.id]);
+ const descriptions=filePrompts();
+ return `<section class="researchFile">
+ <div class="fileTop"><div class="kicker">${t('Research file','Araştırma dosyası')}</div>
+ <button type="button" class="textlink" data-poster>${ico('export',17)}${t('Print poster / PDF','Posteri yazdır / PDF')}</button></div>
+ <h2>${esc(question)}</h2>
+ <p>${t('Select a step to follow the reading guide. This is a conceptual summary.','Kavramsal özette bir adım seçerek okuma rehberini inceleyin.')}</p>
+ <div class="paperSteps">${steps.map((s,i)=>`<button type="button" data-step="${i}" aria-pressed="${i===0}" aria-controls="file-note"><small>0${i+1}</small>${esc(s)}</button>`).join('')}</div>
+ <p id="file-note" role="status">${descriptions[0]} · ${esc(steps[0])}</p>
+ <div class="fileNotes">
+ <section><h3>${t('Method and evidence','Yöntem ve bulgular')}</h3>${methodBadge(p)}
+ <p>${result||t('Consult the original record for numerical results and test conditions. No separate result has been verified for this entry.','Sayısal sonuçlar ve deney koşulları için özgün kaynağı inceleyin. Bu kayıtta ayrıca doğrulanmış sonuç özeti yok.')}</p>
+ ${formula?`<p class="fileFormula">${t('Background relation','Temel bağıntı')} · ${esc(formula)}</p><small>${t('For orientation, independent of the equations used by the authors.','Öğretim amaçlıdır. Yazarların kullandığı bağıntılar için yayına bakın.')}</small>`:''}</section>
+ <section><h3>${t('Data, code and reuse','Veri, kod ve kullanım')}</h3>
+ ${p.id==='soil'?`<p>${t('Eight labelled points from Figure 5. Check the original terms before reuse.','Şekil 5’ten aktarılan sekiz nokta. Yeniden kullanım için özgün yayın koşullarını kontrol edin.')}</p>
+ <div class="tools">${downloadLink('data/discharge.csv','CSV')}${downloadLink('data/reproduce.mjs','Node.js')}${fixedPage('data')}</div>`:`<p>${t('No study-specific dataset or source code has been deposited on this site. Check availability and permissions at the source.','Sitede bu çalışmaya ait veri kümesi veya özgün kaynak kodu bulunmuyor. Erişim ve kullanım koşullarını kaynaktan kontrol edin.')}</p>`}
+ <div class="tools">${outlet(url(p),p.doi?'DOI':t('Thesis source','Tez kaynağı'))}${browse('analysis/'+f.id,t('Teaching examples · Python / MATLAB','Eğitim örnekleri · Python / MATLAB'))}${browse('workbench/'+f.id,titleFor('workbench'))}</div>
+ </section></div>
+ <div class="fileSource">${esc(citation(p))}</div>
+ </section>`
+}
+function filePrompts(){
+ return [t('What changes or enters the study?','Çalışmanın girdisi veya değişkeni'),t('Approach to examine','İncelenecek yöntem'),t('What to inspect in the source','Kaynakta incelenecek büyüklük veya özellik')]
+}
+function bindResearchFile(){
+ const host=$('.researchFile');if(!host)return;
+ const {steps}=studySteps(study(part));
+ const prompts=filePrompts();
+ host.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=()=>{
+  host.querySelectorAll('[data-step]').forEach(s=>s.setAttribute('aria-pressed',String(s===btn)));
+  const i=Number(btn.dataset.step);$('#file-note').textContent=prompts[i]+' · '+steps[i]
+ });
+ host.querySelector('[data-poster]').onclick=()=>{
+  document.body.classList.add('printingPoster');
+  try{window.print()}finally{document.body.classList.remove('printingPoster')}
+ }
 }

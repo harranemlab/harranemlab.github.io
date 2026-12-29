@@ -1,0 +1,15 @@
+.auditDesk h2{margin:30px 0 12px}
+.auditStamp,.auditFilters,#audit-items article{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:22px 0}
+.auditStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.auditStats>div{background:var(--pale);padding:16px;border:1px solid var(--line);border-radius:12px;font-weight:600;overflow-wrap:anywhere}
+.auditStats b{font-size:1.85rem;color:var(--blue);display:block}
+.auditFilters{align-items:flex-end}
+.auditDesk label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.auditFilters label:has(select),.auditFilters label:has(input[type=search]){display:grid;grid-template-columns:minmax(0,1fr);flex:1 1 200px}
+.auditDesk input[type=search],.auditDesk select{min-height:44px;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--text);border-radius:7px;padding:8px}
+.auditDesk input[type=checkbox]{width:18px;height:18px}
+#audit-export{min-height:44px}
+#audit-items article{border-top:1px solid var(--line);padding-top:16px;margin-block:14px}
+#audit-items article>div{flex:1 1 440px;overflow-wrap:anywhere;min-width:0}
+#audit-items .tools{margin:3px 0}
+@media(max-width:700px){.auditStats{grid-template-columns:repeat(2,minmax(0,1fr))}.auditStats>div{padding:10px}.auditDesk label{max-width:100%}}
