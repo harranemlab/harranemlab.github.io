@@ -64,7 +64,6 @@ ul,article,aside,section,div {min-width:0}
 .btn:hover {background:#fff;color:var(--orange-ink);border-color:var(--orange)}
 .lab-intro {display:grid;grid-template-columns:1.9fr 1fr;align-items:center;gap:26px}
 .lab-intro .intro {margin-top:16px;font-size:1.065rem}
-.lab-logo {width:100%;max-width:300px;justify-self:center;border-radius:13px}
 .project-grid,.resource-grid,.research-grid,.updates-grid,.principles,.focus-grid,.flow {display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}
 .project-grid {gap:12px 25px;margin-top:22px}
 .project-card {border-top:1px solid #d8e4ec;position:relative;display:flex;flex-direction:column;padding:15px 0 10px}
@@ -214,7 +213,6 @@ a.contact-item:hover span {text-decoration-color:currentColor}
 }
 @media(max-width:800px) {
   .lab-intro,.contact-grid,.project-layout,.bio-summary-grid,.bio-grid,.resource-grid {grid-template-columns:1fr}
-  .lab-logo {max-width:min(250px,100%)}
   .lab-intro h1 {font-size:2rem}
   .lab-intro .intro {font-size:1rem}
   .contact-points {grid-template-columns:1fr 1fr}
@@ -269,3 +267,61 @@ a.contact-item:hover span {text-decoration-color:currentColor}
   .panel {margin-bottom:24px}
   article,.card,.sidebox,.evidence,.cap-table tr {break-inside:avoid}
 }
+
+/* Site language links and the independent logo controls */
+.top-row {width:min(1100px,calc(100% - 40px));margin:auto;display:flex;align-items:center;gap:22px;border-bottom:1px solid var(--line)}
+.top-row .site-menu {flex:1;width:auto;margin:0;border-bottom:none;gap:0 clamp(13px,1.8vw,24px)}
+.site-languages,.logo-languages {display:flex;align-items:center;justify-content:center}
+.site-languages {flex:none;gap:3px;padding-top:12px}
+.site-languages a,.logo-languages button {position:relative;min-height:44px;min-width:42px;display:inline-flex;align-items:center;justify-content:center;font:600 .9rem/1.4 Inter,"Segoe UI",Roboto,Arial,sans-serif;border:0;padding:8px 6px;text-decoration:none;background:none;color:var(--muted)}
+.site-languages a[aria-current],.logo-languages button[aria-pressed=true] {color:var(--navy);font-weight:700}
+.site-languages a[aria-current]::after,.logo-languages button[aria-pressed=true]::after {content:"";position:absolute;bottom:0;inset-inline:6px;height:3px;background:var(--orange)}
+.site-languages a:hover,.logo-languages button:hover {color:var(--orange-ink)}
+.lab-identity {width:100%;max-width:255px;margin:0 auto;min-width:0}
+.lab-logo {display:block;width:100%;height:auto;aspect-ratio:1;border-radius:13px}
+.logo-languages {gap:8px;margin:3px auto 0;flex-wrap:wrap}
+.logo-languages button {font-size:.875rem}
+.logo-languages button[aria-pressed=true]::after {bottom:3px}
+.logo-languages .logo-label {color:var(--muted);font-size:.825rem;border-right:1px solid #bdcdd7;padding-right:12px}
+:lang(tr) .pub-rich p strong {display:block;margin-top:10px}
+:lang(tr) .pub-rich p strong:first-child {margin-top:0}
+:lang(tr) .project-status {text-align:right}
+:lang(tr) .lab-intro h1 {font-size:clamp(1.85rem,3.35vw,2.55rem)}
+:lang(tr) .cap-table td:last-child {white-space:normal}
+:lang(tr) .eyebrow {letter-spacing:.055em}
+@media(max-width:1070px) {
+  .top-row .site-menu {column-gap:14px}
+  .top-row {gap:12px}
+  .site-menu a {font-size:.89rem}
+}
+@media(max-width:960px) {
+  .top-row {min-height:58px;gap:12px;flex-wrap:wrap}
+  .top-row .mobile-bar {display:contents}
+  .mobile-bar a {flex:1;min-width:0;padding-block:9px}
+  .mobile-bar button {order:2}
+  .site-languages {order:1;padding-top:0}
+  .site-languages a {min-width:38px}
+  .masthead:not(.enhanced) .site-menu {order:3;flex-basis:100%}
+  .top-row .site-menu.open {width:100%;gap:0 18px}
+}
+@media(max-width:800px) {
+  .lab-identity {max-width:215px}
+}
+@media(max-width:620px) {
+  .top-row {width:calc(100% - 26px);gap:8px}
+  .mobile-bar a {font-size:.86rem;line-height:1.3}
+  .mobile-bar button {font-size:.875rem;padding:8px 10px}
+  .site-languages a {font-size:.86rem;min-width:34px}
+  .site-languages {gap:0}
+  :lang(tr) .lab-intro h1 {font-size:clamp(1.48rem,7.1vw,1.95rem)}
+}
+@media(max-width:380px) {
+  .mobile-bar a {font-size:.8rem}
+  .top-row {gap:5px}
+  html {scroll-padding-top:92px}
+}
+@media print {
+  .logo-languages {display:none!important}
+}
+
+.lab-intro > .lab-logo {max-width:255px;justify-self:center;content:url("lab-mark.webp")}
