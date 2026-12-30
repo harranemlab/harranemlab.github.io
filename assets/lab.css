@@ -64,7 +64,7 @@ ul,article,aside,section,div {min-width:0}
 .btn:hover {background:#fff;color:var(--orange-ink);border-color:var(--orange)}
 .lab-intro {display:grid;grid-template-columns:1.9fr 1fr;align-items:center;gap:26px}
 .lab-intro .intro {margin-top:16px;font-size:1.065rem}
-.lab-logo {width:100%;max-width:260px;justify-self:center;border-radius:13px}
+.lab-logo {width:100%;max-width:300px;justify-self:center;border-radius:13px}
 .project-grid,.resource-grid,.research-grid,.updates-grid,.principles,.focus-grid,.flow {display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:24px}
 .project-grid {gap:12px 25px;margin-top:22px}
 .project-card {border-top:1px solid #d8e4ec;position:relative;display:flex;flex-direction:column;padding:15px 0 10px}
@@ -181,7 +181,7 @@ a.contact-item:hover span {text-decoration-color:currentColor}
 @media(max-width:1050px) {
   .site-menu {gap:0 19px}
   .panel {padding:27px 24px}
-  .lab-intro {gap:18px;grid-template-columns:minmax(0,1fr) 27%}
+  .lab-intro {gap:18px;grid-template-columns:minmax(0,1fr) minmax(225px,30%)}
   .lab-intro h1 {font-size:clamp(1.975rem,3.65vw,2.6rem)}
   .project-layout,.contact-grid,.bio-summary-grid,.bio-grid {gap:24px}
   .focus-grid,.flow {gap:18px}
@@ -214,7 +214,7 @@ a.contact-item:hover span {text-decoration-color:currentColor}
 }
 @media(max-width:800px) {
   .lab-intro,.contact-grid,.project-layout,.bio-summary-grid,.bio-grid,.resource-grid {grid-template-columns:1fr}
-  .lab-logo {max-width:170px}
+  .lab-logo {max-width:min(250px,100%)}
   .lab-intro h1 {font-size:2rem}
   .lab-intro .intro {font-size:1rem}
   .contact-points {grid-template-columns:1fr 1fr}
