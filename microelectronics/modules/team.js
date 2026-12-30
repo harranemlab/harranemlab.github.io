@@ -8,7 +8,7 @@ function members(){
  else if(section==='phd')body=doctoralRoster();
  else if(section)body=subhead(t(...items[section]),'cap')+intro(t('There are no published names on the current student roster. For supervision enquiries, contact the group leader or explore the completed theses below.','Bu program için güncel öğrenci listesi yayımlanmadı. Danışmanlık hakkında grup yürütücüsüne yazabilir, aşağıda tamamlanmış tezleri inceleyebilirsiniz.'))+
  `<div class="tools">${email(lead)}${browse('join',t('Explore thesis ideas','Tez fikirlerini incele'))}</div>`+subhead(t('Previous theses','Tamamlanmış tezler'))+papers.filter(p=>p.degree===section).map(thesisRow).join('');
- else body=`${subhead(t('Research team','Araştırma ekibi'),'users')}<div class="rosterHead"><p>${t('Listed alphabetically by surname.','Soyadına göre alfabetik sırayla listelenmiştir.')}</p>${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
+ else body=`${leaderContact()}${subhead(t('Research team','Araştırma ekibi'),'users')}<div class="rosterHead"><p>${t('Listed alphabetically by surname.','Soyadına göre alfabetik sırayla listelenmiştir.')}</p>${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
  <div class="teamRoster">${[...people].sort(byFamilyName).map(person).join('')}</div>`;
  return `<div class="wrap inner">${tabs(items,'members',section)}<div class="tools relation">${topicLinks(['explorer','matrix','clusters','expertise','finder'])}</div>${body}</div>`
 }
@@ -18,7 +18,7 @@ function profile(m){
  const degrees={BSc:['BSc','Lisans'],MSc:['MSc','Yüksek lisans'],PhD:['PhD','Doktora']};
  const education=m.degrees.map(([d,u,y])=>`<li><strong>${t(...degrees[d])}${y?' · '+y:''}</strong>${u?`<span>${u}${/University|Technology/.test(u)?'':t(' University',' Üniversitesi')}</span>`:''}</li>`).join('');
  return `<div class="wrap inner profile">${browse('members',t('All researchers','Tüm araştırmacılar'))}
- <div class="twocol"><section>${m.id==='kircay'?`<div class="kicker">${t('Group leader','Grup yürütücüsü')}</div>`:''}
+ <div class="twocol"><section>${m===groupLeader?`<div class="kicker leaderBadge">${leaderRole()}</div>`:''}
  <div class="profileIntro">${memberInitials(m)}${intro(bio(m))}</div>${intake(m)}<div class="tools">${email(m.id+'@harran.edu.tr')}${labLink(m)}${moreLab(m)}${shortCV(m)}<button data-share>${ico('copy',16)}${t('Copy profile link','Profil bağlantısını kopyala')}</button></div>
  ${subhead(t('Research interests','Araştırma alanları'))}${tags(m.topics)}
  ${subhead(t('Academic profiles','Akademik profiller'))}${resources(m,true)}${profileExtras(m)}</section>

@@ -1,6 +1,6 @@
 'use strict';
 // This registration is initiated explicitly on a study page. Only cache these public resources.
-const release='20261229a';
+const release='20261230a';
 const scope=self.registration.scope;
 const prefix='hu-microelectronics-lab-'+new URL(scope).pathname+'-';
 const bucket=prefix+release;

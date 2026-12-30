@@ -167,8 +167,8 @@ for(const page of pages){
  check(!html.includes('undefined')&&!html.includes('[object Object]'),'Template residue '+page);
  const data=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
  check(data.url===page,'Structured data '+page);
- for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261229a'),'Stale style '+file);
- check(html.includes('app.js?v=20261229a')&&html.includes('research.js?v=20261229a')&&html.includes('catalog.js?v=20261229a'),'Stale runtime '+file);
+ for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261230a'),'Stale style '+file);
+ check(html.includes('app.js?v=20261230a')&&html.includes('research.js?v=20261230a')&&html.includes('catalog.js?v=20261230a'),'Stale runtime '+file);
  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
  check(ids.length===new Set(ids).size,'Repeated HTML id '+file);
  for(const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g))inspect(m[1],page);

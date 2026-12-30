@@ -154,3 +154,31 @@ footer .footerlinks a:is(:focus-visible,:hover){color:#fff;text-decoration:under
  .offlineTools #lab-pack{margin-top:.45rem;font-size:.82rem}
 }
 @media print{.offlineTools{display:none}}
+
+/* Keep the coordination contact separate from the alphabetical roster. */
+.leaderLink,.leaderLink strong{display:inline-flex;align-items:center;gap:.55rem}
+.leaderLink{flex-wrap:wrap;gap:.2rem .95rem;min-height:44px;line-height:1.35;max-width:100%;color:var(--ink)}
+.leaderLink span{font-weight:650;font-size:.92rem;color:var(--accent)}
+.leaderLink strong{font-size:1.1rem}
+.leaderLink svg{color:var(--accent)}
+.leaderLink:hover strong,.leaderLink:focus-visible strong{text-decoration:underline;text-underline-offset:.2em}
+.portalhero .leaderLink{padding-left:1rem;margin-top:1.2rem;border-left:3px solid var(--cyan);color:white}
+.portalhero .leaderLink span,.portalhero .leaderLink svg{color:#7ce2ff}
+.portalhero .leaderLink:focus-visible{outline-color:#7ce2ff}
+.portalhero .leaderLink+.actions{margin-top:1.35rem}
+.leaderContact{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem 1.5rem;padding:1rem clamp(1rem,2.1vw,1.75rem);border-inline-start:4px solid var(--blue);background:var(--soft);border-radius:0 10px 10px 0;margin-block:1.5rem}
+.leaderContact>div{flex:1 1 26rem;min-width:0}
+.leaderContact .leaderLink{flex-direction:column;align-items:start}
+.leaderContact .leaderLink strong{font-size:clamp(1.17rem,1.75vw,1.45rem)}
+.leaderContact p{margin:.45rem 0 0;font-size:.96rem}
+.leaderContact .textlink{min-height:44px;overflow-wrap:anywhere}
+.contact .address{background:var(--pale)}
+.kicker.leaderBadge{display:inline-flex;background:var(--soft);color:var(--accent);border:1px solid currentColor;padding:.2rem .65rem;border-radius:6px}
+@media(max-width:920px){
+ .portalhero .leaderLink{flex-direction:column;align-items:start}
+}
+@media(max-width:440px){
+ .leaderContact .textlink{font-size:.86rem}
+ .leaderContact .leaderLink strong{font-size:1.06rem}
+}
+@media print{.portalhero .leaderLink,.portalhero .leaderLink span,.portalhero .leaderLink svg{color:inherit}}

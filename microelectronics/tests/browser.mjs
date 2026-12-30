@@ -57,6 +57,15 @@ async function run(lang,width){
  try {
   await visit('','.fieldTile');
   assert.equal(await el('.fieldTile').count(),6);
+  const leaderLabel=lang==='tr'?'Grup yürütücüsü':'Group leader';
+  assert.ok((await el('.portalhero .leaderLink').textContent()).includes(leaderLabel));
+  await el('.portalhero .leaderLink').press('Enter');
+  await wait('.profile .leaderBadge');
+  assert.equal(await el('.profile .leaderBadge').textContent(),leaderLabel);
+  assert.equal(await el('html').getAttribute('lang'),lang);
+  assert.ok((await el('main h1').textContent()).includes('Ali Kırçay'));
+  await layout();
+  await visit('','.fieldTile');
   await click('#study-toggle');
   assert.equal(await el('#study-grid .studyTile:visible').count(),8);
   assert.equal(await el('#feature-frame').isVisible(),false);
@@ -88,6 +97,8 @@ async function run(lang,width){
   assert.equal(await el('.rgList article').count(),27);
 
   await visit('#members','.teamRoster');
+  assert.equal(await el('.leaderContact [href^="mailto:"]').getAttribute('href'),'mailto:kircay@harran.edu.tr');
+  assert.equal(await el('.teamRoster .leaderBadge').count(),1);
   assert.equal(await el('.teamRoster .person').count(),8);
   const widths=await el('.teamRoster .person').evaluateAll(cards=>cards.map(c=>c.getBoundingClientRect().width));
   assert.ok(Math.max(...widths)-Math.min(...widths)<1);

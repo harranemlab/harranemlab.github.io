@@ -7,7 +7,7 @@ function findPage(){
   const p=study(work);
   return matching([name,city,city==='Mosul'?'Musul':'',country,...affiliationCountries[country],coauthor,p.title,p.doi,...p.members.map(id=>member(id).name)].join(' '))
  }):[];
- const persons=term?people.filter(m=>matching(m.name+' '+m.en+' '+m.tr+' '+(m.orcid||''))||works.some(p=>p.members.includes(m.id))||institutes.some(p=>p.people.includes(m.id))||abroad.some(a=>study(a[4]).members.includes(m.id))):[];
+ const persons=term?people.filter(m=>matching([m.name,m.en,m.tr,m.orcid,m===groupLeader?'Group leader Grup yürütücüsü Grup lideri':''].join(' '))||works.some(p=>p.members.includes(m.id))||institutes.some(p=>p.people.includes(m.id))||abroad.some(a=>study(a[4]).members.includes(m.id))):[];
  const grant=term?projects.filter(a=>matching([...a.title,...a.text,a.grant,...a.members.map(id=>member(id).name)].join(' '))):[];
  const pages=term?libraryGroups.flatMap(x=>x[1]).filter(k=>k!=='find'&&matching(menus[k].slice(0,2).join(' '))):[];
  const topics=term?topicRecords.filter(r=>matching(r.corpus)).map(topicResult):[];
@@ -20,7 +20,7 @@ function findPage(){
   ['clusters',term?themes.filter(row=>matching([...row[2],...row[5],...row[6],...row[3].map(id=>member(id).name)].join(' '))).map(r=>themeLink(r)):[]],
   ['questions',term?researchQuestions.filter(r=>matching([member(r[0]).name,...r.slice(2).flat()].join(' '))).map(([key,ref,name])=>browse('questions/'+key,t(...name))):[]],
   ['students',topics],
-  ['members',persons.map(m=>personLink(m))],
+  ['members',persons.map(m=>personLink(m,display(m)+(m===groupLeader?' · '+leaderRole():'')))],
   ['national',institutes.map(a=>browse('national/'+a.u,t(...institutionFor(a.u).name)+' · '+t(...a.topic)))],
   ['world',abroad.map(a=>browse('world/'+a[0],a[1]+' · '+countryName(a[3])))],
   ['projects',grant.map(a=>browse('projects/'+a.id,t(...a.title)))],

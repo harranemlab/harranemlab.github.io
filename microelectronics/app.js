@@ -20,7 +20,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ex=(url,label,cl='')=>`<a target="_blank" rel="noopener noreferrer" class="${cl}" href="${esc(/^https:\/\//.test(url)?url:'#')}">${label}</a>`;
 const dep='https://www.harran.edu.tr/akademik/lisans-programlarimiz/elektrik-elektronik-muhendisligi';
 const hu='https://www.harran.edu.tr';
-const dept='elektronik@harran.edu.tr',lead='kircay@harran.edu.tr';
+const dept='elektronik@harran.edu.tr';
 const t=(a,b)=>lang==='en'?a:b, uni=()=>t('Harran University','Harran Üniversitesi');
 const faculty=()=>t('Faculty of Engineering','Mühendislik Fakültesi');
 const department=()=>t('Department of Electrical and Electronics Engineering','Elektrik-Elektronik Mühendisliği Bölümü');
@@ -61,7 +61,7 @@ async function bindOffline(){
  }
  try{
   const registration=await lookup();
-  const saved=registration?.active&&await caches.match(new URL('tr/workbench/',scope).href,{cacheName:prefix+'20261229a'});
+  const saved=registration?.active&&await caches.match(new URL('tr/workbench/',scope).href,{cacheName:prefix+'20261230a'});
   ready(!!saved);
   pack.hidden=false
  }catch{return}
@@ -104,7 +104,7 @@ const normalize=q=>q.toLowerCase().replaceAll('ı','i').normalize('NFD').replace
 function contact(){
  const addr=[uni(),faculty(),department(),t('Block F, 3rd floor, Osmanbey Campus','Osmanbey Yerleşkesi, F Blok, 3. kat'),t('P.O. Box 153, 63000 Şanlıurfa, Türkiye','PK 153, 63000 Şanlıurfa, Türkiye')];
  return `<div class="wrap inner duo contact"><div>
- <h2>${t('Research enquiries','Araştırma ve iş birliği')}</h2><p class="strong">Prof. Dr. Ali Kırçay</p><p>${t('Group Leader','Grup Yürütücüsü')}</p>${email(lead)}
+ <h2>${t('Research enquiries','Araştırma ve iş birliği')}</h2>${leaderContact()}
  <div class="call"><a href="tel:+904143183000;ext=1040">+90 414 318 30 00</a> · ${t('Ext.','Dahili')} 1040</div>
  <h2>${t('Department office','Bölüm sekreterliği')}</h2>${email(dept)}<div class="call"><a href="tel:+904143183000">+90 414 318 30 00</a></div></div>
  <div class="address"><h2>${ico('pin',26)}${t('Visit us','Adresimiz')}</h2><address id="address">${addr.join('<br>')}</address>
@@ -128,6 +128,8 @@ function menu(open=false){
 
 const byID=(list,id)=>list.find(x=>x.id===id);
 const member=id=>byID(people,id),study=id=>byID(papers,id),field=id=>byID(fields,id);
+const groupLeader=member('kircay'),lead=groupLeader.id+'@harran.edu.tr';
+const leaderRole=()=>t('Group leader','Grup yürütücüsü');
 const current=member(document.body.dataset.member),base=document.body.dataset.root??(current?'../../':document.body.dataset.entry?'../':'');
 const bareName=m=>m.name.replace(/^(?:Prof\. |Dr\. )+/,'');
 function byFamilyName(a,b){
@@ -166,6 +168,12 @@ function routeHref(route){
 }
 const nav=(route,label,cl='',active=false)=>`<a href="${routeHref(route)}" class="${cl}"${active?' aria-current="page"':''}>${label||t(...menus[route])}</a>`;
 const personLink=(m,label,cl='study')=>`<a class="${cl}" href="${base}people/${m.id}/${keepLanguage?'?lang='+lang:''}">${label||display(m)}</a>`;
+function leaderLink(){
+ return personLink(groupLeader,`<span>${leaderRole()}</span><strong>${esc(display(groupLeader))}${ico('arrow',17)}</strong>`,'leaderLink')
+}
+function leaderContact(){
+ return `<div class="leaderContact"><div>${leaderLink()}<p>${t('Contact the group leader about joint research and collaborations.','Ortak araştırma ve iş birliği önerileriniz için grup yürütücüsüne yazabilirsiniz.')}</p></div>${email(lead)}</div>`
+}
 const lineUp=list=>list.map(id=>personLink(member(id))).join(' · ');
 const researchLink=(f,label,cl='textlink')=>nav('research/'+f.id,label||t(...f.name),cl);
 const listLink=(params,label,cl='textlink')=>nav('publications?'+new URLSearchParams(params),label,cl);
@@ -307,10 +315,10 @@ function resources(m,all=false){
  ].filter(Boolean).join('')}</div>`
 }
 function person(m){
- const role=m.id==='kircay'?t('Group leader','Grup yürütücüsü'):m.phdSupervisors?t('PhD student','Doktora öğrencisi'):t('Researcher','Araştırmacı');
+ const role=m===groupLeader?leaderRole():m.phdSupervisors?t('PhD student','Doktora öğrencisi'):t('Researcher','Araştırmacı');
  const status=m.phdSupervisors?`<div class="admission"><strong>${t('Joint supervisors','Ortak danışmanlar')}</strong> · ${lineUp(m.phdSupervisors)}</div>`:intake(m);
  return `<article class="person"><div class="identity">${memberInitials(m)}<div>
- <div class="kicker">${role}</div><h3>${personLink(m,display(m),'featurelink')}</h3>${email(m.id+'@harran.edu.tr')}</div></div>
+ <div class="kicker${m===groupLeader?' leaderBadge':''}">${role}</div><h3>${personLink(m,display(m),'featurelink')}</h3>${email(m.id+'@harran.edu.tr')}</div></div>
  <p class="focusLine">${profileTitle(m)}</p>${status}
  <details class="memberMore"><summary>${t('Biography and academic links','Biyografi ve akademik bağlantılar')}</summary><p>${bio(m)}</p>${resources(m)}</details>
  ${personLink(m,t('Academic profile','Akademik profil')+`<span class="visLabel"> · ${display(m)}</span>`+ico('arrow',17),'textlink')}</article>`
@@ -709,7 +717,6 @@ function groupOverview(){
  return `<section class="wrap countband" aria-label="${t('Research in numbers','Sayılarla araştırma')}">
  <div class="leadline"><div class="kicker">${department()}</div><h2>${nav('members',t('Meet our team','Ekibimizi tanıyın')+ico('arrow',19),'featurelink')}</h2>
  <p>${t('Explore the questions our researchers are working on, the methods they use and the results they have published.','Araştırmacılarımızın üzerinde çalıştığı soruları, kullandığı yöntemleri ve yayımladığı sonuçları inceleyin.')}</p>
- <p>${t('Group leader','Grup yürütücüsü')} · ${personLink(member('kircay'))}</p>
  <div class="tools">${fixedPage('matrix')}${fixedPage('learning')}${fixedPage('planner')}</div>
  ${downloadLink('files/Research-partners-en.pdf',t('Research partner profile','İngilizce grup tanıtımı')+' · PDF')}</div>
  <div><div class="kicker">${t('Research in numbers','Sayılarla araştırma')}</div><div class="countrow">${counts.map(([k,n,label])=>nav(k,`<b>${n}</b><span>${label}</span>`)).join('')}</div>
@@ -945,6 +952,7 @@ function portalHome(){
  return `<div class="hero portalhero"><canvas id="die" aria-hidden="true"></canvas><div class="wrap">
  <div class="eyebrow">${uni()}</div><h1>${t('Microelectronics','Mikroelektronik')}<br><span>${t('Research Group','Araştırma Grubu')}</span></h1>
  <p>${t('We design circuits, develop sensors and analyse signals and images. Our research connects microelectronics with health, agriculture and renewable energy.','Devreler tasarlıyor, sensörler geliştiriyor, işaret ve görüntüleri çözümlüyoruz. Mikroelektronik araştırmalarımızı sağlık, tarım ve yenilenebilir enerji alanlarında uyguluyoruz.')}</p>
+ ${leaderLink()}
  <div class="actions">${nav('explorer',t('Explore connections','Araştırma ağını keşfet')+ico('arrow',18),'btn primary')}${fixedPage('workbench',t('Try an experiment','Deneyleri aç'),'btn ghost')}</div></div></div>
  <div class="quickbar audience"><div class="wrap">${[['students','cap','Students','Öğrenciler'],['finder','users','Researchers','Araştırmacılar'],['technical','chip','Industry partners','Sanayi iş ortakları']].map(([k,icon,a,b])=>nav(k,ico(icon,24)+t(a,b)+ico('arrow',18))).join('')}</div></div>
  ${groupFocus()}${groupOverview()}
@@ -1453,7 +1461,7 @@ function collabOpportunities(){
 }
 
 const auditLink='https://github.com/harranemlab/harranemlab.github.io/actions/workflows/microelectronics-audit.yml';
-const lastValidation='2026-12-29';
+const lastValidation='2026-12-30';
 const reportYears=['2026'];
 
 const datasetEntries=[
@@ -1881,13 +1889,13 @@ const pageModules={
   if(loadedModules.has(key))return loadedModules.get(key);
   for(const style of stylesForModule(key))if(!document.querySelector('link[data-section="'+style+'"]')){
    const link=document.createElement('link');
-   link.rel='stylesheet';link.dataset.section=style;link.href=base+style+'.css?v=20261229a';
+   link.rel='stylesheet';link.dataset.section=style;link.href=base+style+'.css?v=20261230a';
    link.onerror=()=>link.remove();
    document.head.append(link)
   }
   const p=new Promise((resolve,reject)=>{
    const script=document.createElement('script');
-   script.src=base+'modules/'+key+'.js?v=20261229a';
+   script.src=base+'modules/'+key+'.js?v=20261230a';
    script.onload=()=>{readyModules.add(key);resolve()};
    script.onerror=()=>{script.remove();loadedModules.delete(key);reject(new Error(key))};
    document.head.appendChild(script)

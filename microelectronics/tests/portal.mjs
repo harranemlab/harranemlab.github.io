@@ -32,6 +32,22 @@ export function auditPortal(){
   }
   assert.equal(count(view('home'),/class="fieldTile"/g),fields.length);
   assert.equal(count(view('members'),/class="person"/g),people.length);
+  const leader=get('groupLeader'),role=lang==='tr'?'Grup yürütücüsü':'Group leader';
+  assert.equal(leader.id,'kircay');
+  for(const path of ['home','members','contact']){
+   const body=view(path);
+   assert.equal(count(body,/class="leaderLink"/g),1);
+   const link=body.split('class="leaderLink"')[1].split('</a>')[0];
+   assert.ok(link.includes('people/'+leader.id+'/?lang='+lang)&&link.includes(leader.name)&&link.includes(role));
+   if(path!=='home')assert.ok(body.includes('mailto:'+get('lead')));
+  }
+  const roster=view('members').split('class="teamRoster"')[1];
+  assert.equal(count(roster,/class="kicker leaderBadge"/g),1);
+  const order=Array.from(roster.matchAll(/<h3><a class="featurelink" href="[^"]*people\/([^/]+)\//g),m=>m[1]);
+  assert.deepEqual(order,Array.from(get('people.slice().sort(byFamilyName)'),m=>m.id));
+  for(const term of ['grup lideri','grup yürütücüsü','group leader']){
+   assert.ok(view('find?q='+encodeURIComponent(term)).includes(leader.name+' · '+role));
+  }
   assert.equal(count(view('students'),/data-thesis-pick/g),topics.length);
   assert.equal(count(view('explorer'),/class="rgNode[ "]/g),fields.length+people.length);
   assert.equal(count(view('challenges'),/<article>/g),challenges.length);

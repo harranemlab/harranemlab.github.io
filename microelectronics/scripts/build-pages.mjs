@@ -5,7 +5,7 @@ import {renderer,read} from '../tests/render.mjs';
 const root=new URL('../',import.meta.url),origin='https://harranemlab.github.io/microelectronics/';
 const date=process.argv.find(v=>v.startsWith('--date='))?.slice(7);
 if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Use an ISO date');
-const version='20261229a';
+const version='20261230a';
 const descriptions={
  toolbox:['Calculate filter, radio, energy and image metrics or analyse a local Touchstone file.','Süzgeç, empedans, enerji ve görüntü hesaplarını yapın. Touchstone dosyanızı tarayıcınızda inceleyin.'],
  analysis:['Plot CSV data in your browser, compare two traces and download Python and MATLAB examples.','CSV verilerinizi tarayıcınızda çizin, iki eğriyi karşılaştırın ve Python ile MATLAB örneklerini indirin.'],
