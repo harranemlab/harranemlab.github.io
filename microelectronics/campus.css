@@ -1,0 +1,29 @@
+.campusTabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:1.5rem}
+.campusTab{display:flex;flex-direction:column;justify-content:center;gap:.35rem;padding:.9rem .8rem;border:1px solid var(--line);border-radius:9px;font-size:.95rem;font-weight:650;line-height:1.3;overflow-wrap:anywhere}
+.campusTab small{color:var(--accent);font-variant-numeric:tabular-nums}
+.campusTab[aria-current]{color:white;background:#075da6;border-color:#075da6}
+.campusTab[aria-current] small{color:#d2f6ff}
+.campusGrid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(260px,1fr);gap:clamp(15px,2.2vw,32px);align-items:start}
+.campusScene{background:radial-gradient(ellipse at center,#123e63,#061d37 70%);border-radius:14px;color:#fff;overflow:hidden}
+.campusScene canvas{width:100%;display:block;touch-action:pan-y}
+.campusModes,.campusControl{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:#0a2745;padding:12px 16px}
+.campusModes button,.campusControl button{border:1px solid #5584ab;padding:10px 14px;font-weight:600;border-radius:8px;line-height:1.35;font-size:.9rem}
+.campusModes button[aria-pressed=true],.campusScene button:hover{background:#89eaff;border-color:#89eaff;color:#05243a}
+.campusControl{gap:1rem;background:#0b3051}
+.campusControl label{font-size:.9rem;flex:1 1 125px}
+.campusControl output{color:#8cecff;float:right}
+.campusControl input{display:block;width:100%;accent-color:#8defff;height:28px}
+.campusDetail{padding:clamp(18px,2vw,32px);background:var(--pale);border:1px solid var(--line);border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.campusDetail h2,.campusNotes h2{margin:10px 0}
+.campusDetail h3{margin:1.4rem 0 .5rem;font-size:1.07rem}
+.campusDetail>.btn{display:inline-flex;margin-top:1rem}
+.campusDetail .tools{margin-bottom:0}
+.campusNotes{margin-top:2rem}
+.campusNotes ol{display:flex;padding:0;gap:12px 38px;list-style-position:inside;flex-wrap:wrap;font-weight:600;color:var(--accent)}
+.campusNotes #waveKey{background:var(--soft);padding:1rem 1.25rem;border-radius:10px;margin-top:1rem}
+.campusNotes #waveKey p{margin:.6rem 0}
+.campusNotes #waveKey input{vertical-align:middle;margin-inline:.5rem}
+.campusNotes #standingRatio{display:inline-block;margin-inline:.75rem}
+@media(max-width:980px){.campusTabs{grid-template-columns:repeat(3,minmax(0,1fr))}.campusGrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:580px){.campusTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.campusTab{font-size:.85rem;padding:.65rem;gap:.2rem}.campusModes{padding:10px}.campusModes button{font-size:.8rem;padding:.65rem .55rem}.campusControl{gap:.7rem}}
+@media print{.campusModes,.campusControl{display:none}.campusScene{print-color-adjust:exact}}

@@ -13,3 +13,12 @@
 #audit-items article>div{flex:1 1 440px;overflow-wrap:anywhere;min-width:0}
 #audit-items .tools{margin:3px 0}
 @media(max-width:700px){.auditStats{grid-template-columns:repeat(2,minmax(0,1fr))}.auditStats>div{padding:10px}.auditDesk label{max-width:100%}}
+
+.localStats{margin:1rem 0 2rem;background:var(--pale);padding:1rem 1.3rem;border-radius:10px}
+.localStats summary{font-weight:650;cursor:pointer;color:var(--accent)}
+.localStats p,.localStats label{margin-block:.8rem;display:block}
+.localStats dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:1rem}
+.localStats dd{color:var(--accent);font-size:1.4rem;font-weight:600;margin:0}
+.reviewFollow{padding:1rem;margin-top:1rem;background:var(--pale);border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.reviewFollow summary{cursor:pointer;font-weight:650;color:var(--accent)}
+.reviewFollow p{margin-top:.5rem}

@@ -4,7 +4,7 @@ function publications(){
  const select=(id,label,items)=>`<label>${label}<select name="${id}" id="${id}">${values(id,items)}</select></label>`;
  const years=Array.from(new Set(papers.map(p=>p.date.slice(0,4)))).sort().reverse();
  return `<div class="wrap inner">
- <div class="tools relation">${topicLinks(['methods','review','highlights','impact','feeds'])}</div>
+ <div class="tools relation">${topicLinks(['reproduction','methods','review','highlights','impact','feeds'])}</div>
  <form id="filters" class="find"><label class="wide">${ico('search',20)}<input name="q" id="q" type="search" maxlength="200" aria-label="${t('Search publications','Yayınlarda ara')}" placeholder="${t('Search by topic, title, author, journal or DOI','Konu, başlık, yazar, dergi veya DOI ara')}" value="${esc(param('q'))}"></label>
  ${select('member',t('Researcher','Araştırmacı'),[['',t('All researchers','Tüm araştırmacılar')],...people.map(m=>[m.id,display(m)])])}
  ${select('area',t('Research area','Araştırma alanı'),[['',t('All areas','Tüm alanlar')],...fields.map(f=>[f.id,t(...f.name)])])}
@@ -73,6 +73,7 @@ function publicationRecord(p){
  ${tags(p.topics)}<div class="tools"><button data-record="${p.id}">${ico('link',16)}${t('Copy page link','Sayfa bağlantısını kopyala')}</button><button data-cite="${p.id}">${ico('copy',16)}${t('Copy citation','Künyeyi kopyala')}</button><button data-bib="${p.id}">${ico('export',15)}BibTeX</button><button data-ris="${p.id}">${ico('export',15)}RIS / EndNote</button></div>
  <p class="fine">${esc(citation(p))}</p></div>${visual}</article>
  ${researchFile(p)}
+ ${compareReading(p)}
  <div class="tools">${fixedPage('publications',t('All records','Tüm yayınlar'))}${browse('explorer?record='+p.id,titleFor('explorer'))}${p.id==='soil'?fixedPage('science'):''}${topicRecords.filter(r=>r.row[1]===p.id).map(r=>topicResult(r)).join(' ')}${p.members.map(id=>personLink(member(id),display(member(id)),'textlink')).join('')}${proj.map(a=>browse('projects/'+a.id,t(...a.title))).join('')}${related.map(r=>themeLink(r)).join('')}</div></div>`
 }
 
@@ -377,7 +378,7 @@ function studyPreview(p){
 function researchFile(p){
  const f=field(p.topics[0]),{steps,question}=studySteps(p);
  const e=Object.values(examples).find(x=>x.paper===p.id),source=fields.find(x=>x.study===p.id);
- const result=e?t(...e.result):source?t(...source.highlight):'';
+ const result=dossierNotes[p.id]?t(...dossierNotes[p.id]):e?t(...e.result):source?t(...source.highlight):'';
  const relation={
   analog:['A(f) = |output / input|','A(f) = |çıkış / giriş|'],
   fractional:['(jω)ᵅ = ωᵅ exp(jπα/2)','(jω)ᵅ = ωᵅ exp(jπα/2)'],
@@ -401,7 +402,7 @@ function researchFile(p){
  ${formula?`<p class="fileFormula">${t('Background relation','Temel bağıntı')} · ${esc(formula)}</p><small>${t('For orientation, independent of the equations used by the authors.','Öğretim amaçlıdır. Yazarların kullandığı bağıntılar için yayına bakın.')}</small>`:''}</section>
  <section><h3>${t('Data, code and reuse','Veri, kod ve kullanım')}</h3>
  ${p.id==='soil'?`<p>${t('Eight labelled points from Figure 5. Check the original terms before reuse.','Şekil 5’ten aktarılan sekiz nokta. Yeniden kullanım için özgün yayın koşullarını kontrol edin.')}</p>
- <div class="tools">${downloadLink('data/discharge.csv','CSV')}${downloadLink('data/reproduce.mjs','Node.js')}${fixedPage('data')}</div>`:`<p>${t('No study-specific dataset or source code has been deposited on this site. Check availability and permissions at the source.','Sitede bu çalışmaya ait veri kümesi veya özgün kaynak kodu bulunmuyor. Erişim ve kullanım koşullarını kaynaktan kontrol edin.')}</p>`}
+ <div class="tools">${downloadLink('data/discharge.csv','CSV')}${downloadLink('data/research-2026.zip','Node.js · ZIP')}${fixedPage('data')}</div>`:`<p>${t('No study-specific dataset or source code has been deposited on this site. Check availability and permissions at the source.','Sitede bu çalışmaya ait veri kümesi veya özgün kaynak kodu bulunmuyor. Erişim ve kullanım koşullarını kaynaktan kontrol edin.')}</p>`}
  <div class="tools">${outlet(url(p),p.doi?'DOI':t('Thesis source','Tez kaynağı'))}${browse('analysis/'+f.id,t('Teaching examples · Python / MATLAB','Eğitim örnekleri · Python / MATLAB'))}${browse('workbench/'+f.id,titleFor('workbench'))}</div>
  </section></div>
  <div class="fileSource">${esc(citation(p))}</div>
@@ -422,4 +423,61 @@ function bindResearchFile(){
   document.body.classList.add('printingPoster');
   try{window.print()}finally{document.body.classList.remove('printingPoster')}
  }
+}
+
+// These short bibliographic notes are limited to the linked source (abstract,
+// figure caption, thesis record or title). Each comparison is a reading task.
+const dossierNotes={
+ khn:['Three MCFOAs form the KHN circuit. The authors report a 1 kHz cutoff in PSpice. Separate this value from the 3–30 kHz application band.','KHN devresi üç MCFOA içerir. Yazarlar PSpice benzetiminde 1 kHz kesim frekansı bildiriyor. Bu değeri 3–30 kHz uygulama bandından ayrı değerlendirin.'],
+ vlf:['One MCFOA and four grounded passive elements provide three simultaneous responses. The authors used a 10 kHz design cutoff and a single 2.5 V supply in PSpice.','Tek MCFOA ve dört topraklı pasif elemanla aynı anda üç yanıt elde ediliyor. PSpice benzetiminde tasarım kesim frekansı 10 kHz, tek kaynak gerilimi 2,5 V.'],
+ cheby:['Two MCFOAs implement a low-pass Chebyshev topology of order 2 + α. The design uses a fifth-order Oustaloup approximation.','İki MCFOA ile 2 + α mertebeli Çebişev alçak geçiren süzgeç tasarlanıyor. Devrede beşinci mertebeden Oustaloup yaklaşımı kullanılıyor.'],
+ graphene:['The numerical study examines nested graphene split rings for THz sensing. Read the geometry, loading conditions and analysis band together.','Sayısal çalışma, THz algılama için iç içe grafen yarık halkaları inceliyor. Geometriyi, yükleme koşullarını ve çözümleme bandını birlikte okuyun.'],
+ mos2:['The design combines graphene and MoS₂ in a THz metasurface for refractive index sensing. Check the reference medium before interpreting sensitivity.','Tasarım, kırılma indisi algılaması için grafen ve MoS₂ malzemelerini bir THz metayüzeyde birleştiriyor. Duyarlılığı yorumlamadan önce referans ortamı kontrol edin.'],
+ resonator:['The English abstract reports simulated resonance at 3.456 GHz with S₁₁ of −24.45 dB for the split ring. The interconnect has separate results.','İngilizce özette yarık halka için benzetim rezonansı 3,456 GHz, bu frekanstaki S₁₁ değeri −24,45 dB olarak veriliyor. Ara bağlantı sonuçları ayrı raporlanıyor.'],
+ drawings:['This study examines emotion analysis in drawings. Inspect annotation and evaluation procedures before interpreting any class labels.','Çalışma, çizimlerde duygu çözümlemesini inceliyor. Sınıf etiketlerini yorumlamadan önce etiketleme ve değerlendirme yöntemlerini inceleyin.'],
+ nitrogen:['The one-year field study covers irrigated and rainfed wheat at two sites. The authors discuss possible spatial confounding from the plot layout.','Bir yıllık saha çalışması iki alanda sulu ve yağışa bağlı buğday yetiştiriciliğini inceliyor. Yazarlar parsel düzeninin olası mekânsal etkilerini tartışıyor.'],
+ multi:['The MCFOA circuit generates low-pass, band-pass and high-pass outputs together. The reported PSpice cutoff is 1 kHz.','MCFOA devresi alçak, bant ve yüksek geçiren çıkışları birlikte üretiyor. PSpice benzetiminde bildirilen kesim frekansı 1 kHz.'],
+ 'vlf-thesis':['The thesis investigates integer and fractional current-mode filter designs for VLF–MF applications. Identify each design’s order and reference frequency in the thesis.','Tez, VLF–MF uygulamaları için tam ve kesir mertebeli akım modlu süzgeç tasarımlarını inceliyor. Her tasarımın mertebesini ve referans frekansını tezden belirleyin.'],
+ pvgan:['The study combines generated solar-cell examples with weighted classification. Inspect the training split and the provenance of the test images.','Çalışma, üretilmiş güneş hücresi örneklerini ağırlıklı sınıflandırma ile birleştiriyor. Eğitim kümesini ve sınama görüntülerinin kaynağını inceleyin.'],
+ busbar:['The study examines busbar slip using features from ResNet and SqueezeNet. It reports a best accuracy of 0.9920 for this detection task.','Çalışma, ResNet ve SqueezeNet özellikleriyle bara kaymasını inceliyor. Bu saptama görevi için bildirilen en yüksek doğruluk 0,9920.'],
+ universal:['The MO-CCCII design covers universal and shelving responses. The low-pass example at α = 0.9 sweeps the cutoff from 500 Hz to 3 kHz.','MO-CCCII tasarımı evrensel ve basamak süzgeç yanıtlarını kapsıyor. α = 0,9 için alçak geçiren örnekte kesim frekansı 500 Hz ile 3 kHz arasında değişiyor.'],
+ shelving:['The circuit uses two CCCIIs and a Foster-I RC network. The study simulates α = 0.7, 0.8 and 0.9 with a 10 kHz cutoff in PSpice.','Devre iki CCCII ve bir Foster-I RC ağı içeriyor. PSpice benzetimleri 10 kHz kesim frekansında α = 0,7, 0,8 ve 0,9 için yürütülüyor.'],
+ geometry:['The work addresses systematic generation of antenna geometries. Separate the geometry representation from subsequent electromagnetic performance tests.','Çalışma, anten geometrilerinin sistematik üretimini ele alıyor. Geometri gösterimini sonraki elektromanyetik başarım sınamalarından ayrı değerlendirin.'],
+ 'elin-thesis':['The thesis studies current-mode ELIN filter design for biomedical applications with low power and supply voltage as design goals.','Tez, biyomedikal uygulamalar için düşük güç ve düşük besleme gerilimi hedefleriyle akım modlu ELIN süzgeç tasarımını inceliyor.'],
+ ccii:['The authors compare orders 1.1 to 1.9 against a second-order design using a three-CCII circuit and PSpice.','Yazarlar üç CCII içeren devrede 1,1 ile 1,9 arasındaki mertebeleri ikinci mertebe tasarımla PSpice kullanarak karşılaştırıyor.'],
+ sinh:['The review examines biomedical applications of sinh-domain filters. Check the original studies for the test conditions of individual circuits.','Derleme, sinh ortam süzgeçlerinin biyomedikal uygulamalarını inceliyor. Devrelerin sınama koşulları için derlemede atıf yapılan özgün çalışmalara bakın.'],
+ forest:['The decision-tree study uses satellite vegetation, land surface temperature and thermal anomaly data. It assigns 70% to training and 30% to testing.','Karar ağacı çalışmasında uydu kaynaklı bitki örtüsü, arazi yüzey sıcaklığı ve ısıl anomali verileri kullanılıyor. Verilerin %70’i eğitime, %30’u sınamaya ayrılıyor.'],
+ genetic:['The authors compare speciation with a standard genetic algorithm on four circuit design tasks, running 125 simulations per method and task with paired seeds.','Yazarlar dört devre tasarımında türleşme yöntemini standart genetik algoritmayla karşılaştırıyor. Eşleştirilmiş başlangıç tohumlarıyla her görev ve yöntem için 125 benzetim yapılıyor.']
+};
+const readingPairs=[
+ [['khn','multi','vlf','vlf-thesis'],['Compare the output sets and implementation cost at the same filter order and reference frequency. A design cutoff alone cannot establish dynamic range.','Aynı mertebe ve referans frekansında çıkışları ve devre maliyetini karşılaştırın. Dinamik aralığı belirlemek için kesim frekansı tek başına yeterli değildir.']],
+ [['cheby','ccii','universal'],['Which orders and approximation bands overlap? Compare passband ripple only after matching the gain and frequency scale.','Hangi mertebeler ve yaklaşım bantları örtüşüyor? Geçirme bandı dalgalanmasını kazancı ve frekans ölçeğini eşitledikten sonra karşılaştırın.']],
+ [['audio','shelving'],['Use the same low and high gain limits. Which topology changes the transition slope with fewer elements?','Alt ve üst kazanç sınırlarını eşitleyin. Hangi yapı geçiş eğimini daha az elemanla değiştiriyor?']],
+ [['graphene','mos2'],['Compare frequency shift per refractive index unit at the same layer thickness. Different linewidths can change the ability to resolve nearby dips.','Aynı tabaka kalınlığında kırılma indisi birimi başına frekans kaymasını karşılaştırın. Farklı çizgi genişlikleri yakın çukurları ayırt etmeyi etkileyebilir.']],
+ [['biomedical','elin-thesis','sinh','genetic'],['Set one bandwidth and supply limit. How do the studies treat distortion and power, and which values come from simulation?','Ortak bir bant genişliği ve besleme sınırı belirleyin. Çalışmalarda bozulma ve güç nasıl ele alınıyor, hangi değerler benzetimden geliyor?']],
+ [['resonator','flexible','geometry'],['Does each deformation preserve the feed and substrate? Identify the flat reference before comparing changes in the reflection response.','Şekil değişimlerinde besleme ve taban malzemesi korunuyor mu? Yansıma yanıtındaki değişimleri karşılaştırmadan önce düz referansı belirleyin.']],
+ [['solar','busbar','pvgan'],['Are the classes, data split and unit of evaluation the same? Accuracy for one defect cannot rank a multi-class detector.','Sınıflar, veri bölümü ve değerlendirme birimi aynı mı? Tek kusur için doğruluk, çok sınıflı bir algılayıcıyı sıralamak için yeterli değildir.']],
+ [['soil','nitrogen'],['Compare sampling intervals and spatial coverage. A sensor discharge curve cannot establish the accuracy of a crop estimate.','Örnekleme aralığını ve mekânsal kapsamı karşılaştırın. Sensörün deşarj eğrisi tek başına ürün kestiriminin doğruluğunu göstermez.']],
+ [['inverters','pv-thesis'],['Where is power measured in each model? Separate energy captured at the array from energy delivered to the load.','Her modelde güç hangi noktada ölçülüyor? Diziden alınan enerji ile yüke iletilen enerjiyi ayrı değerlendirin.']],
+ [['forest','drawings'],['Compare how labels are defined and independent test groups are formed. The tasks use different targets, so compare protocols instead of scores.','Etiketlerin ve bağımsız sınama gruplarının nasıl tanımlandığını karşılaştırın. Hedefleri farklı görevlerde karşılaştırmayı sınama yöntemiyle sınırlayın.']]
+];
+function compareReading(p){
+ const pair=readingPairs.find(([ids])=>ids.includes(p.id));
+ if(!pair)return '';
+ const [ids,prompt]=pair;
+ const other=study(ids[(ids.indexOf(p.id)+1)%ids.length]);
+ const evidence=record=>{
+  const e=Object.values(examples).find(x=>x.paper===record.id);
+  return dossierNotes[record.id]||e?.result||fields.find(x=>x.study===record.id)?.highlight
+ };
+ return `<section class="readingPair">
+  <div class="pairTop"><h3>${t('Compare the evidence','Bulguları karşılaştırın')}</h3>
+  ${nav('reproduction/'+p.id,t('Paper to experiment','Yayından deneye')+ico('arrow',16),'btn primary')}</div>
+  <p>${t(...prompt)}</p>
+  <details><summary>${t('Read the two records side by side','İki kaydı yan yana okuyun')}</summary>
+   <div class="readingGrid">${[p,other].map(x=>`<article>${methodBadge(x)}<p>${recordLink(x)}</p><p>${esc(t(...evidence(x)))}</p>
+   ${outlet(url(x),x.doi?'DOI · '+esc(x.doi):t('Thesis record','Tez kaydı')+' · '+esc(x.issue))}</article>`).join('')}</div>
+   <p class="fine">${t('This is a reading exercise. The studies used their own methods and conditions. Check each source before combining results.','Bu karşılaştırma bir okuma alıştırmasıdır. Çalışmaların yöntemleri ve koşulları farklıdır. Sonuçları birleştirmeden önce her iki kaynağı da inceleyin.')}</p>
+  </details>
+ </section>`
 }

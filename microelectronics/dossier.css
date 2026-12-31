@@ -29,3 +29,12 @@
  .printingPoster .fieldPlate{display:grid!important;print-color-adjust:exact}
  .printingPoster .paperPreview{break-inside:avoid}
 }
+
+.readingPair{margin-block:24px;padding:clamp(15px,2vw,28px);border-radius:12px;background:var(--pale);border:1px solid var(--line);overflow-wrap:anywhere}
+.readingPair .pairTop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.readingPair p,.readingPair details,.readingPair .readingGrid{margin-block:12px}
+.readingPair summary{padding:8px 0;cursor:pointer;font-weight:650;color:var(--accent)}
+.readingPair .readingGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+.readingPair article{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:clamp(10px,2vw,22px)}
+.readingPair .readingGrid .study{font-weight:650;line-height:1.4}
+@media print{.printingPoster .readingPair{display:none!important}}

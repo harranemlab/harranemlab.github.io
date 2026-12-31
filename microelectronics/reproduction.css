@@ -1,0 +1,59 @@
+.repPage{display:grid;gap:22px;color:var(--ink);overflow-wrap:anywhere}
+.repPage :is(section,div,article,form,label,select,input,textarea){min-width:0}
+.repPage>section{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:clamp(15px,2.3vw,32px)}
+.repPage .repPicker{background:var(--pale)}
+.repPage h2{margin:.3rem 0 .8rem;font-size:clamp(1.3rem,2.3vw,1.8rem);text-wrap:balance}
+.repPage h3{font-size:1.09rem;line-height:1.37}
+.repPage p,.repPage .tools{margin:12px 0 0}
+.repPage .tools button{min-height:44px}
+.repPage .tools .primary{color:white;background:#075fa8}
+.repPage .tools .primary:hover{background:#004d8c}
+.repPage .repReady{padding:20px;background:var(--pale);border:1px solid var(--line);border-radius:10px;align-self:start}
+.repPage .repReady dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+.repPage .repReady dt{color:var(--accent);font-weight:600}
+.repPage .repReady dd{margin:0;color:var(--text)}
+.repPage #rep-result:not(:empty)+.repReady{display:none}
+.repPage .repTitle:hover{text-decoration:underline;color:var(--accent);text-underline-offset:.15em}
+.repPage .kicker,.repPage summary,.repPage .repStatus{color:var(--accent);font-weight:650}
+.repPage summary{padding:10px 0;cursor:pointer}
+.repPage form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:18px}
+.repPage label{display:block;font-weight:650;line-height:1.45}
+.repPage form label{flex:1 1 26rem}
+.repPage :is(input,textarea,select){display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--text);border-radius:7px;background:var(--card);color:var(--ink);font:inherit;font-size:.98rem;font-weight:400}
+.repPage select{text-overflow:ellipsis}
+.repPage textarea{resize:vertical;font:1rem/1.5 ui-monospace,Consolas,monospace;min-height:10rem}
+.repPage .repSteps,.repPage .repStats,.repPage .repTwo{display:grid;gap:14px;margin:20px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}
+.repPage .repSteps>section{padding:16px 18px;background:var(--pale);border-radius:9px}
+.repPage .repSteps p{font-size:.95rem}
+.repPage .repStats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.repPage .repStats div{padding:13px 12px;border-block-start:3px solid var(--accent);background:var(--pale);border-radius:4px}
+.repPage .repStats strong,.repPage .repStats span{display:block}
+.repPage .repStats strong{font-variant-numeric:tabular-nums;font-size:clamp(1.04rem,2.2vw,1.4rem)}
+.repPage .repStats span,.repPage #rep-help,.repPage figcaption,.repPage [role=status]{font-size:.92rem;line-height:1.5;color:var(--text)}
+.repPage #rep-help{margin-bottom:17px}
+.repPage .repTwo{grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(14px,2.25vw,32px)}
+.repPage .repResults .repStats{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.repPage .repChart svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.repPage .repTable{width:100%;overflow:auto;max-height:360px;border:1px solid var(--line);border-radius:8px}
+.repPage table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+.repPage :is(td,th,caption){padding:8px 12px;text-align:right}
+.repPage caption{text-align:left;white-space:normal;font-weight:650}
+.repPage th{position:sticky;top:0;background:var(--pale)}
+.repPage td{border-top:1px solid var(--line)}
+@media(max-width:900px){
+ .repPage .repTwo{grid-template-columns:minmax(0,1fr)}
+ .repPage .repSteps{grid-template-columns:minmax(0,1fr)}
+ .repPage .repStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){
+ .repPage .repStats{gap:8px}
+ .repPage .repStats div{padding:9px 8px}
+ .repPage .repStats span{font-size:.84rem}
+ .repPage .repPicker button[type=submit]{width:100%;justify-content:center}
+ .repPage :is(select,input[type=file],textarea){font-size:1rem}
+}
+@media print{
+ .repPage .repInputs,.repPage form,.repPage .tools{display:none!important}
+ .repPage .repTwo{display:block}
+ .repPage .repChart,.repPage .repStats,.repPage .repSteps{break-inside:avoid}
+}

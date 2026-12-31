@@ -1,3 +1,8 @@
+import {auditCampus} from './campus.mjs';
+import {auditAnnual} from './annual.mjs';
+import {auditReproduction} from './reproduction.mjs';
+import {auditStudio} from './studio.mjs';
+import {auditAcademy} from './academy.mjs';
 import assert from 'node:assert/strict';
 import {renderer,read} from './render.mjs';
 import {parseReview} from '../scripts/review-snapshot.mjs';
@@ -9,7 +14,12 @@ import {auditLearning} from './learning.mjs';
 import {auditToolbox} from './toolbox.mjs';
 
 export function auditInteractive(){
+ auditCampus();
+ auditAnnual();
  auditWorkbench();
+ auditReproduction();
+ auditStudio();
+ auditAcademy();
  auditTraces();
  auditLearning();
  auditToolbox();
@@ -78,5 +88,5 @@ export function auditInteractive(){
   assert.ok(view('students').includes('data-project-pick'));
   assert.ok(view('projects').includes('bap-19087'))
  }
- return studentSummary+'\nInteractive tools · 6 models and calculators, CSV analysis, 28 researcher pairs, research posters and editorial checks'
+ return studentSummary+'\nInteractive tools · 15 advanced models, 45 study plans, 6 fields, 28 pairs, CSV analysis and research posters'
 }

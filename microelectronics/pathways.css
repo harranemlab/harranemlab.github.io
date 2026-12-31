@@ -1,0 +1,23 @@
+.pathwayPage{max-width:1100px}
+.pathwayPage h2{margin:0 0 .6rem}
+.pathwayPage h4{margin:.75rem 0 .25rem}
+.pathMatch,.researchPrompt,.pairedRecords article{border-radius:12px;border:1px solid var(--line);padding:clamp(1rem,2vw,1.8rem);background:var(--card);overflow-wrap:anywhere;min-width:0}
+.pathMatch{background:var(--pale);margin-bottom:2.3rem}
+.pathwayPage form{margin-top:1rem}
+.pathwayPage form label,.researchPrompt dt{font-size:.92rem;font-weight:650;color:var(--ink)}
+.pathwayPage :is(input,select){width:100%;border:1px solid var(--text);background:var(--card);color:var(--ink);font:inherit;min-height:46px;border-radius:7px;padding:.5rem;display:block;margin-top:5px}
+#questionForm,.pathMatch form div,.pairedRecords,#problemMatches{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) auto;align-items:end}
+#questionForm{grid-template-columns:1fr 1fr .8fr auto}
+#questionForm label{min-width:0}
+.pairedRecords,#problemMatches{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#problemMatches article,#problemMatches>p{margin-top:1rem;border-top:1px solid var(--line);padding-top:1rem}
+#problemMatches article p{margin:.5rem 0;font-size:.94rem}
+.researchPrompt{margin:1.5rem 0;border-inline-start:4px solid var(--blue)}
+.researchPrompt h3{font-size:clamp(1.25rem,2.2vw,1.85rem);max-width:56ch;line-height:1.26;margin:.7rem 0}
+.researchPrompt dl{display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:1rem}
+.researchPrompt dd{margin:.25rem 0;color:var(--text)}
+.pairedRecords h3,.pairedRecords p{margin:0 0 .75rem}
+.pairedRecords .methodBadge{margin-top:.85rem}
+.pathwayPage .tools{margin-bottom:0}
+@media(max-width:920px){#questionForm,.researchPrompt dl{grid-template-columns:1fr 1fr}.researchPrompt dl>div:last-child{grid-column:1/-1}}
+@media(max-width:620px){#questionForm,.pathMatch form div,.pairedRecords,#problemMatches,.researchPrompt dl{grid-template-columns:minmax(0,1fr)}}

@@ -1,12 +1,10 @@
 {
-  "date": "2026-12-28",
-  "run": "52304641622",
-  "ok": 34,
+  "date": "2026-12-30",
+  "run": "52784098538",
+  "ok": 50,
   "errors": 0,
   "checks": [
-    "crossref",
     "profile",
-    "crossref",
     "doi"
   ],
   "entries": [
@@ -15,7 +13,8 @@
       "url": "https://nottingham-repository.worktribe.com/output/18233419/assessment-of-the-robustness-of-flexible-antennas-to-complex-deformations",
       "alternatives": [
         "https://doi.org/10.1109/TAP.2023.3262671"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -23,7 +22,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fadilesen/",
         "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -31,7 +31,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fzadalar/",
         "https://harranemlab.github.io/microelectronics/files/fzadalar.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -39,7 +40,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/mhsuzer/",
         "https://harranemlab.github.io/microelectronics/files/mhsuzer.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -47,7 +49,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/hasarikarci/",
         "https://harranemlab.github.io/microelectronics/files/hasarikarci.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -55,7 +58,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/kircay/",
         "https://harranemlab.github.io/microelectronics/files/kircay.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -63,7 +67,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/nbesli/",
         "https://harranemlab.github.io/microelectronics/files/nbesli.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -71,154 +76,48 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/ekremaltinozen/",
         "https://harranemlab.github.io/microelectronics/files/ekremaltinozen.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
       "url": "https://research.bangor.ac.uk/en/publications/remote-screening-of-nitrogen-uptake-and-biomass-formation-in-irri/",
       "alternatives": [
         "https://doi.org/10.3390/nitrogen6030082"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=D1JLqv4AAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/nbesli/",
-        "https://harranemlab.github.io/microelectronics/files/nbesli.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=D1JLqv4AAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/nbesli/",
-        "https://harranemlab.github.io/microelectronics/files/nbesli.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=DFPK0r0AAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/fadilesen/",
-        "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=DFPK0r0AAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/fadilesen/",
-        "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=GZptcMQAAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/mhsuzer/",
-        "https://harranemlab.github.io/microelectronics/files/mhsuzer.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=GZptcMQAAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/mhsuzer/",
-        "https://harranemlab.github.io/microelectronics/files/mhsuzer.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=d8ZCAcsAAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/kircay/",
-        "https://harranemlab.github.io/microelectronics/files/kircay.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=d8ZCAcsAAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/kircay/",
-        "https://harranemlab.github.io/microelectronics/files/kircay.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=ecvtmeUAAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/hasarikarci/",
-        "https://harranemlab.github.io/microelectronics/files/hasarikarci.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=ecvtmeUAAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/hasarikarci/",
-        "https://harranemlab.github.io/microelectronics/files/hasarikarci.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=qvOr3aEAAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/ekremaltinozen/",
-        "https://harranemlab.github.io/microelectronics/files/ekremaltinozen.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=qvOr3aEAAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/ekremaltinozen/",
-        "https://harranemlab.github.io/microelectronics/files/ekremaltinozen.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=x89dMQgAAAAJ&hl=en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/fzadalar/",
-        "https://harranemlab.github.io/microelectronics/files/fzadalar.pdf"
-      ]
-    },
-    {
-      "status": "403",
-      "url": "https://scholar.google.com/citations?user=x89dMQgAAAAJ&hl=tr",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/people/fzadalar/",
-        "https://harranemlab.github.io/microelectronics/files/fzadalar.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
       "url": "https://staff.ntu.edu.iq/RakanKhalilAntar/about?current_lang=en",
       "alternatives": [
         "https://doi.org/10.1016/j.egyr.2024.08.085"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
       "url": "https://tubitak.gov.tr/tr/burslar/lisansustu/egitim-burs-programlari/2211-yurt-ici-doktora-burs-programlari",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/en/funding/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
       "url": "https://www.mdpi.com/2504-3110/8/4/181",
       "alternatives": [
         "https://doi.org/10.3390/fractalfract8040181"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
       "url": "https://www.mdpi.com/2504-3129/6/3/82",
       "alternatives": [
         "https://doi.org/10.3390/nitrogen6030082"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "403",
@@ -226,7 +125,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/kircay/",
         "https://harranemlab.github.io/microelectronics/files/kircay.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "403",
@@ -234,7 +134,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/ekremaltinozen/",
         "https://harranemlab.github.io/microelectronics/files/ekremaltinozen.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "403",
@@ -242,7 +143,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fadilesen/",
         "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "403",
@@ -250,7 +152,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/hasarikarci/",
         "https://harranemlab.github.io/microelectronics/files/hasarikarci.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "403",
@@ -258,7 +161,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/mhsuzer/",
         "https://harranemlab.github.io/microelectronics/files/mhsuzer.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "403",
@@ -266,28 +170,24 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/nbesli/",
         "https://harranemlab.github.io/microelectronics/files/nbesli.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "403",
       "url": "https://www.researchgate.net/publication/321675272_Electronically_Tunable_Current-Mode_Third-Order_Square-Root-Domain_Filter_Design",
       "alternatives": [
         "https://doi.org/10.1142/S0218126618501360"
-      ]
-    },
-    {
-      "status": "429",
-      "url": "https://research-and-innovation.ec.europa.eu/funding/funding-opportunities/funding-programmes-and-open-calls/horizon-europe_en",
-      "alternatives": [
-        "https://harranemlab.github.io/microelectronics/en/international/"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
       "url": "https://d197for5662m48.cloudfront.net/documents/publicationstatus/163055/preprint_pdf/786208ea2f6508a083451356baf90c13.pdf",
       "alternatives": [
         "https://doi.org/10.36227/techrxiv.17704292.v1"
-      ]
+      ],
+      "secondResponse": 503
     },
     {
       "status": "Network error",
@@ -295,7 +195,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/ekremaltinozen/",
         "https://harranemlab.github.io/microelectronics/files/ekremaltinozen.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -303,7 +204,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fadilesen/",
         "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -311,7 +213,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fzadalar/",
         "https://harranemlab.github.io/microelectronics/files/fzadalar.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -319,7 +222,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/hasarikarci/",
         "https://harranemlab.github.io/microelectronics/files/hasarikarci.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -327,7 +231,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/kircay/",
         "https://harranemlab.github.io/microelectronics/files/kircay.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -335,7 +240,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/nbesli/",
         "https://harranemlab.github.io/microelectronics/files/nbesli.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -343,7 +249,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/mhsuzer/",
         "https://harranemlab.github.io/microelectronics/files/mhsuzer.pdf"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
@@ -351,91 +258,96 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/ruknettin/",
         "https://harranemlab.github.io/microelectronics/files/ruknettin.pdf"
-      ]
-    },
-    {
-      "status": "Network error",
-      "url": "https://juser.fz-juelich.de/record/1052813/files/nitrogen-06-00082.pdf",
-      "alternatives": [
-        "https://doi.org/10.3390/nitrogen6030082"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
       "url": "https://w3.harran.edu.tr/sayfa.aspx?sid=11712&st=haber",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/mhsuzer/"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
       "url": "https://w3.harran.edu.tr/sayfa.aspx?sid=12756&st=haber",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/mhsuzer/"
-      ]
+      ],
+      "secondResponse": 200
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/enstituler/lisansustu-egitim-enstitusu/duyurular/2026-2027-egitim-ogretim-yili-bahar-yariyili-lisansustu-ogrenci-alim-ilani-4805",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/enstituler/lisansustu-egitim-enstitusu/duyurular/2026-2027-egitim-ogretim-yili-doktora-yeterlik-sinavi-duyurusu-4596",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/enstituler/lisansustu-egitim-enstitusu/duyurular",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/en/apply/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/fakulteler/muhendislik-fakultesi/bolumler/arastirma-olanaklari",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/facilities/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/fakulteler/muhendislik-fakultesi/bolumler/laboratuvar-olanaklari",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/facilities/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/fakulteler/muhendislik-fakultesi/haberler/harran-universitesi-muhendislik-fakultesi-nde-bilisim-yazilim-ve-yapay-zeka-semineri-duzenleniyor",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/en/seminars/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/akademik/lisans-programlarimiz/bilgisayar-muhendisligi/haberler/harran-universitesi-bilgisayar-muhendisligi-bolumunde-buyuk-dil-modelleri-llms-ve-gelecegi-konulu-seminer-duzenlendi",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/en/seminars/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/idari/idari-birimler/ortak-dersler-koordinatorlugu/duyurular/tubitak-2209-a-ve-2209-b-proje-gelistirme-ve-basvuru-surecleri-semineri-4532",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/en/seminars/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
       "url": "https://www.harran.edu.tr/idari/koordinatorlukler/erasmus-koordinatorlugu/menuler/erasmus-ilan-takvimi",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/en/funding/"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -443,7 +355,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/ekremaltinozen/",
         "https://harranemlab.github.io/microelectronics/files/ekremaltinozen.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -451,7 +364,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fadilesen/",
         "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -459,7 +373,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fadilesen/",
         "https://harranemlab.github.io/microelectronics/files/fadilesen.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -467,7 +382,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/fzadalar/",
         "https://harranemlab.github.io/microelectronics/files/fzadalar.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -475,7 +391,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/hasarikarci/",
         "https://harranemlab.github.io/microelectronics/files/hasarikarci.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -483,7 +400,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/kircay/",
         "https://harranemlab.github.io/microelectronics/files/kircay.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -491,7 +409,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/mhsuzer/",
         "https://harranemlab.github.io/microelectronics/files/mhsuzer.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -499,7 +418,8 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/nbesli/",
         "https://harranemlab.github.io/microelectronics/files/nbesli.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Network error",
@@ -507,14 +427,27 @@
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/people/ruknettin/",
         "https://harranemlab.github.io/microelectronics/files/ruknettin.pdf"
-      ]
+      ],
+      "secondResponse": 403
     },
     {
       "status": "Redirect 301",
       "url": "https://tubitak.gov.tr/",
       "alternatives": [
         "https://harranemlab.github.io/microelectronics/partners/"
-      ]
+      ],
+      "secondResponse": 200
     }
-  ]
+  ],
+  "followUp": {
+    "date": "2026-12-30",
+    "candidate": {
+      "source": "DataCite",
+      "concept": "10.5281/zenodo.7677908",
+      "version": "10.5281/zenodo.7677909",
+      "title": "Absenteeism and Self-Efficacy on 3D Schematic Drawing and PCB Design Course",
+      "member": "mhsuzer",
+      "checked": "2026-12-31"
+    }
+  }
 }

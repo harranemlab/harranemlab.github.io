@@ -182,3 +182,17 @@ footer .footerlinks a:is(:focus-visible,:hover){color:#fff;text-decoration:under
  .leaderContact .leaderLink strong{font-size:1.06rem}
 }
 @media print{.portalhero .leaderLink,.portalhero .leaderLink span,.portalhero .leaderLink svg{color:inherit}}
+
+.campusBar{display:flex;gap:.75rem 1rem;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:1rem}
+[data-toggle-motion]{display:inline-flex;align-items:center;gap:.55rem;border:1px solid currentColor;padding:7px 12px;font-size:.89rem;font-weight:600;border-radius:7px;min-height:40px}
+[data-toggle-motion]:before{content:"";width:6px;height:12px;border-inline:3px solid currentColor}
+[data-motion=off] [data-toggle-motion]:before{border:6px solid transparent;border-left:10px solid currentColor;height:0;width:0}
+[data-motion=off] *,[data-motion=off] *:before,[data-motion=off] *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+html[data-motion=off]{scroll-behavior:auto!important}
+#qualityFoot [data-toggle-motion]:hover{color:white}
+@media(max-width:740px){.offlineTools .studyLinks a{display:grid;place-items:center;min-height:44px}.offlineTools .studyLinks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:440px){.offlineTools .studyLinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{[data-toggle-motion]{display:none}}
+.memberPortrait{object-fit:cover;object-position:center 30%;border-radius:50%;width:clamp(54px,7vw,84px);height:auto;aspect-ratio:1}
+.leadershipNote{max-width:74ch;margin-bottom:1.8rem}
+.leadershipNote p{margin:1rem 0}

@@ -11,6 +11,7 @@ function research(){
  return `<div class="wrap inner"><div class="tools">${browse('research',t('All research areas','Tüm araştırma alanları'))}${browse('explorer?area='+f.id,titleFor('explorer'))}${browse('methods?area='+f.id,titleFor('methods'))}${browse('challenges?area='+f.id,titleFor('challenges'))}</div>${intro(t(...f.intro))}
  <div class="credits fieldRoster">${t('Research interests','Bu alanla ilgilenen araştırmacılar')} · ${lineUp(f.members)}</div>
  <div class="detail">${highlight(f)}${f.figs.length?`<div>${figures[f.figs[0]][0]!==f.study?`<p class="related">${t('From a related paper','İlgili başka bir makaleden')} · ${ex(url(study(figures[f.figs[0]][0])),esc(t(figures[f.figs[0]][6],figures[f.figs[0]][7])),'study')}</p>`:''}${figure(f.figs[0])}</div>`:visualSummary(study(f.study))}</div>
+ <div class="tools">${browse('campus/'+f.id,titleFor('campus'))}${browse('studio/'+f.id,titleFor('studio'))}${browse('academy/'+f.id,titleFor('academy'))}</div>
  <div class="tools">${browse('toolbox/'+f.id,titleFor('toolbox'))}${browse('analysis/'+f.id,titleFor('analysis'))}${browse('workbench/'+f.id,t('Try an interactive model','Etkileşimli modeli dene'))}${browse('planner?area='+f.id,t('Plan a student project','Öğrenci projesi planla'))}</div>
  ${f.figs.length>1?`<div class="trio extra">${f.figs.slice(1).map(id=>figure(id)).join('')}</div>`:''}
  ${subhead(t('Selected work','Seçili çalışmalar'),'book')}${list.slice(0,3).map(p=>paper(p,true)).join('')}
@@ -154,31 +155,110 @@ function gallery(){
  ${subhead(t('Field recordings','Saha kayıtları'))}<div class="tools">${outlet(byID(projects,'drone').demo,t('University photo report','Üniversitenin fotoğraf haberi'))}${outlet('https://www.urfadasin.com/harran-universitesi-zirai-dronenin-test-ucusunu-yapti',t('Flight video in the news report','Haberdeki uçuş videosu'))}</div></div>`
 }
 
+// Suggested field milestones use the shared planning horizon, with evidence linked separately.
+const annualRoadSteps={
+ analog:[
+  ['Specify the passband and a reference input for a biomedical filter.','Biyomedikal süzgecin geçiş bandını ve referans girişini tanımlayın.'],
+  ['Sweep the supply voltage at fixed gain and compare input noise.','Kazancı sabit tutarak besleme gerilimini değiştirin ve giriş gürültüsünü karşılaştırın.'],
+  ['Repeat the comparison on a second design under the same conditions.','Karşılaştırmayı aynı koşullarda ikinci bir tasarımla tekrarlayın.'],
+  ['Document a low-voltage operating range and the noise limit for each design.','Her tasarım için düşük gerilimde çalışma aralığını ve gürültü sınırını belgeleyin.']
+ ],
+ fractional:[
+  ['Choose a target order, frequency interval and phase limit.','Hedef mertebeyi, frekans aralığını ve faz sınırını belirleyin.'],
+  ['Compare two circuit approximations with identical component tolerances.','İki devre yaklaşımını aynı eleman toleranslarıyla karşılaştırın.'],
+  ['Test the phase error with an independent batch of components.','Faz hatasını farklı bir üretim partisinden alınan elemanlarla sınayın.'],
+  ['Release a design table linking tolerances to the usable frequency range.','Toleranslarla kullanılabilir frekans aralığını ilişkilendiren bir tasarım tablosu yayımlayın.']
+ ],
+ rf:[
+  ['Define the unloaded, flat resonator as a reference and record its spectrum.','Yüksüz ve düz rezonatörü referans alın ve spektrumunu kaydedin.'],
+  ['Vary bending and material loading separately before combining them.','Bükülme ve malzeme yüklemesini önce ayrı ayrı, sonra birlikte değiştirin.'],
+  ['Estimate the two effects on specimens excluded from calibration.','Kalibrasyona alınmayan numunelerde iki etkiyi ayrı ayrı kestirin.'],
+  ['Document where the two effects can be distinguished and share the test protocol.','İki etkinin ayırt edilebildiği koşulları belgeleyin ve ölçüm yöntemini paylaşın.']
+ ],
+ agriculture:[
+  ['Measure the energy cost of one soil moisture reading and one transmission.','Bir toprak nemi ölçümü ve bir veri iletimi için gereken enerjiyi ölçün.'],
+  ['Compare fixed and adaptive sampling with the same energy budget.','Sabit ve uyarlanır örneklemeyi aynı enerji bütçesiyle karşılaştırın.'],
+  ['Test missed readings and operating time on a separate plot.','Başka bir parselde kaçırılan ölçümleri ve çalışma süresini inceleyin.'],
+  ['Prepare field guidance for selecting an interval as stored energy falls.','Depolanan enerji azaldıkça ölçüm aralığını seçmek için bir saha kılavuzu hazırlayın.']
+ ],
+ power:[
+  ['Record reference power curves for a set of shading patterns.','Farklı gölgelenme örüntüleri için referans güç eğrilerini kaydedin.'],
+  ['Compare tracking time and energy yield for two controllers.','İki denetleyicinin izleme süresini ve elde edilen enerjiyi karşılaştırın.'],
+  ['Repeat on a new photovoltaic array with previously unseen shading patterns.','Deneyi yeni bir fotovoltaik dizide farklı gölgelenme örüntüleriyle tekrarlayın.'],
+  ['Publish a reusable test sequence and report conditions where tracking fails.','Tekrar kullanılabilir bir sınama dizisi yayımlayın ve izlemenin başarısız olduğu koşulları bildirin.']
+ ],
+ signals:[
+  ['Define defect labels and separate panel images by manufacturer.','Kusur sınıflarını belirleyin ve panel görüntülerini üreticiye göre ayırın.'],
+  ['Compare a threshold rule with a trained classifier on identical images.','Aynı görüntülerde eşikleme yöntemini eğitilmiş bir sınıflandırıcıyla karşılaştırın.'],
+  ['Count missed defects on panels from a manufacturer excluded from training.','Eğitime alınmayan bir üreticinin panellerinde gözden kaçan kusurları sayın.'],
+  ['Release a reproducible evaluation procedure with permitted examples and error analysis.','İzinli örnekler ve hata çözümlemesi içeren, tekrarlanabilir bir değerlendirme yöntemi yayımlayın.']
+ ]
+};
+
 function roadPage(){
- return `<div class="wrap inner">
- <div class="tools">${outlet(emHome,'Applied Electromagnetics Lab')}${topicLinks(['partners','ideas','national'])}</div>
+ const f=field(part);
+ return `<div class="wrap inner annualRoad">
  ${subhead(t('2027–2030 · Proposed milestones','2027–2030 · Önerilen aşamalar'))}
- ${intro(t('A discussion plan for the Microelectronics Research Group and the Applied Electromagnetics Lab. The proposed teams, milestones and funding are subject to agreement.','Mikroelektronik Araştırma Grubu ve Uygulamalı Elektromanyetik Laboratuvarı için görüşmeye açık bir taslak. Ekipler, takvim ve destekler henüz kesinleşmemiştir.'))}
- <div class="road">${planYears.map(([y,h,b])=>`<section><strong>${y}</strong><h3>${t(...h)}</h3><p>${t(...b)}</p></section>`).join('')}</div>
+ ${intro(t('Select a field to explore a four-year study proposal. Teams, timing and funding remain open for discussion.','Dört yıllık çalışma önerisini görmek için bir alan seçin. Ekipler, takvim ve destekler henüz kesinleşmedi.'))}
+ <div class="annualPicker" role="navigation" aria-label="${t('Roadmap by field','Alanlara göre yol haritası')}">
+ ${nav('roadmap',t('Overview','Genel bakış'),'',!f)}${fields.map(a=>nav('roadmap/'+a.id,t(...shortAreas[a.id]),'',a===f)).join('')}</div>
+ ${f?`<h2>${t(...f.name)}</h2><p>${t(...f.proposal)}</p>`:''}
+ <div class="road">${planYears.map(([y,h,b],i)=>`<section><strong>${y}</strong><h3>${t(...h)}</h3><p>${t(...(f?annualRoadSteps[f.id][i]:b))}</p></section>`).join('')}</div>
+ ${f?`<section class="annualSource"><h3>${t('Related catalogue record','İlgili katalog kaydı')}</h3>${recordLink(study(f.study))}
+ <div class="tools">${['campus','studio','academy','pathways'].map(key=>browse(key+'/'+f.id,titleFor(key))).join('')}</div></section>`:''}
  ${subhead(t('Six possible collaborations','Altı ortak çalışma önerisi'))}
+ <p>${t('Discussion topics for the Microelectronics Research Group and the Applied Electromagnetics Lab.','Mikroelektronik Araştırma Grubu ve Uygulamalı Elektromanyetik Laboratuvarı için tartışma konuları.')}</p>
+ <div class="tools">${outlet(emHome,'Applied Electromagnetics Lab')}${topicLinks(['partners','ideas','national'])}</div>
  <div class="natCards">${jointPlans.map(([h,ids,ref,task])=>`<article class="natItem"><div class="kicker">${t('Proposed team','Önerilen ekip')}</div><h3>${t(...h)}</h3><div>${lineUp(ids)}</div><p>${t(...task)}</p>
  <div class="tools">${ref==='analog'?outlet(url(study('genetic')),t('Related paper','İlgili makale')):browse('ideas/'+ref,t('Pilot study design','Pilot çalışma tasarımı'))}${browse('apply/joint?person='+ids[0],t('Start a discussion','Öneriyi görüş'))}</div></article>`).join('')}</div></div>`
 }
 
+function annualSelection(value){
+ const years=[...new Set(papers.map(p=>p.date.slice(0,4)))].sort().reverse();
+ const year=years.includes(value)?value:years[0];
+ const list=papers.filter(p=>p.date.slice(0,4)===year);
+ return {year,years,list,articles:list.filter(p=>p.doi),theses:list.filter(p=>p.degree),
+  members:new Set(list.flatMap(p=>p.members)),
+  counts:fields.map(f=>[f,list.filter(p=>p.topics.includes(f.id)).length])}
+}
+function annualRows(list){
+ return [['date','type','title','authors','source','issue_or_thesis_id','doi','source_url','areas','supervisor'],
+ ...list.map(p=>[p.date,p.degree||'article',p.title,p.authors,p.journal,p.issue,p.doi||'',url(p),p.topics.join('|'),p.supervisor?display(member(p.supervisor)):''])]
+}
+function annualEntry(p){
+ return `<article class="annualEntry" data-record="${p.id}">
+ <div class="kicker">${p.degree?degreeLabel(p.degree):esc(p.journal)} · ${esc(p.date)}</div>
+ <h3 lang="${p.degree||p.id==='soil'?'tr':'en'}">${recordLink(p)}</h3>
+ <p>${authorLine(p)}</p>
+ ${p.degree?`<p>${t('Supervisor','Danışman')} · ${personLink(member(p.supervisor))}</p>`:''}
+ ${outlet(url(p),p.degree?t('Thesis record','Tez kaydı')+' '+esc(p.issue):'DOI '+esc(p.doi))}
+ </article>`
+}
 function reportPage(){
- const list=reportSet(),authors=new Set(list.flatMap(p=>p.members)),n=Object.values(crossrefSnapshot).reduce((a,b)=>a+b,0);
- return `<div class="wrap inner"><div class="tools">
- ${downloadLink('files/Research-2026-'+lang+'.pdf',t('Download English report','Türkçe raporu indir')+' · PDF')}
- ${topicLinks(['review','archive','impact','timeline','data'])}</div>
- ${intro(t('A snapshot of selected records through 26 December 2026. Counts refer only to the works indexed by the group.','26 Aralık 2026 tarihine kadar kaydedilen seçili çalışmaların özeti. Sayılar grubun kataloğuyla sınırlıdır.'))}
- <div class="stats">${stats([[list.length,t('Articles dated 2026','2026 tarihli makale')],[authors.size,t('Group authors of those articles','Bu yayınlarda yer alan grup üyesi')],[universitiesTR.length,t('Universities in the national index, all years','Ulusal dizindeki üniversite, tüm yıllar')]])}</div>
- ${subhead(t('2026 articles by area','2026 makalelerinin alanlara dağılımı'))}
- <p class="fine">${t('An article can belong to more than one area. Select a bar to see the records.','Bir makale birden fazla alana girebilir. Kayıtları görmek için ilgili çubuğu seçin.')}</p>
- <div class="yearBars">${fields.map(f=>[f,list.filter(p=>p.topics.includes(f.id)).length]).filter(a=>a[1]).map(([f,n])=>listLink({area:f.id,year:2026},`<span>${t(...f.name)}</span><i style="--fill:${100*n/list.length}%"></i><b>${n}</b>`,'yearBar')).join('')}</div>
- ${list.map(p=>paper(p,true)).join('')}
- ${subhead(t('Catalogue across all years','Tüm yılları kapsayan katalog'))}
- <p>${t(`The ${papers.filter(p=>p.doi).length} selected articles have ${n} citations in the Crossref snapshot of 26 December. One citing paper can contribute to several counts.`,`26 Aralık tarihli Crossref kaydında seçili ${papers.filter(p=>p.doi).length} makalenin toplam atıf sayısı ${n}. Bir makale, birden fazla yayına atıfta bulunmuş olabilir.`)}</p>
- <div class="tools">${topicLinks(['national','projects','roadmap'])}</div></div>`
+ const {year,years,list,articles,theses,members,counts}=annualSelection(part);
+ return `<div class="wrap inner annualReport">
+ <div class="annualPicker" role="navigation" aria-label="${t('Report year','Rapor yılı')}">${years.map(y=>nav('report/'+y,y,'',y===year)).join('')}</div>
+ <h2>${year} · ${t('Selected research outputs','Seçili araştırma çıktıları')}</h2>
+ <p>${t('Only records in this catalogue are counted. Authors are counted once per year. Thesis supervision alone does not count as authorship.','Yalnızca bu katalogdaki çalışmalar sayılır. Her grup üyesi yılda bir kez yazar olarak sayılır. Tez danışmanlığı tek başına yazarlık sayılmaz.')}</p>
+ <div class="tools annualActions"><button id="annualCsv" class="btn primary" type="button">${ico('export',17)}${year} · CSV</button>
+ <button id="annualPrint" class="textlink" type="button">${t('Print report / PDF','Raporu yazdır / PDF')}</button>
+ ${listLink({year},t('Export citations','Kaynakçayı indir'))}</div>
+ <div class="stats">${stats([[articles.length,t('Articles','Makale')],[theses.length,t('Completed theses','Tamamlanan tez')],[members.size,t('Distinct group authors','Yazar olan grup üyesi')]])}</div>
+ ${subhead(t('Records by field','Alanlara göre kayıtlar'))}
+ <p class="fine">${t('A record can appear in several fields. Select a field to see the records.','Bir kayıt birden çok alanda yer alabilir. Kayıtları görmek için alanı seçin.')}</p>
+ <div class="yearBars">${counts.map(([f,n])=>{
+  const label=`<span>${t(...f.name)}</span><i aria-hidden="true" style="--fill:${100*n/list.length}%"></i><b>${n}</b>`;
+  return n?listLink({area:f.id,year},label,'yearBar'):`<div class="yearBar">${label}</div>`
+ }).join('')}</div>
+ ${[[articles,t('Articles','Makaleler')],[theses,t('Completed theses','Tamamlanan tezler')]].map(([items,title])=>items.length?subhead(title)+items.map(annualEntry).join(''):'').join('')}
+ <aside class="annualSource"><h3>${t('Archive and related resources','Arşiv ve ilgili kaynaklar')}</h3>
+ ${downloadLink('files/Research-2026-'+lang+'.pdf',t('Archived 2026 report · 26 December 2026','2026 arşiv raporu · 26 Aralık 2026')+' · PDF')}
+ <div class="tools">${topicLinks(['review','archive','impact','timeline','data','national','projects','roadmap'])}</div></aside></div>`
+}
+function bindAnnual(){
+ const {year,list}=annualSelection(part);
+ $('#annualCsv').onclick=()=>downloadCSV(annualRows(list),'research-'+year+'-'+lang);
+ $('#annualPrint').onclick=()=>window.print()
 }
 
 function clustersPage(){

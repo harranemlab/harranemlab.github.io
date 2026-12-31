@@ -32,10 +32,18 @@ function connectionDiagram(d){
 function explorerPage(){
  const d=connectionData(),{focus,who,record,works,portfolio,topics,related}=d;
  const title=focus?t(...focus.name):who?display(who):record?record.title:t('All research areas','Tüm araştırma alanları');
- const tabOptions=[['works',t('Publications','Yayınlar'),works.length],['portfolio',t('Projects','Projeler'),portfolio.length],['topics',t('Thesis topics','Tez konuları'),topics.length],['ideas',t('Joint proposals','Ortak çalışma önerileri'),related.length]];
+ const evidence=works.map(p=>({p,resources:groupEquipment.filter(r=>r[4]===p.id)}));
+ const tabOptions=[['works',t('Publications','Yayınlar'),works.length],['evidence',t('Methods & resources','Yöntem ve kaynaklar'),evidence.length],['portfolio',t('Projects','Projeler'),portfolio.length],['topics',t('Thesis topics','Tez konuları'),topics.length],['ideas',t('Joint proposals','Ortak çalışma önerileri'),related.length]];
  const selected=tabOptions.some(a=>a[0]===param('show'))?param('show'):'works';
  const params=new URLSearchParams(focus?{area:focus.id}:who?{person:who.id}:record?{record:record.id}:{});
  const rows={
+  evidence:()=>evidence.map(({p,resources})=>`<article>
+   ${methodBadge(p)}<h3>${recordLink(p)}</h3><p>${authorLine(p)}</p>
+   <div class="rgTrail">${p.topics.map(id=>`<a href="#explorer?area=${id}&amp;show=evidence" data-network="r-${id}">${ico(field(id).icon,16)}${t(...shortAreas[id])}</a>`).join('')}</div>
+   ${resources.length?`<h4>${t('Documented resources','Yayında belirtilen kaynaklar')}</h4>
+   ${resources.map(([key,name,spec])=>`<p>${nav('inventory/'+key,esc(t(...name)),'textlink')} · ${esc(t(...spec))}</p>`).join('')}`:''}
+   <div class="tools">${browse('reproduction/'+p.id,t('Check the evidence','Bulguları incele'))}${browse('studio/'+p.topics[0],t('Related teaching lab','İlgili eğitim deneyi'))}
+    ${browse('pathways/'+p.topics[0],t('Develop a question','Bir soru geliştir'))}</div></article>`).join(''),
   works:()=>works.map(p=>`<article><span>${p.date.slice(0,4)} · ${p.degree?degreeLabel(p.degree):t('Article','Makale')}</span><h3>${recordLink(p)}</h3><p>${authorLine(p)}</p><div class="tools">${outlet(url(p),p.doi?'DOI':t('Thesis record','Tez kaydı'))}${record?'':`<a class="textlink" data-network="r-${p.id}" href="#explorer?record=${p.id}">${t('Show connections','Bağlantıları göster')}${ico('arrow',16)}</a>`}</div></article>`).join(''),
   portfolio:()=>portfolio.map(p=>`<article><h3>${browse('projects/'+p.id,t(...p.title))}</h3><p>${t(...p.text)}</p>${lineUp(p.members)}</article>`).join(''),
   topics:()=>topics.map(r=>`<article><h3>${topicResult(r)}</h3><p>${t(...r.row[3])}</p></article>`).join(''),
@@ -50,6 +58,7 @@ function explorerPage(){
  ${focus?browse('methods?area='+focus.id,titleFor('methods'))+browse('portfolio?areas='+focus.id,t('PDF portfolio','PDF portföy')):''}
  ${browse('matrix'+(who?'?first='+who.id:''),titleFor('matrix'))}
  ${selected==='topics'?browse('compare',titleFor('compare')):''}</div>
+ ${selected==='evidence'?`<p class="rgEvidenceInfo">${t('Follow a paper to its method, documented equipment and related exercises. Equipment access requires confirmation.','Bir çalışmanın yöntemini, yayında belirtilen araçları ve ilgili alıştırmaları inceleyin. Araçlara erişim için gruptan bilgi alın.')}</p>`:''}
  <div class="rgChoices">${tabOptions.map(([k,name,n])=>{params.set('show',k);return `<a class="rgChoice" data-network="tab-${k}" href="#explorer?${esc(params.toString())}" ${selected===k?'aria-current="page"':''}>${name} <b>${n}</b></a>`}).join('')}</div>
  <div class="rgList" tabindex="0" role="region" aria-labelledby="rgHeading">${rows[selected]()||`<p>${t('No catalogue records for this selection. Choose another category or clear the selection.','Bu seçimle eşleşen katalog kaydı yok. Başka bir kategori seçin veya seçimi temizleyin.')}</p>`}</div>
  </section></div></div>`

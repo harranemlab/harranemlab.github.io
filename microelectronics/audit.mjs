@@ -6,6 +6,7 @@ import {discover,provider} from './scripts/publication-review.mjs';
 import {linkGuide} from './scripts/link-review.mjs';
 import {setTimeout as pause} from 'node:timers/promises';
 import {auditInteractive} from './tests/interactive.mjs';
+import {auditMobile} from './tests/mobile-audit.mjs';
 import {auditPortal} from './tests/portal.mjs';
 const here = new URL('.',import.meta.url);
 const origin = 'https://harranemlab.github.io/microelectronics/';
@@ -14,10 +15,10 @@ const read = file => readFileSync(new URL(file,here),'utf8');
 const catalog = read('catalog.js');
 const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
 const people=array('people'), papers=array('papers'), news=array('news');
-const app=read('app.js')+'\n'+['study','evidence','experiments','outreach','scholarship','team','search','connections','science','workbench','analysis','quality','toolbox'].map(x=>read('modules/'+x+'.js')).join('\n');
+const app=read('app.js')+'\n'+['studio', 'academy', 'reproduction', 'campus', 'pathways','study','evidence','experiments','outreach','scholarship','team','search','connections','science','workbench','analysis','quality','toolbox'].map(x=>read('modules/'+x+'.js')).join('\n');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
-const slugs=new Set('analysis learning toolbox quality workbench planner matrix home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio explorer compare methods glossary faq activities science challenges review'.split(' '));
+const slugs=new Set('studio academy reproduction campus pathways analysis learning toolbox quality workbench planner matrix home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio explorer compare methods glossary faq activities science challenges review'.split(' '));
 const inspectedData=JSON.parse(read('data/manifest.json'));
 const stations=new Set('power fractional biomedical audio cells antenna sensor pv'.split(' '));
 const external=new Set(), dois=new Set(), problems=[], review=[], citations=[], linkAlerts=[];
@@ -104,6 +105,10 @@ for(const language of ['tr','en']){
   const html=read(path+'index.html');
   const meta=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)?.[1]||'{}');
   check(meta.url===origin+path&&meta.name===p.title&&meta['@type']===(p.degree?'Thesis':'ScholarlyArticle'),'Invalid structured data '+path);
+  const authors=[...html.matchAll(/name="citation_author" content="([^"]+)"/g)].map(m=>m[1].replaceAll('&amp;','&').replaceAll('&quot;','"').replaceAll('&lt;','<'));
+  check(authors.join(', ')===p.authors&&meta.author.map(a=>a.name).join(', ')===p.authors,'Author list or order '+path);
+  check(meta.datePublished===p.date&&html.includes('name="citation_publication_date" content="'+p.date.replaceAll('-','/')+'"'),'Publication date '+path);
+  check(meta.about?.length===p.topics.length&&meta.keywords?.length&&html.includes('name="citation_keywords"'),'Bilingual keywords '+path);
   check(html.includes('name="citation_title"')&&html.includes('name="citation_author"')&&
    (p.degree?html.includes('name="citation_dissertation_institution"'):html.includes('name="citation_doi" content="'+p.doi+'"')),'Academic metadata '+path);
  }
@@ -142,17 +147,18 @@ for(const page of pages){
  local(file);
  if(!existsSync(new URL(file,here)))continue;
  const html=read(file);
- check((html.match(/gtm\.js\?id=GTM-NWLN6VW2/g)||[]).length===1,'Tag count '+file);
+ check(!html.includes('googletagmanager.com')&&!html.includes('google-analytics.com'),'Third party tracking script '+file);
  check(/<time datetime="\d{4}-\d\d-\d\d">/.test(html)&&html.includes('id="qualityFoot"'),'Verification date '+file);
  if(file==='members/index.html'||/^(tr|en)\/questions\/index\.html$/.test(file)){
   const marks=html.match(/class="initials monogram">[^<]+<\/div>/g)||[];
-  check(marks.length===people.length,'Expected initials for each researcher '+file);
-  check(!/<img\b/i.test(html),'Unexpected image in team or research question cards '+file);
+  const portraits=[...html.matchAll(/<img\b[^>]+class="memberPortrait"[^>]*src="[^"]*portraits\/([^"]+)\.webp"/g)].map(m=>m[1]);
+  check((marks.length===people.length&&!portraits.length)||(!marks.length&&portraits.length===people.length&&people.every(m=>portraits.includes(m.id)&&get('approvedPortraits['+JSON.stringify(m.id)+']')===true)),'Consistent approved portraits or initials '+file);
+  check((html.match(/<img\b/gi)||[]).length===portraits.length,'Unexpected image in team or research question cards '+file);
  }
  if(file.startsWith('people/')){
   check(html.includes('class="personalHighlights"')&&html.includes('class="activityLink"'),'Missing profile research or chart '+file);
   const imgs=[...html.matchAll(/<img\b[^>]*src="([^"]+)"/g)];
-  check(imgs.every(row=>/^\.\.\/\.\.\/(?:qr|figures)\//.test(row[1])),'Unexpected profile graphic '+file);
+  check(imgs.every(row=>/^\.\.\/\.\.\/(?:qr|figures|portraits)\//.test(row[1])),'Unexpected profile graphic '+file);
  }
  if(file==='publications/index.html'){
   check((html.match(/class="methodBadge /g)||[]).length===papers.length&&!html.includes('Under review'),'Review publication methods');
@@ -167,8 +173,8 @@ for(const page of pages){
  check(!html.includes('undefined')&&!html.includes('[object Object]'),'Template residue '+page);
  const data=JSON.parse(html.match(/type="application\/ld\+json">(.+?)<\/script>/)[1]);
  check(data.url===page,'Structured data '+page);
- for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261230a'),'Stale style '+file);
- check(html.includes('app.js?v=20261230a')&&html.includes('research.js?v=20261230a')&&html.includes('catalog.js?v=20261230a'),'Stale runtime '+file);
+ for(const style of html.matchAll(/<link rel="stylesheet" [^>]*href="([^"]+)"/g))check(style[1].endsWith('?v=20261231a'),'Stale style '+file);
+ check(html.includes('app.js?v=20261231a')&&html.includes('research.js?v=20261231a')&&html.includes('catalog.js?v=20261231a'),'Stale runtime '+file);
  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
  check(ids.length===new Set(ids).size,'Repeated HTML id '+file);
  for(const m of html.matchAll(/\s(?:href|src)="([^"]+)"/g))inspect(m[1],page);
@@ -189,6 +195,7 @@ for(const f of inspectedData.files){
 check((read('data/catalogue.bib').match(/^@/gm)||[]).length===papers.length,'BibTeX count');
 check((read('data/catalogue.ris').match(/^ER  -/gm)||[]).length===papers.length,'RIS count');
 const summary=['## Microelectronics research group',auditPortal(),auditInteractive(),pages.length+' pages, '+localFiles.size+' local files, '+people.length+' profiles, '+dois.size+' articles and '+(papers.length-dois.size)+' theses.'];
+if(offline)summary.push(await auditMobile());
 const allowed=new Set('tubitak.gov.tr www.icatces.org l-e-journal.com d197for5662m48.cloudfront.net harranemlab.github.io www.harran.edu.tr havis.harran.edu.tr w3.harran.edu.tr tezara.org www.researchgate.net scholar.google.com orcid.org dergipark.org.tr www.mdpi.com www.urfadasin.com tubitak.gov.tr ec.europa.eu github.com tracademia.info wajes.isroset.org creativecommons.org www.crossref.org nottingham-repository.worktribe.com research.bangor.ac.uk staff.ntu.edu.iq juser.fz-juelich.de marie-sklodowska-curie-actions.ec.europa.eu erasmus-plus.ec.europa.eu research-and-innovation.ec.europa.eu'.split(' '));
 const agent='HarranMicroelectronics/1.0 (+https://harranemlab.github.io/microelectronics/)';
 const crossReq=provider('api.crossref.org',agent);

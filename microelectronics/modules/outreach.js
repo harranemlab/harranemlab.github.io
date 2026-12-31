@@ -200,6 +200,7 @@ function briefsPage(){
 function industryPage(){
  const c=currentCase(),f=field(c.area),p=study(f.study);
  return `<div class="wrap inner">${upLink()}<div class="tools">${browse('technical/'+c.area,titleFor('technical'))}${browse('cases/'+c.area,titleFor('cases'))}${browse('portfolio?areas='+c.area,titleFor('portfolio'))}${topicLinks(['briefs','inventory','funding'])}</div>${intro(t('Choose an engineering challenge to find relevant researchers and prepare an initial discussion. Scope, equipment availability, timing and costs are agreed separately.','İlgili araştırmacıları bulmak ve ilk görüşmeyi hazırlamak için bir mühendislik problemi seçin. Kapsam, cihaz uygunluğu, süre ve maliyet ayrıca görüşülür.'))}
+ <div class="tools">${browse('pathways/'+f.id,t('Find an area by keyword','Anahtar sözcükle alan bul'))}</div>
  <div class="challenge"><div class="challenge-nav">${casesIndustry.map(item=>`<a class="station" href="#industry/${item.area}"${item===c?' aria-current="page"':''}>${ico(field(item.area).icon,21)}${t(...item.title)}</a>`).join('')}</div>
  <section><h2>${t(...c.title)}</h2><div class="credits">${lineUp(f.members)}</div>
  <h3>${t('What to bring','Görüşme için gerekli bilgiler')}</h3><p>${t(...c.need)}</p><h3>${t('A possible first study','Olası ilk çalışma')}</h3>

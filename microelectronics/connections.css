@@ -99,3 +99,9 @@
  .pairResult .workLines li{display:block}
 }
 @media print{.pairLayout{display:block}.pairTable td{min-width:0}.pairTable button{color:black!important}.pairScroll{overflow:visible}.pairControls,.pairModes button[aria-pressed="false"]{display:none}}
+
+.rgTrail{display:flex;gap:.5rem;flex-wrap:wrap;margin:.75rem 0}
+.rgTrail a{display:flex;gap:.45rem;align-items:center;color:var(--accent);background:var(--soft);font-weight:650;padding:.55rem .75rem;border-radius:6px;font-size:.9rem}
+.rgTrail a:hover{text-decoration:underline}
+.rgEvidenceInfo{font-size:.93rem;margin-block:1rem}
+.rgList h4{margin-bottom:.4rem}

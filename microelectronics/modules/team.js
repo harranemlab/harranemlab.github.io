@@ -8,7 +8,7 @@ function members(){
  else if(section==='phd')body=doctoralRoster();
  else if(section)body=subhead(t(...items[section]),'cap')+intro(t('There are no published names on the current student roster. For supervision enquiries, contact the group leader or explore the completed theses below.','Bu program için güncel öğrenci listesi yayımlanmadı. Danışmanlık hakkında grup yürütücüsüne yazabilir, aşağıda tamamlanmış tezleri inceleyebilirsiniz.'))+
  `<div class="tools">${email(lead)}${browse('join',t('Explore thesis ideas','Tez fikirlerini incele'))}</div>`+subhead(t('Previous theses','Tamamlanmış tezler'))+papers.filter(p=>p.degree===section).map(thesisRow).join('');
- else body=`${leaderContact()}${subhead(t('Research team','Araştırma ekibi'),'users')}<div class="rosterHead"><p>${t('Listed alphabetically by surname.','Soyadına göre alfabetik sırayla listelenmiştir.')}</p>${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
+ else body=`${leaderContact()}${leadershipNote()}${subhead(t('Research team','Araştırma ekibi'),'users')}<div class="rosterHead"><p>${t('Listed alphabetically by surname.','Soyadına göre alfabetik sırayla listelenmiştir.')}</p>${browse('research/studies',t('One study from each researcher','Her araştırmacıdan bir çalışma'))}</div>
  <div class="teamRoster">${[...people].sort(byFamilyName).map(person).join('')}</div>`;
  return `<div class="wrap inner">${tabs(items,'members',section)}<div class="tools relation">${topicLinks(['explorer','matrix','clusters','expertise','finder'])}</div>${body}</div>`
 }

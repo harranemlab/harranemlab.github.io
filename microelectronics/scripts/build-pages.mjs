@@ -5,8 +5,13 @@ import {renderer,read} from '../tests/render.mjs';
 const root=new URL('../',import.meta.url),origin='https://harranemlab.github.io/microelectronics/';
 const date=process.argv.find(v=>v.startsWith('--date='))?.slice(7);
 if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Use an ISO date');
-const version='20261230a';
+const version='20261231a';
 const descriptions={
+ studio:['Explore six engineering fields with interactive circuit, wave, energy and image experiments.','Devre, dalga, enerji ve görüntü deneyleriyle altı mühendislik alanını keşfedin.'],
+ academy:['Practise research skills, follow a thesis plan and try the monthly challenge.','Araştırma becerilerinizi geliştirin, tezinizi izleyin ve ayın sorusunu çözün.'],
+ reproduction:['Follow the evidence from a publication to a calculation or teaching experiment.','Bir yayının verilerinden hesaplamaya veya eğitim deneyine geçin.'],
+ campus:['Inspect a layered circuit board and explore six areas of research.','Devre kartını katmanlarına ayırın ve altı araştırma alanını keşfedin.'],
+ pathways:['Develop a testable question, review its sources and find potential research partners.','Sınanabilir bir soru geliştirin, kaynaklarını inceleyin ve olası araştırma ortakları bulun.'],
  toolbox:['Calculate filter, radio, energy and image metrics or analyse a local Touchstone file.','Süzgeç, empedans, enerji ve görüntü hesaplarını yapın. Touchstone dosyanızı tarayıcınızda inceleyin.'],
  analysis:['Plot CSV data in your browser, compare two traces and download Python and MATLAB examples.','CSV verilerinizi tarayıcınızda çizin, iki eğriyi karşılaştırın ve Python ile MATLAB örneklerini indirin.'],
  learning:['Find reading guides, research templates, project assessment and student work in one place.','Makale okuma rehberlerini, proje şablonlarını, değerlendirme araçlarını ve öğrenci çalışmalarını inceleyin.'],
@@ -45,7 +50,27 @@ function makeLanding(lang,key,view){
  .replace(/(<script type="application\/ld\+json">).*?(<\/script>)/,'$1'+JSON.stringify(structured)+'$2')
  .replace('modules/team.js','modules/'+view.module+'.js')
 }
+// Keep the canonical record and both languages tied to a single set of authors and subjects.
+function enrichRecord(html,slug,engine){
+ const key=slug.split('/')[1],record=engine.get('study('+JSON.stringify(key)+')');
+ if(!record)return html;
+ const keywords=[...new Set(record.topics.flatMap(id=>engine.get('field('+JSON.stringify(id)+').name')))];
+ const authorTags=record.authors.split(', ').map(name=>'<meta name="citation_author" content="'+escape(name)+'">').join('\n');
+ return html.replace(/(?:<meta name="citation_author" content="[^"]*">\s*)+/,()=>authorTags+'\n')
+  .replace(/<meta name="citation_publication_date" content="[^"]*">/,()=>'<meta name="citation_publication_date" content="'+record.date.replaceAll('-','/')+'">')
+  .replace(/<meta name="citation_keywords" content="[^"]*">\s*/g,'')
+  .replace('<meta name="citation_title"',()=>'<meta name="citation_keywords" content="'+escape(keywords.join(', '))+'">\n<meta name="citation_title"')
+  .replace(/(<script type="application\/ld\+json">)(.*?)(<\/script>)/,(_,start,body,end)=>{
+   const graph=JSON.parse(body);
+   graph.keywords=keywords;
+   graph.about=record.topics.map(id=>({'@type':'Thing',name:engine.get('field('+JSON.stringify(id)+').name[0]'),url:origin+'en/#research/'+id}));
+   graph.datePublished=record.date;
+   return start+JSON.stringify(graph).replaceAll('<','\\u003c')+end
+  })
+}
 function expand(html,dataset,language,view,engine){
+ // No third-party tracking script on the academic portal.
+ html=html.replace(/<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js[^"]*"><\/script>\s*<script>\s*window\.dataLayer[\s\S]*?<\/script>\s*/,'');
  const target=dataset.entry?.split('/')[0]||'home';
  const prefix=dataset.root??(dataset.member?'../../':dataset.entry?'../':'');
  if(view){
@@ -55,9 +80,10 @@ function expand(html,dataset,language,view,engine){
   }
   html=html.replace(/(<main id="main" tabindex="-1">)[\s\S]*?<\/main>/,(_,a)=>a+content+'</main>')
  }
+ if(target==='publications'&&dataset.entry.includes('/'))html=enrichRecord(html,dataset.entry,engine);
  const extra=engine.get('stylesForModule(pageModules['+JSON.stringify(target)+'])');
  const styles=['site','group',...extra].map(style=>'<link rel="stylesheet" '+(extra.includes(style)?'data-section="'+style+'" ':'')+'href="'+prefix+style+'.css?v='+version+'">').join('\n');
- return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:connections|group|science|study|roadmap|workbench|toolbox|quality|dossier|analysis)\.css[^"]*">\n/g,'')
+ return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:report|studio|academy|reproduction|campus|pathways|connections|group|science|study|roadmap|workbench|toolbox|quality|dossier|analysis)\.css[^"]*">\n/g,'')
   .replace(/<link rel="stylesheet" href="[^"]*site\.css[^"]*">/,styles)
   .replace(/((?:app|catalog|research|chip|modules\/[a-z]+)\.js\?v=)\w+/g,'$1'+version)
   .replace('id="skip">Skip to content','id="skip">'+(language==='tr'?'İçeriğe geç':'Skip to content'))
@@ -86,7 +112,7 @@ for(const path of paths){
  if(!engines.has(key))engines.set(key,renderer(dataset,date));
  const engine=engines.get(key);
  const slug=dataset.member?'members':dataset.entry||'home';
- const rebuild=(dataset.member||/^(home|learning|toolbox|quality|analysis|matrix|workbench|planner|updates|portfolio|technical|cases|data|members|students|finder|projects|publications|international|visits|find|report|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
+ const rebuild=(dataset.member||/^(home|studio|academy|reproduction|campus|pathways|learning|toolbox|quality|analysis|matrix|workbench|planner|updates|portfolio|technical|cases|data|members|students|finder|projects|publications|international|visits|find|report|roadmap|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
  const view=rebuild?engine.render(slug,lang):null;
  const next=expand(html,dataset,lang,view,engine).replace(/[ \t]+$/gm,'');
  if(next!==html)write(path,next)

@@ -1,0 +1,33 @@
+.annualPicker{display:flex;gap:.55rem;flex-wrap:wrap;margin-block:0 1.6rem}
+.annualPicker a{border:1px solid var(--line);padding:.62rem 1rem;border-radius:8px;color:var(--accent);background:var(--card);font-weight:650;line-height:1.5;min-height:44px}
+.annualPicker a:hover{border-color:currentColor}
+.annualPicker a[aria-current]{color:white;background:#075598;border-color:#075598}
+.annualReport h2,.annualRoad h2{margin-bottom:.7rem}
+.annualEntry,.annualSource{overflow-wrap:anywhere}
+.annualSource{padding:clamp(16px,2vw,26px);border-radius:12px;background:var(--pale);margin-top:1.8rem}
+.annualSource h3,.annualEntry h3{margin:.3rem 0 .65rem}
+.annualSource .tools{margin-bottom:0}
+.annualEntry{padding:1.25rem 0;border-bottom:1px solid var(--line)}
+.annualEntry p{margin-bottom:.35rem}
+.annualEntry h3{max-width:68ch;line-height:1.35}
+.annualEntry h3 .study{color:var(--ink)}
+.annualEntry h3 .study:hover{color:var(--accent)}
+.annualReport .stats{background:var(--pale);border-color:var(--line)}
+.annualReport .yearBar span,.annualReport .stats span{overflow-wrap:anywhere}
+.annualReport .yearBar b{text-align:right}
+.annualReport a.yearBar:hover{text-decoration:underline}
+@media(max-width:630px){
+ .annualPicker{gap:.42rem}
+ .annualPicker a{padding:.62rem .75rem;font-size:.9rem}
+ .annualReport .stats{grid-template-columns:minmax(0,1fr)}
+ .annualReport .stats>div{display:flex;align-items:center;gap:1rem;padding:1rem;text-align:left;border:none}
+ .annualReport .stats>div+div{border-top:1px solid var(--line)}
+}
+@media print{
+ .annualPicker,.annualReport .annualSource{display:none}
+ .annualEntry,.annualReport .yearBars,.annualRoad .road section{break-inside:avoid}
+ .annualEntry{padding:.6rem 0}
+ .annualReport .yearBar i{print-color-adjust:exact}
+}
+.annualActions #annualCsv{background:#075598;color:white;border-color:#075598}
+.annualActions #annualCsv:hover{background:#064278}
