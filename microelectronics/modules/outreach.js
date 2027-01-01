@@ -1,10 +1,42 @@
 'use strict';
+// Proposed exchanges. A suggested route is not a grant or institutional agreement.
+const jointPilots={
+ analog:['erasmus',['A partner lab repeats a supply sweep using the same bandwidth and input termination.','Ortak laboratuvar aynı bant genişliği ve giriş sonlandırmasıyla besleme taramasını yineler.'],['Input-referred RMS noise and power at each voltage','Her gerilimde girişe indirgenmiş etkin gürültü ve güç']],
+ fractional:['cost',['Two teams agree on a frequency grid, a tolerance distribution and a common set of RC values.','İki ekip frekans noktalarını, tolerans dağılımını ve ortak RC değerlerini belirler.'],['Phase error across the agreed band with tolerance intervals','Ortak bantta tolerans aralıklarıyla faz hatası']],
+ rf:['cost',['Exchange flat and curved specimen protocols. Repeat each loading case using the same port calibration.','Düz ve bükülü örneklerin deney planlarını paylaşın. Her yüklemeyi aynı kapı kalibrasyonuyla yineleyin.'],['Frequency shift and repeatability versus bend radius','Bükülme yarıçapına göre frekans kayması ve tekrarlanabilirlik']],
+ agriculture:['exchange',['Replay the same solar input trace at both sites with fixed and adaptive sampling.','İki merkezde aynı güneş enerjisi giriş kaydını sabit ve uyarlamalı örneklemeyle kullanın.'],['Missing samples and energy per delivered reading','Eksik örnekler ve iletilen okuma başına enerji']],
+ power:['horizon',['Test two tracking algorithms on an identical sequence of partial shading conditions.','İki izleme algoritmasını aynı kısmi gölgelenme dizisi üzerinde sınayın.'],['Settling time and recovered energy against a reference sweep','Referans taramaya göre yerleşme süresi ve elde edilen enerji']],
+ signals:['horizon',['Keep the test manufacturer outside training and agree on a shared labelling guide.','Sınama üreticisini eğitim kümesi dışında tutun ve ortak etiketleme kılavuzu hazırlayın.'],['Per-class recall and false alarm rates by manufacturer','Üreticiye göre sınıf duyarlılığı ve yanlış alarm oranı']]
+};
+function pilotBrief(f){
+ const [id,protocol,output]=jointPilots[f.id],r=byID(partnerRoutes,id),p=study(f.study);
+ return ['Harran University · Microelectronics Research Group','International pilot proposal · '+f.name[0],'For discussion only. Funding and supervision require separate approval.','',
+  f.proposal[0],protocol[0],'Deliverable — '+output[0], '', 'Related work',citation(p),'','Programme to check — '+r.name[0],r.official,
+  'Visit planning','https://harranemlab.github.io/microelectronics/en/visits/',''].join('\n')
+}
+function collaborationDesk(){
+ return `<section class="pilotDesk"><h2>${t('Visit our group','Grubumuzu ziyaret edin')}</h2>
+  <p>${t('For a research visit, propose a host, dates and one shared experiment. For a potential joint doctorate, identify supervisors at both institutions and check degree rules and agreements with both graduate schools.','Araştırma ziyareti için ev sahibi, tarih ve ortak deney önerin. Ortak doktora olasılığında her iki kurumdan danışman belirleyin. Diploma koşullarını ve protokolleri iki enstitüyle de doğrulayın.')}</p>
+  <div class="tools">${fixedPage('visits')}${browse('international/doctorate',t('Doctoral networks','Doktora ağları'))}${downloadLink('files/Research-partners-en.pdf',t('English group brief · PDF','İngilizce grup tanıtımı · PDF'))}</div>
+  <h2>${t('Six proposed joint studies','Altı ortak çalışma önerisi')}</h2>
+  <div class="pilotRows">${fields.map(f=>{
+   const [route,method,output]=jointPilots[f.id],r=byID(partnerRoutes,route);
+   return `<details><summary>${t(...f.name)}</summary><h3>${t(...f.proposal)}</h3><p>${t(...method)}</p>
+    <p><strong>${t('Deliverable','Beklenen çıktı')}</strong> · ${t(...output)}</p>
+    <div class="tools"><button class="textlink" type="button" data-pilot="${f.id}">${t('English proposal','İngilizce öneri')} · TXT</button>${browse('international/'+route,t(...r.name))}${recordLink(study(f.study),t('Related work','İlgili yayın'),'textlink')}</div></details>`
+  }).join('')}</div>
+  <p>${t('Selected catalogue','Seçili katalog')} · ${people.length} ${t('researchers','araştırmacı')} · ${papers.filter(p=>p.doi).length} ${t('articles','makale')} · ${papers.filter(p=>p.degree).length} ${t('theses','tez')}</p>
+  <div class="tools">${topicLinks(['report','impact'])}${browse('activities/awards',t('Awards','Ödüller'))}${browse('activities/patents',t('Patents','Patentler'))}${browse('projects/drone',t('Technology transfer','Teknoloji transferi'))}</div>
+ </section>`
+}
+
 function internationalPage(){
  const chosen=partnerRoutes.find(r=>r.id===part),filter=Object.hasOwn(partnershipKinds,part)?part:'all';
  const routes=chosen?[chosen]:partnerRoutes.filter(r=>filter==='all'||r.kind===filter);
  return `<div class="wrap inner partnerHub"><div class="hubIntro"><div>${intro(t('Identify a partner, check the programme and prepare a first enquiry. These are research ideas. Participation, supervision and funding require separate approval.','Bir ortaklık yolu seçin, programı kontrol edin ve ilk görüşme talebinizi hazırlayın. Çalışmalar öneri aşamasındadır. Katılım, danışmanlık ve finansman ayrıca onay gerektirir.'))}
  <p class="fine">${t('Sources checked on 27 December 2026. Confirm eligibility, dates and local deadlines with the programme.','Kaynaklar 27 Aralık 2026 tarihinde kontrol edildi. Uygunluk, tarihler ve yerel son başvuru saatleri için resmî duyuruyu inceleyin.')}</p></div>
  <div class="hubLinks">${fixedPage('briefs')}${fixedPage('portfolio')}${outlet('https://ec.europa.eu/info/funding-tenders/opportunities/portal/',t('EU Funding & Tenders','AB çağrı portalı'))}</div></div>
+ ${!part?collaborationDesk():''}
  <div class="switchRow">${Object.entries(partnershipKinds).map(([key,label])=>nav('international'+(key==='all'?'':'/'+key),t(...label),'pillChoice',!chosen&&filter===key)).join('')}</div>
  <div class="partnerCards">${routes.map(cooperationCard).join('')}</div><div class="tools">${topicLinks(['world','national','visits','contact'])}</div></div>`
 }
@@ -59,6 +91,10 @@ function callCalendar(r,day=today()){
  return lines.map(fold).join('\r\n')
 }
 function bindCallCalendar(){
+ for(const button of $$('[data-pilot]'))button.onclick=()=>{
+  const f=field(button.dataset.pilot);
+  downloadFile(pilotBrief(f),'Harran-pilot-'+f.id+'-en.txt','text/plain')
+ };
  for(const button of $$('[data-call-calendar]'))button.onclick=()=>{
   const route=byID(partnerRoutes,button.dataset.callCalendar),ics=callCalendar(route);
   if(ics)downloadFile(ics,'Harran-'+route.id+'-'+lang+'.ics','text/calendar');

@@ -111,6 +111,7 @@ function activitiesPage(){
    const thesis=study(id),m=member(thesis.members[0]);
    return `<article class="natItem"><div class="kicker">${degreeLabel(thesis.degree)} · ${thesis.date.slice(0,4)}</div><h3>${personLink(m)}</h3><p>${t(...label)}</p><div class="tools">${recordLink(thesis,t('Completed thesis','Tamamlanan tez'),'textlink')}${later?recordLink(study(later),t('Later paper','Sonraki makale'),'textlink'):browse('members/phd',t('Doctoral research','Doktora çalışması'))}</div></article>`
   })],
+  ['patents',t('Patents and applications','Patentler ve başvurular'),[]],
   ['awards',t('Awards and invited talks','Ödüller ve davetli konuşmalar'),recognitions.map(r=>`<article class="natItem"><div class="kicker">${r.year}</div><h3>${esc(t(...r.title))}</h3><p>${lineUp(r.people)}</p>${outlet(r.source,t('Source','Kaynak'))}</article>`)]
  ];
  const selected=sections.find(([key])=>key===part);

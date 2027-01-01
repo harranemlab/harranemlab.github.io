@@ -12,7 +12,7 @@ export function auditStudio(){
  const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<eps*Math.max(1,Math.abs(b)),a+' ≠ '+b);
  const clean=text=>assert.doesNotMatch(text,/NaN|Infinity|undefined|<script|onerror=|\u0000/);
  assert.equal(Object.keys(byArea).length,6);
- assert.equal(Object.keys(models).length,15);
+ assert.equal(Object.keys(models).length,29);
  assert.deepEqual([...Object.values(byArea).flat()].sort(),Object.keys(models).sort());
  for(const [area,keys] of Object.entries(byArea)){
   for(const key of keys){
@@ -73,6 +73,6 @@ export function auditStudio(){
  near(run('pwm',{voltage:100,ratio:15,depth:80}).first,80/Math.SQRT2,.02);
  near(run('segmentation',{noise:0,median:0,cut:128}).dice,100);
  near(run('classification',{noise:0,median:0,cut:128}).accuracy,100);
- return 'Advanced lab · 15 bilingual models, finite bounds, 15 executable CSV examples'
+ return 'Advanced lab · 29 bilingual models, finite bounds, 29 executable CSV examples'
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(auditStudio())

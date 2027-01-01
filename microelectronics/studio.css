@@ -58,3 +58,4 @@
  #st-plot.stLarge svg{width:100%}
  .stOutput,.stGuide{break-inside:avoid}
 }
+.stStart{margin:0 0 18px;justify-content:flex-end}

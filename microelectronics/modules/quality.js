@@ -21,7 +21,7 @@ function reviewKind(item){
 async function bindQuality(){
  const host=$('#audit-body');
  try{
-  const res=await fetch(base+'data/link-review.json?v=20261231a',{credentials:'omit'});
+  const res=await fetch(base+'data/link-review.json?v=20270101a',{credentials:'omit'});
   if(!res.ok)throw Error();
   const d=await res.json();
   if(!host.isConnected)return;

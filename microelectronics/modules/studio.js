@@ -377,9 +377,188 @@ const learningStudio=(()=>{
    note:['A nearest-prototype classifier uses the occupied fraction above the threshold. Two clean 20 × 20 examples set the boundary. Test 20 disks at odd indices and 20 squares at even indices with fixed-seed corruption. Ties go to disk. If both prototypes have the same feature, the classifier cannot distinguish the shapes. Results apply only to this synthetic set.','En yakın örneğe göre sınıflandırmada eşik ve üzerindeki doluluk oranı kullanılır. Sınırı 20 × 20 boyutundaki iki temiz örnek belirler. Sabit tohumlu gürültü ile tek sıralarda 20 disk, çift sıralarda 20 kare sınanır. Eşitlikte disk seçilir. İki örneğin özniteliği aynıysa sınıflandırıcı şekilleri ayırt edemez. Sonuçlar bu yapay kümeye özgüdür.']
   }
  };
+ // Each model declares its own units and scope. Only numbers enter exported scripts.
+ function bjt({vt,base,betadc}){
+  const current=u=>1e-11*(Math.exp(u/vt)-1);
+  return {headers:['Vbe_mV','Ic_mA','Ib_mA'],rows:sequence(181,k=>[4*k,current(4*k),current(4*k)/betadc]),
+   m:[current(base),current(base)*1000/betadc,1000*current(base)/vt]}
+ }
+ function conveyor({vy,rx,rz}){
+  const a=rz/rx;
+  return {headers:['Vy1_mV','CCII_mV','DVCC_mV'],rows:sequence(161,k=>[k-80,(80-k)*a,(80-k+vy)*a]),m:[-a,a*vy,a*80]}
+ }
+ function quadrature({r,c}){
+  const f=1e6/(2*Math.PI*r*c);
+  return {headers:['time_ms','x_V','y_V'],rows:sequence(241,k=>[1000*k/(80*f),Math.cos(k*Math.PI/40),Math.sin(k*Math.PI/40)]),m:[f,1000/f,90]}
+ }
+ function trackingLoop({offset,gain,tau}){
+  let phase=0,u=0;
+  const rows=sequence(501,k=>{
+   const row=[k/10,phase,2*Math.PI*(offset-gain*u)/1000];
+   for(let j=0;j<10;j++){
+    const a=(Math.sin(phase)-u)*.01/tau;
+    phase+=2*Math.PI*(offset-gain*u)*1e-5;
+    u+=a
+   }
+   return row
+  });
+  const tail=rows.slice(-101),p=tail.map(r=>r[1]);
+  return {headers:['time_ms','phase_rad','rate_rad_per_ms'],rows,m:[rows.at(-1)[1],Math.max(...p)-Math.min(...p),rows.at(-1)[2]*1000/(2*Math.PI)]}
+ }
+ function peak({amp,drop,rc}){
+  let held=0;
+  const rows=sequence(601,k=>{
+   const y=Math.max(0,Math.abs(amp*Math.sin(Math.PI*k/100))-drop);
+   held=Math.max(y,held*Math.exp(-.005/rc));return [k*.005,y,held]
+  });
+  const end=rows.slice(-100).map(r=>r[2]);
+  return {headers:['time_ms','rectified_V','peak_V'],rows,m:[Math.max(...end),Math.min(...end),1000*(Math.max(...end)-Math.min(...end))]}
+ }
+ function fractionalLoop({alpha,pole}){
+  // Inversion, an alpha-order integrator and two equal lags.
+  const x=Math.tan((180-90*alpha)*Math.PI/360),gain=x**alpha*(1+x*x);
+  return {headers:['frequency_Hz','phase_margin_to_balance_deg'],rows:sequence(181,k=>{
+   const u=10**(k/45-2);
+   return [pole*u,180-90*alpha-360*Math.atan(u)/Math.PI]
+  }),m:[x*pole,gain,90*alpha]}
+ }
+ function fopid({lambda,mu,ki,kd}){
+  function response(w){
+   const a=ki*w**-lambda,b=kd*w**mu,l=lambda*Math.PI/2,d=mu*Math.PI/2;
+   return 20*Math.log10(Math.hypot(1+a*Math.cos(l)+b*Math.cos(d),-a*Math.sin(l)+b*Math.sin(d)))
+  }
+  return {headers:['omega_rad_s','gain_dB'],rows:sequence(161,k=>{const w=10**(k/40-2);return [w,response(w)]}),m:[response(.01),response(1),response(100)]}
+ }
+ function arrayFactor({count,pitch,angle}){
+  const rows=sequence(361,k=>{
+   const theta=k/2-90,u=Math.PI*pitch*(Math.sin(theta*Math.PI/180)-Math.sin(angle*Math.PI/180));
+   const a=Math.abs(Math.sin(u))<1e-9?1:Math.abs(Math.sin(count*u)/(count*Math.sin(u)));
+   return [theta,20*Math.log10(Math.max(1e-4,a))]
+  });
+  return {headers:['theta_deg','AF_dB'],rows,m:[(count-1)*pitch,rows[180][1],1/(1+Math.abs(Math.sin(angle*Math.PI/180)))]}
+ }
+ function resonator({f0,q}){
+  const bw=f0/q,r=Math.sqrt(1+1/(4*q*q));
+  return {headers:['frequency_MHz','gain_dB'],rows:sequence(241,k=>{
+   const x=1+(k-120)/(40*q);return [f0*x,-10*Math.log10(1+(q*(x-1/x))**2)]
+  }),m:[bw,f0*r-bw/2,f0*r+bw/2]}
+ }
+ function moisture({dry,wet,adc}){
+  const pct=x=>45*(dry-x)/(dry-wet);
+  return {headers:['ADC','VWC_pct'],rows:sequence(101,k=>{const x=wet+(dry-wet)*k/100;return [x,pct(x)]}),m:[pct(adc),pct(adc+1)-pct(adc),adc<wet||adc>dry?1:0]}
+ }
+ function solarNode({panel,sun,load}){
+  const out=load*24/1000,energy=panel*sun*.75;
+  let charge=5;
+  const rows=sequence(97,i=>{
+   const row=[i/4,charge];
+   charge=Math.max(0,Math.min(10,charge+(i>=36&&i<60?energy/6:0)*.25-load/4000));return row
+  });
+  return {headers:['hour','storage_Wh'],rows,m:[energy,out,rows.at(-1)[1]]}
+ }
+ function converters({vin,duty}){
+  const volt=d=>[vin*d,vin/(1-d),-vin*d/(1-d)];
+  return {headers:['duty_pct','buck_V','boost_V','inverting_V'],rows:sequence(91,i=>[5+i,...volt((5+i)/100)]),m:volt(duty/100)}
+ }
+ function wavelet({noise,level}){
+  const x=sequence(128,i=>(i<44?.25:i<80?1:.5)+noise*Math.sin(2.7*i));
+  const y=x.slice(),root=Math.SQRT2;
+  let kept=0;
+  for(let i=0;i<x.length;i+=2){
+   const a=(x[i]+x[i+1])/root,b=(x[i]-x[i+1])/root;
+   const d=Math.abs(b)>=level?b:0;
+   if(d!==0)kept++;
+   y[i]=(a+d)/root;y[i+1]=(a-d)/root
+  }
+  const rms=v=>Math.sqrt(v.reduce((s,a,i)=>s+(a-(i<44?.25:i<80?1:.5))**2,0)/v.length);
+  return {headers:['sample','input','output'],rows:x.map((a,i)=>[i,a,y[i]]),m:[kept,rms(x),rms(y)]}
+ }
+ function equalise({gamma,contrast}){
+  const x=sequence(256,i=>Math.min(1,Math.max(0,(i/255-.5)*contrast+.5))**gamma);
+  return {headers:['input','output'],rows:x.map((a,i)=>[i,Math.round(255*a)]),m:[Math.round(255*x[128]),x.filter(a=>a===0).length,x.filter(a=>a===1).length]}
+ }
+ // Shared metadata for additional experiments.
+ function lesson(run,title,task,controls,axes,lines,measures,formula,note,log=false){
+  const unpack=s=>s.includes('|')?s.split('|'):[s,s];
+  return {run,title:unpack(title),task:unpack(task),controls:controls.map(([id,label,...args])=>[id,...unpack(label),...args]),
+   axes:axes.map(unpack),series:lines.map((s,i)=>[i+1,...unpack(s)]),metrics:data=>measures.map(([name,u],i)=>[data.m[i],u,...unpack(name)]),
+   formula,note:unpack(note),log}
+ }
+ Object.assign(models,{
+  bjt:lesson(bjt,'BJT · DC|BJT · Doğru akım','How does the bias affect transconductance?|Kutuplama geçiş iletkenliğini nasıl etkiler?',
+   [['vt','Thermal voltage|Isıl gerilim','mV',24,32,.1,26],['base','VBE','mV',450,720,1,650],['betadc','β','',40,300,1,100]],
+   ['VBE (mV)','mA'],['IC','IB'],[['IC','mA'],['IB','µA'],['gₘ','mS']],
+   'IC = IS (exp(VBE / VT) − 1)     IB = IC / β',
+   'Forward active model with fixed IS = 10 fA. The slider selects the bias for the readout. Ignore Early effect, heating and high injection.|İleri etkin bölge modeli için IS = 10 fA sabittir. Kaydırıcı, göstergenin çalışma noktasını seçer. Early etkisi, ısınma ve yüksek enjeksiyon ihmal edilir.'),
+  conveyor:lesson(conveyor,'CCII+ · DVCC+','How does the second input shift the output?|İkinci giriş çıkışı nasıl kaydırır?',
+   [['vy','VY2','mV',-50,50,1,20],['rx','RX','kΩ',1,10,.5,2],['rz','RZ','kΩ',1,10,.5,5]],
+   ['VY1 (mV)','VZ (mV)'],['CCII+','DVCC+'],[['Gain|Kazanç','V/V'],['DVCC offset|DVCC kayması','mV'],['CCII peak|CCII tepe','mV']],
+   'VX = VY1 − VY2     IZ = IX = −VX/RX     VZ = RZ · IZ',
+   'X current enters and Z current leaves the ideal conveyor. Both resistors return to ground. CCII+ uses VY2 = 0. No output limits.|İdeal akım taşıyıcıda X akımı içeri, Z akımı dışarı yönlüdür. İki direnç de toprağa bağlıdır. CCII+ için VY2 = 0 alınır. Çıkış sınırları modellenmez.'),
+  quadrature:lesson(quadrature,'Quadrature oscillator|Dik fazlı osilatör','How does RC set the period?|RC periyodu nasıl belirler?',
+   [['r','R','kΩ',1,20,.5,5],['c','C','nF',1,100,1,10]],['t (ms)','V'],['X','Y'],[['f₀','Hz'],['T','ms'],['Phase gap|Faz farkı','°']],
+   'dx/dt = −y/(RC)     dy/dt = x/(RC)     ω₀ = 1/(RC)',
+   'Exact solution for two ideal integrators with x(0) = 1 V, y(0) = 0. The initial condition sets amplitude. No startup or amplitude regulation.|İki ideal tümlev alıcı için x(0) = 1 V, y(0) = 0 koşullarının tam çözümüdür. Genliği başlangıç koşulu belirler. Başlama ve genlik denetimi modellenmez.'),
+  pll:lesson(trackingLoop,'PLL · Tracking|PLL · İzleme','When does phase error keep increasing?|Faz hatası ne zaman sürekli artar?',
+   [['offset','Initial detuning|İlk frekans farkı','Hz',-120,120,1,45],['gain','Loop gain K|Döngü kazancı K','Hz',10,150,1,75],['tau','Filter τ|Süzgeç τ','ms',.1,6,.1,1]],
+   ['t (ms)','rad · rad/ms'],['φ','dφ/dt'],[['Final phase|Son faz','rad'],['Last 10 ms span|Son 10 ms aralığı','rad'],['Final Δf|Son Δf','Hz']],
+   'τ du/dt = sin φ − u     dφ/dt = 2π(Δf − Ku)',
+   'Behavioural phase model with a sinusoidal detector. Euler step 10 µs, unwrapped phase, zero initial states. Inspect both phase drift and residual frequency. A short trace cannot establish lock.|Sinüslü faz karşılaştırıcısı için davranışsal model. Euler adımı 10 µs ve başlangıç değerleri sıfırdır. Sarılmamış fazdaki kaymayı ve kalan frekans farkını birlikte inceleyin. Kısa kayıt kilitlenmeyi kanıtlamaz.'),
+  peak:lesson(peak,'Rectifier & peak detector|Doğrultucu ve tepe algılayıcı','How does RC affect ripple?|RC dalgalanmayı nasıl etkiler?',
+   [['amp','Amplitude|Genlik','V',.5,5,.05,2],['drop','Total drop|Toplam düşüm','V',0,1.4,.05,.6],['rc','RC','ms',.1,20,.1,4]],
+   ['t (ms)','V'],['Rectified|Doğrultulmuş','Held|Tutulan'],[['Peak|Tepe','V'],['Minimum|En küçük','V'],['Ripple|Dalgalanma','mV']],
+   'u = max(0, abs(v) − VD)     y[n] = max(u[n], y[n−1] exp(−Δt/RC))',
+   'Full-wave 1 kHz input, fixed drop, instantaneous charging. Ripple uses the last half cycle. No diode recovery, slew or source resistance.|1 kHz sinüs için tam dalga doğrultma, sabit düşüm ve anlık dolma varsayılır. Dalgalanma son yarım dönemden hesaplanır. Diyot toparlanması, değişim hızı ve kaynak direnci ihmal edilir.'),
+
+  fosc:lesson(fractionalLoop,'Fractional oscillator|Kesir mertebeli osilatör','Where is the loop phase balanced?|Döngüde faz dengesi nerede sağlanır?',
+   [order,['pole','Pole|Kutup','Hz',10,1000,10,100]],['f (Hz)','Δφ (°)'],['Δφ'],[['f₀','Hz'],['K',''],['απ/2','°']],
+   'L = −K / [(jx)ᵅ (1 + jx)²]     x = f/fₚ     ∠L = 180° − 90°α − 2 atan(x)',
+   'For a positive feedback loop the crossing gives the balance frequency. K gives unity magnitude there. Linear balance alone does not determine startup or amplitude.|Pozitif geri beslemeli döngüde sıfır geçişi denge frekansını verir. Bu noktada K ile genlik oranı bir olur. Doğrusal denge tek başına başlama ve genliği belirlemez.',true),
+  fopid:lesson(fopid,'PIλDμ','Which term dominates at each frequency?|Hangi frekansta hangi terim baskın?',
+   [['lambda','λ','',.1,1,.05,.9],['mu','μ','',.1,1,.05,.5],['ki','Ki','',.1,5,.1,1],['kd','Kd','',.1,5,.1,.5]],
+   ['ω (rad/s)','dB'],['C'],[['0.01 rad/s','dB'],['1 rad/s','dB'],['100 rad/s','dB']],
+   'C(s) = 1 + Ki s⁻λ + Kd s^μ     s = jω',
+   'Ideal fractional PID referenced to 1 rad/s. Gains are normalised. This is the controller alone. Use the calculator for a finite-band approximation.|1 rad/s değerine göre normalleştirilmiş ideal kesir mertebeli PID denetleyici incelenir. Sonlu bant yaklaşımı için hesaplayıcıyı kullanın.',true),
+  array:lesson(arrayFactor,'Antenna array|Anten dizisi','Can a second main beam appear?|İkinci bir ana hüzme oluşabilir mi?',
+   [['count','Elements|Eleman sayısı','',2,24,1,8],['pitch','Spacing|Aralık','λ',.1,1.5,.025,.5],['angle','Steering angle|Yönelme açısı','°',-75,75,1,20]],
+   ['θ (°)','dB'],['AF'],[['Aperture|Açıklık','λ'],['Broadside|Dizi normali','dB'],['Spacing limit|Aralık sınırı','λ']],
+   'u = π(d/λ)(sin θ − sin θ₀)     AF = abs(sin(Nu)/(N sin u))',
+   'Uniform, isotropic, uncoupled elements. Angle measured from broadside. Keep spacing below the limit to avoid visible replicas. Display floor −80 dB.|Eş genlikli, yönsüz elemanlar arasında bağlaşım yoktur. Açı dizi normalinden ölçülür. Ek ana hüzmeleri önlemek için sınırın altında kalın. Gösterim alt sınırı −80 dB’dir.'),
+  resonance:lesson(resonator,'Resonator|Rezonatör','What sets the half-power bandwidth?|Yarı güç bant genişliğini ne belirler?',
+   [['f0','f₀','MHz',10,3000,10,900],['q','Q','',5,200,1,30]],
+   ['f (MHz)','dB'],['H'],[['Bandwidth|Bant genişliği','MHz'],['f₁','MHz'],['f₂','MHz']],
+   'H = 1 / [1 + jQ(x − 1/x)]     x = f/f₀     BW = f₀/Q',
+   'Single ideal bandpass mode with loaded quality factor Q. Read both half-power frequencies. Coupled modes are excluded.|Yüklü kalite çarpanı Q olan tek bir ideal bant geçiren kip kullanılır. Her iki yarı güç frekansını okuyun. Bağlaşık kipler dışarıda bırakılır.'),
+  soil:lesson(moisture,'Soil moisture|Toprak nemi','Is the reading within the calibration interval?|Okuma kalibrasyon aralığında mı?',
+   [['dry','Dry code|Kuru kod','',600,1023,1,820],['wet','Wet code|Islak kod','',10,550,1,280],['adc','ADC','',0,1023,1,510]],
+   ['ADC','%'],['VWC'],[['Water content|Su içeriği','%'],['Slope|Eğim','%/LSB'],['Outside = 1|Dışarıda = 1','']],
+   'θ (%) = 45 (dry − ADC)/(dry − wet)',
+   'Synthetic two-point calibration at 0% and 45% volumetric moisture. Values outside the interval are extrapolations. Soil-specific calibration is essential.|Hacimsel nem için %0 ve %45 değerlerinde yapay iki noktalı kalibrasyon. Aralık dışı sonuçlar uzantıdan gelir. Toprak türüne özel kalibrasyon gerekir.'),
+  solar:lesson(solarNode,'Solar sensor node|Güneş enerjili algılayıcı düğümü','How much energy remains after a day?|Günün sonunda ne kadar enerji kalır?',
+   [['panel','Panel','W',.1,3,.1,1],['sun','Peak sun hours|Eşdeğer güneşlenme','h',0,6,.25,4],['load','Average load|Ortalama yük','mW',10,600,10,150]],
+   ['t (h)','Wh'],['Storage|Depo'],[['Input|Giriş','Wh'],['Demand|Talep','Wh'],['End|Son','Wh']],
+   'E = 0.75 P H     ΔB = (Pᵢₙ − Pₗₒₐd) Δt',
+   'Start with 5 Wh in a 10 Wh store. Spread generation evenly from 09 to 15. Storage clips at its limits. Empty storage can mean unmet demand.|10 Wh kapasiteli depoda başlangıçta 5 Wh bulunur. Üretim 09 ile 15 arasında sabittir. Depo alt ve üst sınırlarda tutulur. Boş depo, yükün beslenemeyebileceğini gösterir.'),
+  dcdc:lesson(converters,'Buck · Boost · Buck–boost','How does the duty ratio affect output polarity and magnitude?|Doluluk oranı çıkışın işaretini ve genliğini nasıl etkiler?',
+   [['vin','Input|Giriş','V',1,48,1,12],['duty','Duty|Doluluk','%',5,95,1,40]],
+   ['D (%)','V'],['Buck','Boost','Buck–boost'],[['Buck','V'],['Boost','V'],['Buck–boost','V']],
+   'Vₒ / Vᵢ = D, 1/(1−D), −D/(1−D)',
+   'Ideal steady-state conversion with continuous inductor current. The third topology inverts polarity. Device losses and voltage limits are omitted.|Sürekli endüktör akımında ideal kararlı durum dönüşümü. Üçüncü devre gerilimin işaretini ters çevirir. Eleman kayıpları ve gerilim sınırları ihmal edilir.'),
+  haar:lesson(wavelet,'Haar wavelet|Haar dalgacığı','How much detail survives thresholding?|Eşiklemeden sonra ne kadar ayrıntı kalır?',
+   [['noise','Interference|Girişim','',0,.5,.01,.15],['level','Threshold|Eşik','',0,.7,.01,.18]],
+   ['n','x'],['Input|Giriş','Output|Çıkış'],[['Details|Ayrıntılar','/64'],['Input RMSE|Giriş hatası',''],['Output RMSE|Çıkış hatası','']],
+   'a = (x₀ + x₁)/√2     d = (x₀ − x₁)/√2',
+   'One-level Haar transform. Zero details below the threshold and invert. Compare RMS errors against the synthetic clean signal.|Tek düzeyli Haar dönüşümünde eşik altı ayrıntıları sıfırlayıp ters dönüşüm uygulayın. Yapay temiz işarete göre hataların karelerinin ortalamasının kareköklerini karşılaştırın.'),
+  gamma:lesson(equalise,'Image contrast|Görüntü karşıtlığı','How many tones clip at black and white?|Kaç ton siyah ve beyaz sınırlarında kırpılır?',
+   [['gamma','γ','',.2,3,.1,.8],['contrast','Contrast|Karşıtlık','',.2,2,.1,1.2]],
+   ['x','y'],['8 bit'],[['Midpoint|Orta ton',''],['Black clip|Siyah sınır',''],['White clip|Beyaz sınır','']],
+   'y = 255 clip((x/255 − 0.5)c + 0.5, 0, 1)ᵞ',
+   'Grayscale transfer curve for 256 levels. Counts use unrounded endpoints. Try the image tool on your own sample.|256 düzeyli gri ton aktarım eğrisi. Sayımlar yuvarlama öncesindeki uç değerleri temel alır. Kendi örneğiniz için görüntü aracını deneyin.')
+ });
+
  const byArea={
-  analog:['mosfet','ota','feedback','companding'],fractional:['cpe','stability'],rf:['smith','microstrip','patch'],
-  agriculture:['network','irrigation'],power:['mppt','pwm'],signals:['segmentation','classification']
+  analog:['mosfet','ota','feedback','companding','bjt','conveyor','quadrature','pll','peak'],fractional:['cpe','stability','fosc','fopid'],rf:['smith','microstrip','patch','array','resonance'],
+  agriculture:['network','irrigation','soil','solar'],power:['mppt','pwm','dcdc'],signals:['segmentation','classification','haar','gamma']
  };
  const fmt=v=>typeof v!=='number'?v:Math.abs(v)>0&&(Math.abs(v)<.001||Math.abs(v)>=1e5)?v.toExponential(2).replace('.',t('.',',')):num(+v.toPrecision(4),6);
  const ink='#102c46',blue='#005ea5',rust='#ad4105',green='#02715e',grid='#dae6ef';
@@ -498,6 +677,7 @@ const learningStudio=(()=>{
    <input id="st-${name}" type="range" name="${name}" value="${v[name]}" min="${min}" max="${max}" step="${step}" aria-valuetext="${setting(name,v[name],unit)}">
   </div>`).join('');
   return `<div class="wrap inner stLab">
+   <div class="tools stStart">${topicLinks(['instruments','scenes','desk'])}</div>
    <div class="stFields">${fields.map(item=>nav('studio/'+item.id,ico(item.icon,20)+t(...shortAreas[item.id]),'stField',item===f)).join('')}</div>
    <div class="stModels">${byArea[id].map(k=>nav('studio/'+id+'?model='+k,t(...models[k].title),'stModel',k===key)).join('')}</div>
    <div class="stPanel"><section class="stInputs">

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Devre kurucu ve ölçü aletleri | Mikroelektronik Araştırma Grubu | Harran Üniversitesi</title>
+<meta name="description" content="Pasif devre kurun, frekans yanıtını inceleyin ve benzetim kodunu indirin.">
+<meta name="theme-color" content="#051a37">
+<link rel="canonical" href="https://harranemlab.github.io/microelectronics/tr/instruments/">
+<link rel="alternate" hreflang="en" href="https://harranemlab.github.io/microelectronics/en/instruments/">
+<link rel="alternate" hreflang="tr" href="https://harranemlab.github.io/microelectronics/tr/instruments/">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Devre kurucu ve ölçü aletleri | Mikroelektronik Araştırma Grubu | Harran Üniversitesi">
+<meta property="og:description" content="Pasif devre kurun, frekans yanıtını inceleyin ve benzetim kodunu indirin.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://harranemlab.github.io/microelectronics/tr/instruments/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","url":"https://harranemlab.github.io/microelectronics/tr/instruments/","name":"Devre kurucu ve ölçü aletleri | Mikroelektronik Araştırma Grubu | Harran Üniversitesi","description":"Pasif devre kurun, frekans yanıtını inceleyin ve benzetim kodunu indirin.","inLanguage":"tr","isPartOf":{"@type":"WebSite","url":"https://harranemlab.github.io/microelectronics/","name":"Microelectronics Research Group"}}</script>
+<link rel="stylesheet" href="../../site.css?v=20270101a">
+<link rel="stylesheet" href="../../group.css?v=20270101a">
+<link rel="stylesheet" data-section="labkit" href="../../labkit.css?v=20270101a">
+<noscript><style>.lang,.menu,#theme-switch,main button,main form,.natFilters{display:none!important}</style></noscript>
+
+<link rel="alternate" type="application/rss+xml" title="Yayınlar · RSS" href="../../feeds/publications-tr.xml">
+<link rel="alternate" type="application/rss+xml" title="Projeler · RSS" href="../../feeds/projects-tr.xml">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<link rel="preload" as="script" href="../../modules/instruments.js?v=20270101a">
+</head>
+<body data-language="tr" data-root="../../" data-entry="instruments" data-subject="">
+<a class="skip" href="#main" id="skip">İçeriğe geç</a>
+<header><div class="wrap top">
+<a href="../../tr/#home" class="brand" aria-label="Mikroelektronik Araştırma Grubu · Ana Sayfa" data-page="home"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="logo" viewBox="0 0 100 76" fill="none">
+<defs>
+ <radialGradient id="sphere" cx=".24" cy=".18" r=".84"><stop stop-color="#89fcff"/><stop offset=".27" stop-color="#02bafa"/><stop offset=".72" stop-color="#026dbd"/><stop offset="1" stop-color="#093263"/></radialGradient>
+ <linearGradient id="orb" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#08caff"/><stop offset=".22" stop-color="#0559a0"/><stop offset=".75" stop-color="#052655"/><stop offset="1" stop-color="#049ce9"/></linearGradient>
+ <clipPath id="roundmark"><circle cx="50" cy="38" r="31"/></clipPath>
+</defs>
+<g transform="rotate(-29 50 38)"><ellipse cx="50" cy="38" rx="53" ry="13.7" stroke="url(#orb)" stroke-width="4.3"/></g>
+<circle cx="50" cy="38" r="31.7" fill="url(#sphere)" stroke="#073267" stroke-width="1.6"/>
+<g clip-path="url(#roundmark)" stroke="#052959" stroke-width=".8" opacity=".55"><path d="M26 5v66M32 5v66M38 5v66M44 5v66M50 5v66M56 5v66M62 5v66M68 5v66M74 5v66M18 14h65M18 20h65M18 26h65M18 32h65M18 38h65M18 44h65M18 50h65M18 56h65M18 62h65"/></g>
+<path d="M5 64c6.9 10 40.4-5.5 52.3-12.1S98 25 95 13" stroke="white" stroke-width="6"/><path d="M4 63c6.9 10 40.4-5.5 52.3-12.1S98 24 95 12" stroke="url(#orb)" stroke-width="3.3"/>
+<g stroke="white" stroke-width="3" stroke-linecap="round"><path d="M39 17v42m7.4-42v42m7.3-42v42M61 17v42M29 27h42M29 34h42M29 42h42M29 49h42"/></g>
+<path d="M6 35h11l5 6h11M8 43h7l5 5h12M67 28h10l5-6h9M66 35h13l5-6h9" stroke="white" stroke-width="4.6"/>
+<g stroke="#073366" stroke-width="2.3" fill="white"><path d="M6 35h11l5 6h11M8 43h7l5 5h12M67 28h10l5-6h9M66 35h13l5-6h9" fill="none"/><circle cx="6" cy="35" r="2.2"/><circle cx="8" cy="43" r="2.2"/><circle cx="91" cy="22" r="2.2"/><circle cx="93" cy="29" r="2.2"/></g>
+<rect x="32" y="20.5" width="36" height="35" rx="5" fill="#06265b" stroke="white" stroke-width="2"/>
+<g stroke="#cdf8ff" stroke-width="2.2" stroke-linecap="round"><path d="M40 53v-8l7-7v-9M48 54V43l11-11M56 54v-8l4-4M34 38l6-6v-5"/><circle cx="47" cy="29" r="1.6"/><circle cx="59" cy="32" r="1.6"/><circle cx="60" cy="42" r="1.6"/></g></svg><span id="signature"><strong>Mikroelektronik</strong><small>Araştırma Grubu</small></span></a>
+<nav id="links" aria-label="Main"></nav>
+<div class="lang"><button type="button" data-lang="en" lang="en" title="English">EN</button><button type="button" data-lang="tr" lang="tr" title="Türkçe">TR</button></div>
+<button type="button" id="theme-switch" aria-label="Dark mode" aria-pressed="false"></button>
+<button class="menu" type="button" aria-controls="links" aria-expanded="false" id="menubtn"></button>
+</div></header>
+<main id="main" tabindex="-1"><div class="banner"><div class="wrap"><div class="crumbs" role="navigation" aria-label="Sayfa konumu"><a href="../../tr/" class="">Ana Sayfa</a><span aria-hidden="true">/</span><a href="../../tr/#research" class="">Araştırma</a><span aria-hidden="true">/</span><span aria-current="page">Devre kurucu ve ölçü aletleri</span></div><h1>Devre kurucu ve ölçü aletleri</h1></div></div><div class="wrap offlineTools">
+ <details class="kitMore"><summary>Çalışma araçları</summary><div class="studyLinks" role="navigation" aria-label="Çalışma araçları"><a href="../../tr/studio/" class="">İleri deneyler</a><a href="../../tr/workbench/" class="">Deneyler</a><a href="../../tr/toolbox/" class="">Hesaplayıcılar</a><a href="../../tr/analysis/" class="">CSV analizi</a><a href="../../tr/academy/" class="">Akademi</a><a href="../../tr/learning/" class="">Öğrenci merkezi</a></div></details>
+ <div id="lab-pack" hidden><button id="lab-offline" type="button" aria-describedby="offline-status" disabled></button>
+ <span id="offline-status" role="status"></span></div></div><div class="wrap inner kit">
+   <div class="kitHead"><div><div class="kicker">Sanal laboratuvar</div>
+   <h2>Pasif merdiven devresi kurun</h2></div>
+   <div class="tools"><a href="../../tr/studio/" class="textlink">İleri düzey deneyler<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="../../tr/scenes/" class="textlink">Etkileşimli 3B modeller<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a><a href="../../tr/desk/" class="textlink">Araştırma araçları<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></div>
+   <div class="kitPanel">
+   <div class="kitLine"><strong>Örnek devre</strong><button data-preset="RC">RC</button><button data-preset="LC">LC</button><button data-preset="HP">Yüksek geçiren</button>
+   <button id="ik-clear">Temizle</button></div>
+   <p>Elemanı istediğiniz konuma sürükleyin veya sona eklemek için üzerine basın. Oklarla sıralamayı değiştirin. En çok sekiz eleman ekleyebilirsiniz.</p>
+   <div class="kitLine" id="ik-parts"><button draggable="true" data-component="R0">+ Seri R</button><button draggable="true" data-component="L0">+ Seri L</button><button draggable="true" data-component="C0">+ Seri C</button><button draggable="true" data-component="R1">+ Paralel R</button><button draggable="true" data-component="L1">+ Paralel L</button><button draggable="true" data-component="C1">+ Paralel C</button></div>
+   <div id="ik-chain"></div><div id="ik-net" role="group" tabindex="0" aria-label="Devre şeması"></div><div class="kitFields">
+   <label>Frekans (Hz)<input id="ik-freq" type="number" min="1" max="10000000" step="any" value="100000" required></label>
+   <label>Z₀ (Ω)<input id="ik-z" type="number" min="1" max="1000" step="any" value="50" required></label>
+   <label>Kaynak · 1 V tepe<select id="ik-wave"><option>Sinüs</option><option>Kare · 15. harmoniğe kadar</option></select></label></div>
+   </div>
+   <div class="kitLine kitTabs"><button data-meter="0" aria-pressed="true">Osiloskop</button><button data-meter="1" aria-pressed="false">Spektrum</button><button data-meter="2" aria-pressed="false">Bode</button><button data-meter="3" aria-pressed="false">Faz</button><button data-meter="4" aria-pressed="false">Nyquist</button><button data-meter="5" aria-pressed="false">VNA</button><button data-meter="6" aria-pressed="false">Kutuplar ve sıfır</button></div>
+   <div class="kitSplit"><section class="kitPanel"><h2 id="ik-heading"></h2>
+   <div id="ik-pole" hidden><p>Bağımsız model · H(s) = K(s − z) / ((s − a)² + b²), H(0) = 1. Kararlılık için a ± jb çifti sol yarı düzlemde olmalıdır.</p><div class="kitFields"><label>a<input id="ik-re" type="number" min="-10" max="10" step="any" value="-1" required></label><label>b<input id="ik-im" type="number" min="0.01" max="10" step="any" value="2" required></label><label>z<input id="ik-zero" type="number" min="-10" max="-0.01" step="any" value="-3" required></label></div></div>
+   <div id="ik-chart" role="group" aria-label="Ölçü aleti grafiği"></div>
+   <button type="button" id="ik-zoom" aria-controls="ik-chart" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5"/></svg> Grafiği büyüt</button><p id="ik-state" role="status"></p>
+   </section><section class="kitPanel"><h2>Devreyi ayarlayın</h2>
+   <p id="ik-read"></p>
+   <div class="kitFields"><label>Eleman<select id="ik-choose"></select></label><label>H (dB)<input id="ik-target" type="number" min="-160" max="-6.02" step="any" value="-12" required></label></div>
+   <p id="ik-sensitivity"></p><button id="ik-fit">En yakın kazancı bul</button>
+   <p class="fine">Duyarlılık için kaynak frekansında bir değeri %1 artırın. Başlangıç değerinin 0,1 ile 10 katı arasında, eleman sınırları içinde 81 logaritmik nokta taranır.</p>
+   </section></div>
+   <section class="kitPanel"><h2>Merdiven devresi · Frekans taraması ve rapor</h2><p>Kaynak ve yük dirençleri Z₀ değerindedir. H, yük geriliminin açık devre kaynak gerilimine oranıdır. İki kapının referans dirençleri eşittir. S₂₁ = 2H. Gösterim alt sınırı −200 dB’dir. İdeal elemanlarla sürekli durum hesaplanır. Parazitik etkiler ihmal edilir.</p>
+   <div class="kitLine"><button data-save-circuit="csv">CSV</button><button data-save-circuit="py">Python</button><button data-save-circuit="m">MATLAB</button><button data-save-circuit="cir">SPICE</button><button data-save-circuit="html">Rapor</button></div>
+   </section></div></main>
+<footer><div class="wrap" id="foot"><noscript><a href="../../tr/">Ana sayfa</a> · <a href="../../tr/students/msc/">Yüksek lisans</a> · <a href="../../tr/students/phd/">Doktora</a> · <a href="../../tr/national/">İş birlikleri</a> · <a href="../../tr/gallery/">Galeri</a> · <a href="../../tr/data/">Veri</a> · <a href="../../tr/world/">Uluslararası</a> · <a href="../../tr/funding/">Burslar</a> · <a href="../../tr/ecosystem/">Araştırma bağlantıları</a></noscript></div><div id="qualityFoot"><div class="wrap qStamp"><time datetime="2026-12-27">Son teknik doğrulama · 27 Aralık 2026</time></div></div></footer>
+<div role="status" id="toast"></div>
+<dialog id="viewer"></dialog>
+<script src="../../models.js?v=20261226a"></script>
+<script src="../../advanced.js?v=20261226a"></script>
+<script src="../../catalog.js?v=20270101a"></script>
+<script src="../../research.js?v=20270101a"></script>
+<script src="../../bibliography.js?v=20261226a"></script>
+<script src="../../chip.js?v=20270101a"></script>
+<script src="../../app.js?v=20270101a"></script>
+</body>
+</html>

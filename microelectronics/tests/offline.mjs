@@ -93,6 +93,7 @@ async function run(context){
  for(const [path,marker] of [['en/toolbox/','#tb-plot svg'],['tr/analysis/','#trace-plot svg'],
   ['tr/planner/','#planForm'],['en/learning/','.learnGrid a'],['en/studio/','#st-plot svg'],
   ['tr/campus/','#campusModel'],['tr/pathways/','#questionForm'],['en/reproduction/','#rep-record'],
+  ['en/instruments/','#ik-chart svg'],['tr/scenes/','#sc-board'],['tr/desk/','#dk-references'],
   ['tr/academy/','#academy-sheet']]){
   const page=await visit(path,marker);
   await page.close()
@@ -116,5 +117,5 @@ async function run(context){
  assert.deepEqual(await finish.evaluate(()=>caches.keys()),['unrelated-cache']);
  assert.equal(await finish.evaluate(async()=>(await caches.match('/other-app/data'))?.text()),'preserve');
  assert.deepEqual(errors,[]);
- console.log('PASS offline opt-in, ten fresh navigations, RF matching, reload and scoped removal')
+ console.log('PASS offline opt-in, thirteen fresh navigations, RF matching, reload and scoped removal')
 }

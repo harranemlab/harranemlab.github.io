@@ -1,0 +1,13 @@
+[
+  {
+    "id": "lab-2027",
+    "kind": "news",
+    "date": "2027-01-01",
+    "until": "",
+    "tr": "Sanal laboratuvarda devre kurma ve ölçüm",
+    "en": "Circuit building and measurement in the virtual lab",
+    "descTr": "Pasif devre kurucuda devreyi değiştirin, frekans yanıtını inceleyin ve aynı devreyi Python, MATLAB veya SPICE ortamına aktarın.",
+    "descEn": "Edit a passive circuit, inspect its frequency response and export the same network to Python, MATLAB or SPICE.",
+    "source": "https://harranemlab.github.io/microelectronics/en/instruments/"
+  }
+]

@@ -1,3 +1,4 @@
+import {auditKit} from './labkit.mjs';
 import {auditCampus} from './campus.mjs';
 import {auditAnnual} from './annual.mjs';
 import {auditReproduction} from './reproduction.mjs';
@@ -14,6 +15,7 @@ import {auditLearning} from './learning.mjs';
 import {auditToolbox} from './toolbox.mjs';
 
 export function auditInteractive(){
+ auditKit();
  auditCampus();
  auditAnnual();
  auditWorkbench();
@@ -88,5 +90,5 @@ export function auditInteractive(){
   assert.ok(view('students').includes('data-project-pick'));
   assert.ok(view('projects').includes('bap-19087'))
  }
- return studentSummary+'\nInteractive tools · 15 advanced models, 45 study plans, 6 fields, 28 pairs, CSV analysis and research posters'
+ return studentSummary+'\nInteractive tools · 29 advanced models, 45 study plans, 6 fields, 28 pairs, CSV analysis and research posters'
 }

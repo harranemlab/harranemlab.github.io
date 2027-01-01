@@ -80,3 +80,11 @@
  .academyPair,.academyGrid,.academyStages{display:block}
  .academyBox,.academyGrid article{break-inside:avoid;margin-bottom:1rem}
 }
+#ak-outline label{display:block;font-weight:600;margin-top:12px}
+#ak-outline textarea{display:block;width:100%;padding:10px;border:1px solid #7289a1;border-radius:8px;margin:6px 0 12px;font:400 1rem/1.45 var(--heading);color:var(--ink);background:var(--card)}
+#ak-progress{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+#ak-progress>div{display:grid;align-items:center;grid-template-columns:1fr auto;gap:6px 12px;padding:12px;background:var(--pale);border-radius:8px}
+#ak-progress .textlink{grid-column:1/-1}
+#ak-progress progress{max-width:100%;width:100%;accent-color:var(--blue)}
+.academyBox ol{padding-inline-start:22px;line-height:1.65}
+.academyBox ol li{margin-bottom:12px}

@@ -158,12 +158,44 @@ const researchAcademy=(()=>{
   return ['1','2','3'].includes(choice)?Number(choice)-1:0
  }
  const selected=()=>field(part)||fields[(Number(today().slice(5,7))-1)%fields.length];
+ const practicum={
+  analog:['bjt','conveyor','pll'],fractional:['cpe','fosc','fopid'],rf:['resonance','smith','array'],
+  agriculture:['soil','network','solar'],power:['dcdc','pwm','mppt'],signals:['gamma','haar','classification']
+ };
+ function dashboard(){
+  const rows=fields.map(f=>{
+   const flags=readFlags(f.id),n=flags.split('1').length-1;
+   return `<div>${browse('academy/'+f.id,t(...shortAreas[f.id]))}<progress value="${n}" max="${flags.length}" aria-label="${t(...f.name)}"></progress><strong>${n} / ${flags.length}</strong></div>`
+  });
+  return rows.join('')
+ }
+ function capstone(f){
+  return `<section class="academySection">
+   <h2>${t('Design workshop','Tasarım atölyesi')}</h2>
+   <div class="academyPair"><div class="academyBox">
+   <div class="kicker">RC · 100 kHz</div><h3>${t('Design a loaded low-pass filter','Yüklü alçak geçiren süzgeç tasarlayın')}</h3>
+   <ol><li>${t('Start with a 50 Ω source, a series 100 Ω resistor and a 50 Ω load. The resistance seen by the shunt capacitor is 150 Ω in parallel with 50 Ω.','50 Ω kaynak, 100 Ω seri direnç ve 50 Ω yük ile başlayın. Paralel kondansatörün gördüğü direnç, 150 Ω ile 50 Ω direncin paralel eşdeğeridir.')}</li>
+   <li>${t('Use C = 1/(2πRf). Select the RC preset in the circuit builder and enter 42.44 nF.','C = 1/(2πRf) bağıntısını kullanın. Devre kurucuda RC örneğini seçip 42,44 nF girin.')}</li>
+   <li>${t('Check the Bode response at 100 kHz against the low-frequency plateau. Expect a drop of about 3.01 dB. Change the load and export your report.','100 kHz değerindeki Bode yanıtını düşük frekans kazancıyla karşılaştırın. Yaklaşık 3,01 dB düşüş beklenir. Yükü değiştirip raporunuzu indirin.')}</li></ol>
+   <div class="academyLinks">${topicLinks(['instruments','glossary'])}</div></div>
+   <div class="academyBox"><h3>${t('Graduation project outline','Bitirme projesi taslağı')}</h3>
+   <p>${t('Adapt the proposed question to your project. Your text is downloaded locally and never submitted.','Önerilen soruyu projenize uyarlayın. Metin cihazınıza indirilir. Başvuru gönderilmez.')}</p>
+   <form id="ak-outline">
+   ${[t('Research question','Araştırma sorusu'),t('Method and reference case','Yöntem ve referans durum'),t('Success criterion and output','Başarı ölçütü ve çıktı')].map((label,i)=>`<label>${label}<textarea rows="3" required maxlength="1500" name="p${i}">${i?'':esc(t(...f.proposal))}</textarea></label>`).join('')}
+   <button class="textlink">${t('Download outline','Taslağı indir')} · TXT</button></form>
+   <div class="academyLinks">${browse('planner?area='+f.id+'&level=ug',t('Schedule','Çalışma takvimi'))}</div>
+   </div></div>
+   <div class="academyBox"><h3>${t('My progress across six fields','Altı alandaki ilerlemem')}</h3><p>${t('Based on thesis milestones checked in this browser.','Bu tarayıcıda işaretlenen tez aşamalarını gösterir.')}</p><div id="ak-progress">${dashboard()}</div></div>
+   </section>`
+ }
+
+
  function lesson(f,i){
   const id=f.id,topic=lessons[id],paper=study(f.study);
   return `<div class="academyTask"><p>${t(...topic.tasks[i])}</p>
    <p><strong>${t('Deliverable','Beklenen çıktı')}</strong> · ${t(...outputs[i])}</p>
    <div class="academyLinks">${nav('workbench/'+id,t('Open experiment','Deneyi aç')+ico('arrow',17),'btn primary')}
-   ${browse('studio/'+id,titleFor('studio'))}
+   ${browse('studio/'+id+'?model='+practicum[id][i],titleFor('studio')+' · '+practicum[id][i].toUpperCase())}
    ${browse('planner?area='+id+'&level='+['ug','msc','phd'][i],t('12-week plan','12 haftalık plan'))}</div>
    <div class="academyReading"><span>${t('Related reading','İlgili kaynak')}</span>
    ${recordLink(paper,`<span lang="${paper.degree||paper.language==='tr'||paper.id==='soil'?'tr':'en'}">${esc(paper.title)}</span>`)}</div>
@@ -270,6 +302,7 @@ const researchAcademy=(()=>{
      <div class="academyLinks"><button type="button" class="btn primary" id="academy-next">${t('Next question','Sonraki soru')}${ico('arrow',16)}</button></div>
     </section>
    </div>
+   ${capstone(f)}
    <section class="academySection">
     <h2>${t('Student research showcase','Öğrenci araştırmaları')}</h2>
     <p>${t('These theses are listed in the group catalogue. Open a record and select “Print poster / PDF” for a summary prepared by the site.','Bu tezler grup kataloğunda kayıtlıdır. Sitenin hazırladığı özet için bir kaydı açın ve “Posteri yazdır / PDF” seçeneğine basın.')}</p>
@@ -284,6 +317,12 @@ const researchAcademy=(()=>{
    $('#academy-lesson').innerHTML=lesson(field(id),i);
    history.replaceState(null,'','#academy/'+id+'?stage='+(i+1))
   });
+  $('#ak-outline').onsubmit=e=>{
+   e.preventDefault();
+   const items=$$('#ak-outline label').map(label=>label.firstChild.textContent+'\n'+label.querySelector('textarea').value.trim());
+   const text=[group(),t(...field(id).name),fullDate(today()),...items,t('Related work','İlgili yayın'),citation(study(field(id).study))].join('\n\n');
+   downloadFile(text,'Harran-'+id+'-'+lang+'.txt','text/plain')
+  };
   const choice=$('#academy-month');
   choice.onchange=()=>{$('#academy-challenge').innerHTML=challenge(year,choice.selectedIndex)};
   $('#academy-challenge').onclick=e=>{
@@ -298,6 +337,7 @@ const researchAcademy=(()=>{
    const state=flags();
    $('#academy-progress').innerHTML=note(state);
    setStored(key(id),state);
+   $('#ak-progress').innerHTML=dashboard();
    $('#academy-save').textContent=getStored(key(id))===state?'':t('Storage is unavailable. Export your checklist before leaving.','Kayıt yapılamadı. Sayfadan çıkmadan önce listenizi indirin.')
   };
   $('#academy-export').onclick=()=>{

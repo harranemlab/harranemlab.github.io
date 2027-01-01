@@ -179,6 +179,84 @@ async function run(lang,width){
   assert.ok(file.suggestedFilename().endsWith('-'+lang+'.html'));
   assert.doesNotMatch(await readFile(await file.path(),'utf8'),/<script\b/i);
 
+  await visit('instruments/','#ik-chart svg');
+  assert.equal(await el('.ikBlock').count(),2);
+  await click('#ik-zoom');
+  assert.equal(await el('#ik-zoom').getAttribute('aria-pressed'),'true');
+  await layout();
+  await click('#ik-zoom');
+  await click('[data-component="L0"]');
+  assert.equal(await el('.ikBlock').count(),3);
+  await click('[data-pos="2"][data-action="0"]');
+  assert.match(await el('.ikBlock label').nth(1).innerText(),/L2/);
+  await click('[data-preset="RC"]');
+  await el('#ik-wave').selectOption({index:1});
+  for(let i=0;i<7;i++){
+   await click('[data-meter="'+i+'"]');
+   await wait('#ik-chart svg:first-child');
+   assert.doesNotMatch(await el('#ik-chart').innerHTML(),/NaN|Infinity/);
+   await layout()
+  }
+  await el('#ik-re').fill('0');
+  assert.doesNotMatch(await el('#ik-chart').innerHTML(),/NaN|Infinity/);
+  await el('#ik-re').fill('1');
+  assert.match(await el('#ik-state').textContent(),/Unstable|Kararsız/);
+  await click('[data-meter="2"]');
+  await el('#ik-freq').fill('0');
+  assert.ok(await el('#ik-fit').isDisabled());
+  await el('#ik-freq').fill('100000');
+  await click('#ik-fit');
+  assert.match(await el('#ik-state').textContent(),/Δ/);
+  const saveText=async selector=>{
+   const file=page.waitForEvent('download');await click(selector);
+   return readFile(await (await file).path(),'utf8')
+  };
+  assert.match(await saveText('[data-save-circuit="cir"]'),/\.ac dec 40/);
+  assert.match(await saveText('[data-save-circuit="m"]'),/writetable/);
+  assert.match(await saveText('[data-save-circuit="py"]'),/import math/);
+  assert.doesNotMatch(await saveText('[data-save-circuit="html"]'),/<script\b/i);
+  for(const id of ['analog','fractional','rf','agriculture','power','signals']){
+   await visit('#scenes/'+id,'#sc-board');
+   const before=await el('#sc-board').evaluate(n=>n.toDataURL());
+   await el('#sc-yaw').press('ArrowRight');
+   assert.notEqual(await el('#sc-board').evaluate(n=>n.toDataURL()),before);
+   await click('#sc-go');await click('#sc-reset');
+   assert.equal(await el('#sc-go').getAttribute('aria-pressed'),'false')
+  }
+  await visit('desk/','#dk-references');
+  assert.equal(await el('#dk-pair article').count(),2);
+  await el('#dk-1').selectOption('soil');
+  assert.match(await saveText('[data-cite-type="2"]'),/%0 Journal Article/);
+  await visit('#desk/data','#dk-n');
+  await el('#dk-n').selectOption('3');
+  assert.equal(await el('#dk-score tbody tr').count(),8);
+  assert.equal((await saveText('#dk-output')).split('test').length,6);
+  await visit('#desk/math','#dk-result');
+  await el('#dk-eq').selectOption({index:2});
+  assert.match(await el('#dk-result').textContent(),/mm/);
+  await visit('#desk/uncertainty','#dk-uout');
+  await el('#dk-op').selectOption({index:1});
+  assert.match(await el('#dk-uout').textContent(),/25 Ω/);
+  await visit('#desk/gaps','#dk-content article:first-child');
+  await visit('international/','.pilotRows');
+  await el('.pilotRows summary').nth(2).click();
+  assert.equal(await el('[data-pilot]').count(),6);
+  assert.match(await saveText('[data-pilot="rf"]'),/International pilot proposal/);
+  await visit('editor/','#ed-preview h3');
+  await click('#ed-new');
+  for(const [name,text] of Object.entries({id:'lab-test',tr:'Taslak',en:'Draft',descTr:'İçerik',descEn:'<script>example</script>',source:'https://example.org/'})){
+   await el('#ed-form [name="'+name+'"]').fill(text)
+  }
+  await click('#ed-save');
+  assert.equal(await el('#ed-preview script').count(),0);
+  assert.ok(JSON.parse(await saveText('#ed-file')).some(x=>x.id==='lab-test'));
+  await visit('#news','.edItem');
+  assert.equal(await el('.edItem').filter({hasText:'lab-test'}).count(),0);
+  await visit('academy/','#ak-outline');
+  await el('[name="p1"]').fill('method A');await el('[name="p2"]').fill('criterion B');
+  assert.match(await saveText('#ak-outline button'),/criterion B/);
+  await layout();
+
   await visit('matrix/','.pairTable');
   assert.equal(await el('.pairTable button').count(),56);
   const pair='[data-a="fzadalar"][data-b="kircay"]';

@@ -5,8 +5,12 @@ import {renderer,read} from '../tests/render.mjs';
 const root=new URL('../',import.meta.url),origin='https://harranemlab.github.io/microelectronics/';
 const date=process.argv.find(v=>v.startsWith('--date='))?.slice(7);
 if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Use an ISO date');
-const version='20261231a';
+const version='20270101a';
 const descriptions={
+ instruments:['Build a passive circuit, inspect its frequency response and export a simulation.','Pasif devre kurun, frekans yanıtını inceleyin ve benzetim kodunu indirin.'],
+ scenes:['Rotate and explore six animated models from devices to signal spectra.','Altı hareketli modeli döndürerek yarı iletkenlerden işaret spektrumlarına kadar farklı konuları inceleyin.'],
+ desk:['Compare papers and sample data, calculate uncertainty and export references.','Yayınları ve örnek verileri karşılaştırın, belirsizlik hesaplayın ve kaynakça indirin.'],
+ editor:['Prepare and review bilingual content for GitHub publication.','İki dilde içerik hazırlayın ve GitHub üzerinden yayımlamak için inceleyin.'],
  studio:['Explore six engineering fields with interactive circuit, wave, energy and image experiments.','Devre, dalga, enerji ve görüntü deneyleriyle altı mühendislik alanını keşfedin.'],
  academy:['Practise research skills, follow a thesis plan and try the monthly challenge.','Araştırma becerilerinizi geliştirin, tezinizi izleyin ve ayın sorusunu çözün.'],
  reproduction:['Follow the evidence from a publication to a calculation or teaching experiment.','Bir yayının verilerinden hesaplamaya veya eğitim deneyine geçin.'],
@@ -83,7 +87,7 @@ function expand(html,dataset,language,view,engine){
  if(target==='publications'&&dataset.entry.includes('/'))html=enrichRecord(html,dataset.entry,engine);
  const extra=engine.get('stylesForModule(pageModules['+JSON.stringify(target)+'])');
  const styles=['site','group',...extra].map(style=>'<link rel="stylesheet" '+(extra.includes(style)?'data-section="'+style+'" ':'')+'href="'+prefix+style+'.css?v='+version+'">').join('\n');
- return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:report|studio|academy|reproduction|campus|pathways|connections|group|science|study|roadmap|workbench|toolbox|quality|dossier|analysis)\.css[^"]*">\n/g,'')
+ return html.replace(/<link rel="stylesheet" [^>]*href="[^"]*(?:labkit|report|studio|academy|reproduction|campus|pathways|connections|group|science|study|roadmap|workbench|toolbox|quality|dossier|analysis)\.css[^"]*">\n/g,'')
   .replace(/<link rel="stylesheet" href="[^"]*site\.css[^"]*">/,styles)
   .replace(/((?:app|catalog|research|chip|modules\/[a-z]+)\.js\?v=)\w+/g,'$1'+version)
   .replace('id="skip">Skip to content','id="skip">'+(language==='tr'?'İçeriğe geç':'Skip to content'))
@@ -112,7 +116,7 @@ for(const path of paths){
  if(!engines.has(key))engines.set(key,renderer(dataset,date));
  const engine=engines.get(key);
  const slug=dataset.member?'members':dataset.entry||'home';
- const rebuild=(dataset.member||/^(home|studio|academy|reproduction|campus|pathways|learning|toolbox|quality|analysis|matrix|workbench|planner|updates|portfolio|technical|cases|data|members|students|finder|projects|publications|international|visits|find|report|roadmap|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
+ const rebuild=(dataset.member||/^(home|instruments|scenes|desk|editor|studio|academy|reproduction|campus|pathways|learning|toolbox|quality|analysis|matrix|workbench|planner|updates|portfolio|technical|cases|data|members|students|finder|projects|publications|international|visits|find|report|roadmap|research|stories|archive|facilities|apply|partners|compare|faq|science|glossary|methods|review|explorer|activities|challenges)(\/|$)/.test(slug));
  const view=rebuild?engine.render(slug,lang):null;
  const next=expand(html,dataset,lang,view,engine).replace(/[ \t]+$/gm,'');
  if(next!==html)write(path,next)
