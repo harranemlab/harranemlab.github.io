@@ -2079,5 +2079,18 @@ document.addEventListener('click',e=>{
  }
  if('dismiss' in d)$('#viewer').close()
 });
+
+function loadGroupTagManager(){
+ const id='GTM-NWLN6VW2';
+ const src='https://www.googletagmanager.com/gtm.js?id='+id;
+ if(document.getElementById('group-gtm')||document.querySelector('script[src="'+src+'"]'))return;
+ window.dataLayer=window.dataLayer||[];
+ window.dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+ const script=document.createElement('script');
+ script.id='group-gtm';script.async=true;script.src=src;
+ document.head.append(script);
+}
+
 loadMetadata();
+loadGroupTagManager();
 route();

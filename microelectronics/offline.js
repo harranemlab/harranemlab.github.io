@@ -1,5 +1,6 @@
 'use strict';
 // This registration is initiated explicitly on a study page. Only cache these public resources.
+// Reinstall to refresh the shared app after restoring the approved tag loader.
 const release='20261231a';
 const scope=self.registration.scope;
 const prefix='hu-microelectronics-lab-'+new URL(scope).pathname+'-';

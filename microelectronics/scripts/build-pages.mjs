@@ -69,7 +69,7 @@ function enrichRecord(html,slug,engine){
   })
 }
 function expand(html,dataset,language,view,engine){
- // No third-party tracking script on the academic portal.
+ // Remove legacy inline tags: the shared app loads the approved container once.
  html=html.replace(/<script async src="https:\/\/www\.googletagmanager\.com\/gtm\.js[^"]*"><\/script>\s*<script>\s*window\.dataLayer[\s\S]*?<\/script>\s*/,'');
  const target=dataset.entry?.split('/')[0]||'home';
  const prefix=dataset.root??(dataset.member?'../../':dataset.entry?'../':'');

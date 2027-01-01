@@ -15,7 +15,8 @@ const read = file => readFileSync(new URL(file,here),'utf8');
 const catalog = read('catalog.js');
 const array = key => JSON.parse(catalog.split('const '+key+' = ')[1].split('\n];')[0]+']');
 const people=array('people'), papers=array('papers'), news=array('news');
-const app=read('app.js')+'\n'+['studio', 'academy', 'reproduction', 'campus', 'pathways','study','evidence','experiments','outreach','scholarship','team','search','connections','science','workbench','analysis','quality','toolbox'].map(x=>read('modules/'+x+'.js')).join('\n');
+const siteApp=read('app.js');
+const app=siteApp+'\n'+['studio', 'academy', 'reproduction', 'campus', 'pathways','study','evidence','experiments','outreach','scholarship','team','search','connections','science','workbench','analysis','quality','toolbox'].map(x=>read('modules/'+x+'.js')).join('\n');
 const coauthors=JSON.parse(read('data/national.json'));
 const extraDOIs=new Set(coauthors.filter(r=>r.doi).map(r=>r.doi.toLowerCase()));
 const slugs=new Set('studio academy reproduction campus pathways analysis learning toolbox quality workbench planner matrix home research members publications projects facilities news join contact explore lab impact mentors world open industry timeline students ideas partners bench report roadmap national highlights gallery finder data seminars apply find ecosystem funding stories inventory cases updates questions expertise visits archive clusters technical software feeds briefs international portfolio explorer compare methods glossary faq activities science challenges review'.split(' '));
@@ -142,12 +143,14 @@ for(const r of coauthors){
  check(r.people.length&&r.people.every(id=>people.some(m=>m.id===id))&&r.university.length===2&&r.title&&r.src,'Incomplete authorship record '+r.u);
  if(r.key)check(papers.some(p=>p.id===r.key&&p.doi===r.doi),'Mismatched source '+r.key);
 }
+check((siteApp.match(/GTM-NWLN6VW2/g)||[]).length===1&&siteApp.includes('\nloadGroupTagManager();\n'),'Single approved Google Tag Manager container');
 for(const page of pages){
  const file=page.slice(origin.length)+'index.html';
  local(file);
  if(!existsSync(new URL(file,here)))continue;
  const html=read(file);
- check(!html.includes('googletagmanager.com')&&!html.includes('google-analytics.com'),'Third party tracking script '+file);
+ check((html.match(/<script src="[^"]*app\.js\?v=[^"]+"><\/script>/g)||[]).length===1,'Shared site script '+file);
+ check(!html.includes('googletagmanager.com')&&!html.includes('google-analytics.com'),'Duplicate/direct analytics script '+file);
  check(/<time datetime="\d{4}-\d\d-\d\d">/.test(html)&&html.includes('id="qualityFoot"'),'Verification date '+file);
  if(file==='members/index.html'||/^(tr|en)\/questions\/index\.html$/.test(file)){
   const marks=html.match(/class="initials monogram">[^<]+<\/div>/g)||[];
